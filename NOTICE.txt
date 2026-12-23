@@ -5,12 +5,12 @@ Causal Inference on the Subway
 This repository contains the published web edition. You may share links to the
 book. Terms for the text, figures, logo and R examples, including the limited
 permission for study, noncommercial teaching and research, are available at
-https://idlhy0218.github.io/practical-causal-inference-r/copyright.html
+https://idlhy0218.github.io/causal-inference-on-the-subway/copyright.html
 
 이 저장소에는 웹에서 읽을 수 있는 출판본을 제공합니다. 책의 링크는 자유롭게
 공유할 수 있습니다. 본문과 그림, 로고, R 예제의 이용 범위와 인용 방법은
 아래 안내를 참고해 주세요.
-https://idlhy0218.github.io/practical-causal-inference-r/ko/copyright.html
+https://idlhy0218.github.io/causal-inference-on-the-subway/ko/copyright.html
 
 Third-party software, fonts and other works retain their own licenses.
 These terms do not limit lawful quotation or other rights under applicable law.

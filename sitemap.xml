@@ -1,59 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/index.html</loc>
-    <lastmod>2026-12-23T08:06:48.385Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/index.html</loc>
+    <lastmod>2026-12-23T08:15:19.350Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/01_causal_questions_and_selection_bias.html</loc>
-    <lastmod>2026-12-23T08:06:48.382Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/01_causal_questions_and_selection_bias.html</loc>
+    <lastmod>2026-12-23T08:15:19.348Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/02_potential_outcomes_and_estimands.html</loc>
-    <lastmod>2026-12-23T08:06:48.383Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/02_potential_outcomes_and_estimands.html</loc>
+    <lastmod>2026-12-23T08:15:19.348Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/03_causal_dags.html</loc>
-    <lastmod>2026-12-23T08:06:48.383Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/03_causal_dags.html</loc>
+    <lastmod>2026-12-23T08:15:19.348Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/04_randomized_experiments.html</loc>
-    <lastmod>2026-12-23T08:06:48.383Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/04_randomized_experiments.html</loc>
+    <lastmod>2026-12-23T08:15:19.348Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/05_regression_and_ovb.html</loc>
-    <lastmod>2026-12-23T08:06:48.383Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/05_regression_and_ovb.html</loc>
+    <lastmod>2026-12-23T08:15:19.348Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/06_matching_and_ipw.html</loc>
-    <lastmod>2026-12-23T08:06:48.383Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/06_matching_and_ipw.html</loc>
+    <lastmod>2026-12-23T08:15:19.349Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/07_instrumental_variables.html</loc>
-    <lastmod>2026-12-23T08:06:48.384Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/07_instrumental_variables.html</loc>
+    <lastmod>2026-12-23T08:15:19.349Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/08_panel_and_fixed_effects.html</loc>
-    <lastmod>2026-12-23T08:06:48.384Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/08_panel_and_fixed_effects.html</loc>
+    <lastmod>2026-12-23T08:15:19.349Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/09_difference_in_differences.html</loc>
-    <lastmod>2026-12-23T08:06:48.384Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/09_difference_in_differences.html</loc>
+    <lastmod>2026-12-23T08:15:19.349Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/10_staggered_did.html</loc>
-    <lastmod>2026-12-23T08:06:48.384Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/10_staggered_did.html</loc>
+    <lastmod>2026-12-23T08:15:19.349Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/11_synthetic_control.html</loc>
-    <lastmod>2026-12-23T08:06:48.384Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/11_synthetic_control.html</loc>
+    <lastmod>2026-12-23T08:15:19.350Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/chapters/12_regression_discontinuity.html</loc>
-    <lastmod>2026-12-23T08:06:48.385Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/chapters/12_regression_discontinuity.html</loc>
+    <lastmod>2026-12-23T08:15:19.350Z</lastmod>
   </url>
   <url>
-    <loc>https://idlhy0218.github.io/practical-causal-inference-r/copyright.html</loc>
-    <lastmod>2026-12-23T08:06:48.385Z</lastmod>
+    <loc>https://idlhy0218.github.io/causal-inference-on-the-subway/copyright.html</loc>
+    <lastmod>2026-12-23T08:15:19.350Z</lastmod>
   </url>
 </urlset>
