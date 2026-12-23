@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>9&nbsp; Difference-in-Differences and Event Studies – Causal Inference on the Subway</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/10_staggered_did.html" rel="next">
+<link href="../chapters/08_panel_and_fixed_effects.html" rel="prev">
+<link href="../assets/logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b52ab07651434f4a620d4e18a8481c78.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07_instrumental_variables.html">Part III. Quasi-Experimental Designs</a></li><li class="breadcrumb-item"><a href="../chapters/09_difference_in_differences.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Difference-in-Differences and Event Studies</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/logo.png" alt="Causal Inference on the Subway — a subway train above an open book with two diverging arrows" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo.png" alt="Causal Inference on the Subway — a subway train above an open book with two diverging arrows" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Causal Inference on the Subway</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I. Foundations of Causal Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01_causal_questions_and_selection_bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Causal Questions and Selection Bias</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02_potential_outcomes_and_estimands.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Potential Outcomes and Causal Estimands</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03_causal_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Causal Diagrams (DAGs) and Bad Controls</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II. Experiments and Conditioning on Observables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04_randomized_experiments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Randomized Controlled Trials</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05_regression_and_ovb.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regression, Omitted Variable Bias, and the FWL Theorem</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06_matching_and_ipw.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Matching, Propensity Scores, and Weighting</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III. Quasi-Experimental Designs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07_instrumental_variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Instrumental Variables and Local Average Treatment Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08_panel_and_fixed_effects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Panel Data and Fixed Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09_difference_in_differences.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Difference-in-Differences and Event Studies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10_staggered_did.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Staggered Difference-in-Differences and Modern Estimators</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11_synthetic_control.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Synthetic Control Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12_regression_discontinuity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regression Discontinuity Designs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../copyright.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Copyright and terms of use</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#how-much-did-scores-rise-in-each-district" id="toc-how-much-did-scores-rise-in-each-district" class="nav-link active" data-scroll-target="#how-much-did-scores-rise-in-each-district"><span class="header-section-number">9.1</span> How much did scores rise in each district?</a></li>
+  <li><a href="#the-core-assumption-parallel-trends" id="toc-the-core-assumption-parallel-trends" class="nav-link" data-scroll-target="#the-core-assumption-parallel-trends"><span class="header-section-number">9.2</span> The Core Assumption: Parallel Trends</a></li>
+  <li><a href="#dynamic-effects-and-event-studies-watching-policy-unfold-year-by-year" id="toc-dynamic-effects-and-event-studies-watching-policy-unfold-year-by-year" class="nav-link" data-scroll-target="#dynamic-effects-and-event-studies-watching-policy-unfold-year-by-year"><span class="header-section-number">9.3</span> Dynamic Effects and Event Studies: Watching Policy Unfold Year by Year</a>
+  <ul class="collapse">
+  <li><a href="#r-simulation-60-school-districts-with-gradually-growing-score-gains" id="toc-r-simulation-60-school-districts-with-gradually-growing-score-gains" class="nav-link" data-scroll-target="#r-simulation-60-school-districts-with-gradually-growing-score-gains"><span class="header-section-number">9.3.1</span> R Simulation: 60 School Districts with Gradually Growing Score Gains</a></li>
+  </ul></li>
+  <li><a href="#what-can-stable-pre-policy-gaps-tell-us" id="toc-what-can-stable-pre-policy-gaps-tell-us" class="nav-link" data-scroll-target="#what-can-stable-pre-policy-gaps-tell-us"><span class="header-section-number">9.4</span> What can stable pre-policy gaps tell us?</a>
+  <ul class="collapse">
+  <li><a href="#conditional-parallel-trends-adjusting-for-pre-policy-district-mix" id="toc-conditional-parallel-trends-adjusting-for-pre-policy-district-mix" class="nav-link" data-scroll-target="#conditional-parallel-trends-adjusting-for-pre-policy-district-mix"><span class="header-section-number">9.4.1</span> Conditional Parallel Trends: Adjusting for Pre-Policy District Mix</a></li>
+  </ul></li>
+  <li><a href="#serial-correlation-and-district-level-clustering" id="toc-serial-correlation-and-district-level-clustering" class="nav-link" data-scroll-target="#serial-correlation-and-district-level-clustering"><span class="header-section-number">9.5</span> Serial Correlation and District-Level Clustering</a>
+  <ul class="collapse">
+  <li><a href="#applied-reference-r-and-stata-equivalents-for-did-and-event-studies" id="toc-applied-reference-r-and-stata-equivalents-for-did-and-event-studies" class="nav-link" data-scroll-target="#applied-reference-r-and-stata-equivalents-for-did-and-event-studies"><span class="header-section-number">9.5.1</span> Applied Reference: R and Stata Equivalents for DiD and Event Studies</a></li>
+  </ul></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary"><span class="header-section-number">9.6</span> Chapter Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07_instrumental_variables.html">Part III. Quasi-Experimental Designs</a></li><li class="breadcrumb-item"><a href="../chapters/09_difference_in_differences.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Difference-in-Differences and Event Studies</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Difference-in-Differences and Event Studies</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>River District banned smartphone use throughout the school day in all its high schools. The following year, its average standardized test score rose from 68 to 74. Can the superintendent credit all six points to the ban? In neighboring Bay District, which kept its existing rules, the average on the same exam rose from 74 to 76.</p>
+<p>After the ban, River still scored two points below Bay. Compared with its own starting point, River gained six. Neither comparison tells us how River would have scored without the ban.</p>
+<p>Chapter 8 used year effects to remove common changes across counties. Here we ask when Bay’s change can stand in for River’s missing change without the ban. That is the central question in <strong>difference-in-differences (DiD)</strong>.</p>
+<p>Assume the student mix and the scale of the year-end test remain stable. We also assume no anticipation or spillovers through student transfers. The simulations use fixest from Chapter 8. The command table also includes Stata’s reghdfe.</p>
+<section id="how-much-did-scores-rise-in-each-district" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="how-much-did-scores-rise-in-each-district"><span class="header-section-number">9.1</span> How much did scores rise in each district?</h2>
+<p>Look at the four observed average test scores for River District (which adopted a bell-to-bell smartphone ban) and neighboring Bay District (which did not) in <a href="#tbl-did-four" class="quarto-xref">Table&nbsp;<span>9.1</span></a>.</p>
+<div id="tbl-did-four" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-did-four-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.1: High-school standardized test averages (0–100 scale) in two districts before and after River bans smartphones. Shading marks River’s unobserved counterfactual score (70 points), projected by carrying Bay’s +2-point common rise forward from River’s 68-point starting point.
+</figcaption>
+<div aria-describedby="tbl-did-four-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">School district</th>
+<th style="text-align: right;">Before ban (pts)</th>
+<th style="text-align: right;">After ban (pts)</th>
+<th style="text-align: right;">Counterfactual after (no ban)</th>
+<th style="text-align: right;">Observed change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>River</strong> (adopts ban, <span class="math inline">\(G = 1\)</span>)</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;"><span class="cf-cell">70</span></td>
+<td style="text-align: right;">+6 pts</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Bay</strong> (no ban, <span class="math inline">\(G = 0\)</span>)</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">+2 pts</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Gap (River minus Bay)</strong></td>
+<td style="text-align: right;">−6 pts</td>
+<td style="text-align: right;">−2 pts</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><strong>DiD = +4 pts</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>In <a href="#fig-did-bridge" class="quarto-xref">Figure&nbsp;<span>9.1</span></a>, add Bay’s two-point gain to River’s starting score of 68. The resulting 70 preserves the original six-point gap. If that gap would have persisted without the ban, River’s actual score of 74 implies a four-point effect.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>four <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">time     =</span> <span class="fu">rep</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">score    =</span> <span class="fu">c</span>(<span class="dv">68</span>, <span class="dv">74</span>, <span class="dv">74</span>, <span class="dv">76</span>),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">district =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"River (adopts ban, G = 1)"</span>, <span class="st">"Bay (comparison, G = 0)"</span>), <span class="at">each =</span> <span class="dv">2</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"River (adopts ban, G = 1)"</span>, <span class="st">"Bay (comparison, G = 0)"</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(four, <span class="fu">aes</span>(time, score)) <span class="sc">+</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">0</span>, <span class="at">xend =</span> <span class="dv">1</span>, <span class="at">y =</span> <span class="dv">68</span>, <span class="at">yend =</span> <span class="dv">70</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_gold, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">color =</span> district, <span class="at">linetype =</span> district), <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> district, <span class="at">shape =</span> district), <span class="at">size =</span> <span class="fl">3.8</span>) <span class="sc">+</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">1</span>, <span class="at">y =</span> <span class="dv">70</span>, <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="fl">4.4</span>, <span class="at">fill =</span> <span class="st">"#FFFBF7"</span>, <span class="at">color =</span> col_gold, <span class="at">stroke =</span> <span class="fl">1.3</span>) <span class="sc">+</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">1.03</span>, <span class="at">xend =</span> <span class="fl">1.03</span>, <span class="at">y =</span> <span class="fl">70.25</span>, <span class="at">yend =</span> <span class="fl">73.75</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">ends =</span> <span class="st">"both"</span>, <span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.18</span>, <span class="st">"cm"</span>)), <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%d pts"</span>, score), <span class="at">color =</span> district),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>            <span class="at">nudge_x =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.06</span>, <span class="sc">-</span><span class="fl">0.05</span>, <span class="sc">-</span><span class="fl">0.06</span>, <span class="fl">0.06</span>),</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>            <span class="at">vjust   =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="sc">-</span><span class="fl">0.9</span>, <span class="fl">0.4</span>, <span class="sc">-</span><span class="fl">0.4</span>),</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.3</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.56</span>, <span class="at">y =</span> <span class="fl">67.35</span>,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Counterfactual path (parallel to Bay)</span><span class="sc">\n</span><span class="st">68 + 2 = 70 pts"</span>,</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_gold, <span class="at">fill =</span> <span class="st">"#FBF3E2"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.08</span>) <span class="sc">+</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.09</span>, <span class="at">y =</span> <span class="fl">72.0</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"DiD estimate = +4 pts</span><span class="sc">\n</span><span class="st">(Observed 74 vs. 70)"</span>,</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.0</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade, <span class="at">fill =</span> <span class="st">"#EBF5F1"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.48</span>, <span class="at">y =</span> <span class="fl">76.2</span>, <span class="at">label =</span> <span class="st">"Bay trend: +2 pts (common shift)"</span>,</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"River (adopts ban, G = 1)"</span> <span class="ot">=</span> col_vermilion,</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"Bay (comparison, G = 0)"</span> <span class="ot">=</span> col_indigo)) <span class="sc">+</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Before ban"</span>, <span class="st">"After ban"</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.18</span>, <span class="fl">1.48</span>)) <span class="sc">+</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">68</span>, <span class="dv">76</span>, <span class="dv">2</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">66.2</span>, <span class="fl">77.6</span>)) <span class="sc">+</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Difference-in-Differences: Carrying the Baseline Gap Forward"</span>,</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Subtracting Bay’s +2-point shift removes the common time trend from River’s +6-point gain"</span>,</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Standardized test score (points)"</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  theme_book</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-did-bridge" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-did-bridge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="09_difference_in_differences_files/figure-html/fig-did-bridge-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;9.1: The canonical 2x2 Difference-in-Differences counterfactual diagram. Starting from River’s 68 points, the dashed gold line projects Bay’s +2-point rise to construct River’s missing counterfactual (70 points, open gold circle). The green vertical arrow measures the +4-point policy effect between River’s observed 74 points and its projected 70-point counterfactual."><img src="09_difference_in_differences_files/figure-html/fig-did-bridge-1.png" class="img-fluid figure-img" width="3060"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-did-bridge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.1: The canonical 2x2 Difference-in-Differences counterfactual diagram. Starting from River’s 68 points, the dashed gold line projects Bay’s +2-point rise to construct River’s missing counterfactual (70 points, open gold circle). The green vertical arrow measures the +4-point policy effect between River’s observed 74 points and its projected 70-point counterfactual.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Let <span class="math inline">\(G=1\)</span> identify adopting districts and <span class="math inline">\(G=0\)</span> comparison districts. Write <span class="math inline">\(\Delta\)</span> for the change from before to after adoption. The 2×2 DiD estimator compares those changes.</p>
+<p><span class="math display">\[\widehat{\text{DiD}} = \Delta\bar Y_{G=1} - \Delta\bar Y_{G=0} = (\bar Y_{G=1,\text{post}} - \bar Y_{G=1,\text{pre}}) - (\bar Y_{G=0,\text{post}} - \bar Y_{G=0,\text{pre}})\]</span></p>
+<p>Read the two changes in the same units.</p>
+<ul>
+<li><strong>River’s change</strong> <span class="math inline">\(\Delta\bar Y_{G=1}\)</span> is <span class="math inline">\(74-68=6\)</span> points. It includes both the effect of the ban and any other changes that year.</li>
+<li><strong>Bay’s change</strong> <span class="math inline">\(\Delta\bar Y_{G=0}\)</span> is <span class="math inline">\(76-74=2\)</span> points. We use it to estimate changes that both districts would have shared, such as an easier exam.</li>
+<li><strong>Difference of differences <span class="math inline">\(\Delta\bar Y_{G=1} - \Delta\bar Y_{G=0}\)</span>:</strong> Subtracting Bay’s shared rise (+2) from River’s total rise (+6) leaves <span class="math inline">\(+6 - (+2) = +4\)</span> points. Notice you get the exact same +4 points by tracking how the cross-district gap changed: River went from <span class="math inline">\(-6\)</span> points behind to <span class="math inline">\(-2\)</span> points behind, a gain of <span class="math inline">\((-2) - (-6) = +4\)</span> points.</li>
+</ul>
+<p>Keep the exact <strong>estimand</strong> clear as well: +4 points measures the district-wide average effect of the phone ban across <em>all</em> River high-schoolers—including students who already kept their phones away in class (just like Chapter 7’s ITT)—rather than isolating the gain solely for heavy phone users.</p>
+</section>
+<section id="the-core-assumption-parallel-trends" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="the-core-assumption-parallel-trends"><span class="header-section-number">9.2</span> The Core Assumption: Parallel Trends</h2>
+<p>River started six points below Bay. Can Bay still serve as a comparison? What matters is whether both scores would have changed by the same amount in the absence of the ban.</p>
+<p>Formally, DiD identifies the <strong>Average Treatment Effect on the Treated (ATT)</strong> under the <strong>parallel trends assumption</strong>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+E[\Delta Y(0) \mid G = 1] &amp;= E[\Delta Y(0) \mid G = 0],\\
+\text{ATT} &amp;= E[Y_{\text{post}}(1) - Y_{\text{post}}(0) \mid G = 1].
+\end{aligned}
+\]</span></p>
+<p>The first line describes untreated changes. The second defines the effect of interest.</p>
+<ul>
+<li><strong>Line 1 — Parallel trends (<span class="math inline">\(E[\Delta Y(0) \mid G = 1] = E[\Delta Y(0) \mid G = 0]\)</span>):</strong> The zero inside <span class="math inline">\(Y(0)\)</span> marks the untreated potential score, so <span class="math inline">\(\Delta Y(0)\)</span> is the <strong>before–after score change absent any phone ban</strong>. The left side is how much River (<span class="math inline">\(G = 1\)</span>) <em>would have changed</em> without the ban (unobservable in reality); the right side is how much Bay (<span class="math inline">\(G = 0\)</span>) actually changed (+2 points). Replacing the unseen left side with the observed right side requires both trends to match. Watch out for <strong>scale dependence</strong>: rising +2 points from 68 is a <span class="math inline">\(+2.94\%\)</span> proportional gain, whereas rising +2 points from 74 is a <span class="math inline">\(+2.70\%\)</span> proportional gain—so parallel trends in raw points and parallel trends in logs cannot hold simultaneously whenever starting levels differ.</li>
+<li><strong>Line 2 — Target estimand (ATT):</strong> The conditioning bar <span class="math inline">\(| G = 1\)</span> means DiD estimates the post-ban effect specifically for <strong>adopting districts (<span class="math inline">\(G = 1\)</span>)</strong>, assuming no anticipation before launch and no cross-district student transfers. If River would have risen +3 points even without the ban, its true counterfactual would be 71 points and the true ATT would be <span class="math inline">\(74 - 71 = +3\)</span> points rather than <span class="math inline">\(+4\)</span> points.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key Point: Districts can start at different levels
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Two districts can sit far apart in baseline test scores and still yield an unbiased DiD estimate as long as their <em>untreated trajectories</em> run parallel. Conversely, two districts that start at the exact same average score in Year −1 yield a biased DiD estimate if they are moving along different slopes.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why does the 2×2 interaction regression give the exact same +4 points?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Fit a regression to <a href="#tbl-did-four" class="quarto-xref">Table&nbsp;<span>9.1</span></a> with a district indicator <span class="math inline">\(G_i\)</span>, a post indicator <span class="math inline">\(P_t\)</span> and their interaction <span class="math inline">\(G_i\times P_t\)</span>. The intercept is Bay’s initial score of 74. The group coefficient is River’s initial gap of −6 points and the post coefficient is Bay’s two-point increase.</p>
+<p>Together these terms predict <span class="math inline">\(74-6+2=70\)</span> for River after adoption. The interaction coefficient is the remaining <span class="math inline">\(74-70=4\)</span> points. Four observations and four parameters leave no residual degrees of freedom to estimate standard errors.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="dynamic-effects-and-event-studies-watching-policy-unfold-year-by-year" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="dynamic-effects-and-event-studies-watching-policy-unfold-year-by-year"><span class="header-section-number">9.3</span> Dynamic Effects and Event Studies: Watching Policy Unfold Year by Year</h2>
+<p>Schools may need time to establish a routine for storing phones. How can we distinguish the first year’s effect from the effects in later years?</p>
+<p>In an <strong>event study</strong>, <span class="math inline">\(k=0\)</span> marks the first year of the ban and <span class="math inline">\(k=-1\)</span> the year before it. Write the score gap as <span class="math inline">\(B_k=\bar Y_{G=1,k}-\bar Y_{G=0,k}\)</span>. Each <span class="math inline">\(\beta_k\)</span> measures how much the gap has changed relative to the last year before adoption. Try the calculation with the four years in <a href="#tbl-did-event-hand" class="quarto-xref">Table&nbsp;<span>9.2</span></a>.</p>
+<div id="tbl-did-event-hand" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-did-event-hand-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.2: Concrete 4-year event-study calculation showing how every coefficient <span class="math inline">\(\hat{\beta}_k\)</span> measures the cross-district gap in year <span class="math inline">\(k\)</span> minus the baseline gap in reference year <span class="math inline">\(k = -1\)</span>.
+</figcaption>
+<div aria-describedby="tbl-did-event-hand-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Event year <span class="math inline">\(k\)</span></th>
+<th style="text-align: right;">Adopting districts (<span class="math inline">\(\bar Y_{G=1,k}\)</span>)</th>
+<th style="text-align: right;">Comparison districts (<span class="math inline">\(\bar Y_{G=0,k}\)</span>)</th>
+<th style="text-align: right;">Raw gap <span class="math inline">\(B_k\)</span></th>
+<th style="text-align: right;">Event-study coeff. <span class="math inline">\(\hat{\beta}_k = B_k - B_{-1}\)</span></th>
+<th style="text-align: left;">How to read <span class="math inline">\(\hat{\beta}_k\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(k = -2\)</span></td>
+<td style="text-align: right;">67.0 pts</td>
+<td style="text-align: right;">72.0 pts</td>
+<td style="text-align: right;">−5.0 pts</td>
+<td style="text-align: right;">+1.0 pts</td>
+<td style="text-align: left;">Pre-treatment <strong>lead</strong> (gap was 1 pt narrower than at <span class="math inline">\(k=-1\)</span>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><strong><span class="math inline">\(k = -1\)</span> (ref)</strong></td>
+<td style="text-align: right;"><strong>68.0 pts</strong></td>
+<td style="text-align: right;"><strong>74.0 pts</strong></td>
+<td style="text-align: right;"><strong>−6.0 pts</strong></td>
+<td style="text-align: right;"><strong>0.0 pts</strong></td>
+<td style="text-align: left;"><strong>Omitted baseline anchor</strong> (fixed at 0 by construction)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(k = 0\)</span></td>
+<td style="text-align: right;">71.0 pts</td>
+<td style="text-align: right;">75.0 pts</td>
+<td style="text-align: right;">−4.0 pts</td>
+<td style="text-align: right;">+2.0 pts</td>
+<td style="text-align: left;">Launch-year gain relative to <span class="math inline">\(k = -1\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(k = +1\)</span></td>
+<td style="text-align: right;">74.0 pts</td>
+<td style="text-align: right;">76.0 pts</td>
+<td style="text-align: right;">−2.0 pts</td>
+<td style="text-align: right;">+4.0 pts</td>
+<td style="text-align: left;"><strong>Cumulative</strong> gain relative to <span class="math inline">\(k = -1\)</span> (not +4 more after <span class="math inline">\(k=0\)</span>!)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Writing that exact table as a two-way fixed-effects regression gives the standard <strong>event-study specification</strong>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat\beta_k &amp;= B_k - B_{-1}, \qquad k \ne -1,\\
+Y_{it} &amp;= \alpha_i + \lambda_t + \sum_{k \ne -1} \beta_k\,G_i\,\mathbb{1}(t = k) + e_{it}.
+\end{aligned}
+\]</span></p>
+<p>Which year provides the reference for each comparison?</p>
+<ul>
+<li><strong>Why omit <span class="math inline">\(k = -1\)</span> as the baseline anchor?</strong> Including a gap term for <em>every</em> year creates perfect collinearity with the district fixed effects <span class="math inline">\(\alpha_i\)</span>, leaving no reference zero. Dropping the <strong>final pre-ban year (<span class="math inline">\(k = -1\)</span>)</strong> pins it at <code>0</code> so every other <span class="math inline">\(\beta_k\)</span> measures the gap shift relative to the eve of the ban (<span class="math inline">\(B_k - B_{-1}\)</span>).</li>
+<li><strong>District and year fixed effects (<span class="math inline">\(\alpha_i, \lambda_t\)</span>):</strong> Remove fixed district differences (funding base, urban/rural setting) and common annual exam shifts shared across all districts.</li>
+<li><strong>Year-specific interactions.</strong> <span class="math inline">\(G_i\mathbb{1}(t=k)\)</span> equals one only for adopting districts observed in year <span class="math inline">\(k\)</span>. The sum <span class="math inline">\(\sum_{k\ne-1}\)</span> includes a separate interaction for every year except the reference year. Its coefficient <span class="math inline">\(\beta_k\)</span> measures the change in the gap since that reference year.</li>
+<li><strong>Leads and post-treatment coefficients.</strong> The leads (<span class="math inline">\(k&lt;-1\)</span>) show whether the gap was already changing. Each post-treatment coefficient (<span class="math inline">\(k\ge0\)</span>) still uses the last pre-treatment year as its reference.</li>
+<li><strong>Idiosyncratic error <span class="math inline">\(e_{it}\)</span>:</strong> Captures remaining district-and-year-specific score shocks (a local flu outbreak or temporary staffing gap).</li>
+</ul>
+<section id="r-simulation-60-school-districts-with-gradually-growing-score-gains" class="level3" data-number="9.3.1">
+<h3 data-number="9.3.1" class="anchored" data-anchor-id="r-simulation-60-school-districts-with-gradually-growing-score-gains"><span class="header-section-number">9.3.1</span> R Simulation: 60 School Districts with Gradually Growing Score Gains</h3>
+<p>Simulate a balanced 8-year panel (<span class="math inline">\(k \in \{-4, \dots, +3\}\)</span>) of <strong><span class="math inline">\(N = 60\)</span> school districts</strong>—30 adopting a phone ban simultaneously at <span class="math inline">\(k = 0\)</span> and 30 never adopting—where the true test-score gain builds steadily from <strong>+1 point</strong> in year <span class="math inline">\(0\)</span> to <strong>+4 points</strong> in year <span class="math inline">\(3\)</span> (average post-ban <strong>ATT = +2.5 points</strong>):</p>
+<p><span class="math display">\[
+\begin{aligned}
+e_{it} &amp;= 0.65\,e_{i,t-1} + 0.8\,u_{it},\\
+Y_{it}(0) &amp;= 74 - 6\,G_i + a_i + 0.5(t + 1) + e_{it},\\
+Y_{it}(1) &amp;= Y_{it}(0) + \tau_t, \qquad (\tau_0, \tau_1, \tau_2, \tau_3) = (+1, +2, +3, +4).
+\end{aligned}
+\]</span></p>
+<p>See what each component builds into the simulation:</p>
+<ul>
+<li><strong>Persistent error <span class="math inline">\(e_{it} = 0.65\,e_{i,t-1} + 0.8\,u_{it}\)</span>:</strong> Because student cohorts and faculty carry over across grades, 65% of last year’s district shock persists into this year plus fresh random noise <span class="math inline">\(0.8\,u_{it}\)</span> (SD = 0.8 points, <span class="math inline">\(u_{it} \sim \mathcal{N}(0, 1)\)</span>).</li>
+<li><strong>Untreated score <span class="math inline">\(Y_{it}(0) = 74 - 6\,G_i + a_i + 0.5(t + 1) + e_{it}\)</span>:</strong> Combines the comparison baseline (74 points at <span class="math inline">\(t = -1\)</span>), adopting districts’ 6-point lower starting average (<span class="math inline">\(-6\,G_i\)</span>), unmeasured district traits (<span class="math inline">\(+a_i\)</span> with <span class="math inline">\(a_i \sim \mathcal{N}(0, 1)\)</span>, both removed by district FE <span class="math inline">\(\alpha_i\)</span>), a shared +0.5-point annual score drift (<span class="math inline">\(+0.5(t + 1)\)</span>, removed by year FE <span class="math inline">\(\lambda_t\)</span>), and the persistent shock (<span class="math inline">\(+e_{it}\)</span>).</li>
+<li><strong>Treated score <span class="math inline">\(Y_{it}(1) = Y_{it}(0) + \tau_t\)</span>:</strong> Adds the true dynamic phone-ban lift of <span class="math inline">\(+1, +2, +3, +4\)</span> points across post-ban years <span class="math inline">\(k = 0, 1, 2, 3\)</span>.</li>
+</ul>
+<p>Inspect the raw trajectories alongside the hidden counterfactual (<a href="#fig-did-paths" class="quarto-xref">Figure&nbsp;<span>9.2</span></a>), then compare static DiD against the dynamic event study (<a href="#fig-did-event" class="quarto-xref">Figure&nbsp;<span>9.3</span></a>, <a href="#tbl-did-results" class="quarto-xref">Table&nbsp;<span>9.3</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="dv">60</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">4</span><span class="sc">:</span><span class="dv">3</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> .<span class="dv">65</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>effects <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span>N, <span class="at">k =</span> years) <span class="sc">|&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">g =</span> <span class="fu">as.integer</span>(id <span class="sc">&lt;=</span> N <span class="sc">/</span> <span class="dv">2</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">d =</span> g <span class="sc">*</span> (k <span class="sc">&gt;=</span> <span class="dv">0</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">a =</span> <span class="fu">rep</span>(<span class="fu">rnorm</span>(N), <span class="at">each =</span> <span class="fu">length</span>(years))</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id) <span class="sc">|&gt;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">e =</span> <span class="fu">as.numeric</span>(stats<span class="sc">::</span><span class="fu">filter</span>(.<span class="dv">8</span> <span class="sc">*</span> <span class="fu">rnorm</span>(<span class="fu">length</span>(years)), rho, <span class="at">method =</span> <span class="st">"recursive"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">tau =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">4</span>), effects)[k <span class="sc">+</span> <span class="dv">5</span>],</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">y0  =</span> <span class="dv">74</span> <span class="sc">-</span> <span class="dv">6</span> <span class="sc">*</span> g <span class="sc">+</span> a <span class="sc">+</span> .<span class="dv">5</span> <span class="sc">*</span> (k <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">+</span> e,</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">y1  =</span> y0 <span class="sc">+</span> tau,</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">y   =</span> <span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, y1, y0)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>true_att <span class="ot">&lt;-</span> <span class="fu">with</span>(<span class="fu">filter</span>(p, d <span class="sc">==</span> <span class="dv">1</span>), <span class="fu">mean</span>(y1 <span class="sc">-</span> y0))</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>paths <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(g, k) <span class="sc">|&gt;</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">score =</span> <span class="fu">mean</span>(y), <span class="at">absent =</span> <span class="fu">mean</span>(y0), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>paths_plot <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  paths <span class="sc">|&gt;</span> <span class="fu">filter</span>(g <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="fu">transmute</span>(k, <span class="at">val =</span> score, <span class="at">Series =</span> <span class="st">"Adopting districts (observed)"</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  paths <span class="sc">|&gt;</span> <span class="fu">filter</span>(g <span class="sc">==</span> <span class="dv">1</span>, k <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="fu">transmute</span>(k, <span class="at">val =</span> absent, <span class="at">Series =</span> <span class="st">"Adopting districts (counterfactual Y(0))"</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  paths <span class="sc">|&gt;</span> <span class="fu">filter</span>(g <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">|&gt;</span> <span class="fu">transmute</span>(k, <span class="at">val =</span> score, <span class="at">Series =</span> <span class="st">"Comparison districts (no ban)"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Series =</span> <span class="fu">factor</span>(Series, <span class="at">levels =</span> <span class="fu">c</span>(</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adopting districts (observed)"</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adopting districts (counterfactual Y(0))"</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Comparison districts (no ban)"</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  )))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>y3_obs <span class="ot">&lt;-</span> paths<span class="sc">$</span>score[paths<span class="sc">$</span>g <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> paths<span class="sc">$</span>k <span class="sc">==</span> <span class="dv">3</span>]</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>y3_cf  <span class="ot">&lt;-</span> paths<span class="sc">$</span>absent[paths<span class="sc">$</span>g <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> paths<span class="sc">$</span>k <span class="sc">==</span> <span class="dv">3</span>]</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(paths_plot, <span class="fu">aes</span>(k, val, <span class="at">color =</span> Series, <span class="at">linetype =</span> Series, <span class="at">shape =</span> Series)) <span class="sc">+</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="sc">-</span><span class="fl">0.5</span>, <span class="at">xmax =</span> <span class="fl">3.5</span>, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>, <span class="at">fill =</span> <span class="st">"#F5F1EB"</span>, <span class="at">alpha =</span> <span class="fl">0.65</span>) <span class="sc">+</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="sc">-</span><span class="fl">0.5</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#7A736B"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.9</span>) <span class="sc">+</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">3.12</span>, <span class="at">xend =</span> <span class="fl">3.12</span>, <span class="at">y =</span> y3_cf <span class="sc">+</span> <span class="fl">0.15</span>, <span class="at">yend =</span> y3_obs <span class="sc">-</span> <span class="fl">0.15</span>,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">1.05</span>,</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">ends =</span> <span class="st">"both"</span>, <span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.16</span>, <span class="st">"cm"</span>))) <span class="sc">+</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">2.98</span>, <span class="at">y =</span> y3_cf <span class="sc">+</span> <span class="fl">1.35</span>,</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"Year 4 effect</span><span class="sc">\n</span><span class="st">%+.1f pts"</span>, y3_obs <span class="sc">-</span> y3_cf),</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade,</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#EBF5F1"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.08</span>) <span class="sc">+</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">2.5</span>, <span class="at">y =</span> <span class="fl">77.6</span>, <span class="at">label =</span> <span class="st">"Pre-ban (parallel trends)"</span>,</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>) <span class="sc">+</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">1.5</span>, <span class="at">y =</span> <span class="fl">77.6</span>, <span class="at">label =</span> <span class="st">"After adoption"</span>,</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adopting districts (observed)"</span>            <span class="ot">=</span> col_vermilion,</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adopting districts (counterfactual Y(0))"</span> <span class="ot">=</span> col_gold,</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Comparison districts (no ban)"</span>            <span class="ot">=</span> col_indigo</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adopting districts (observed)"</span>            <span class="ot">=</span> <span class="st">"solid"</span>,</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adopting districts (counterfactual Y(0))"</span> <span class="ot">=</span> <span class="st">"dotted"</span>,</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Comparison districts (no ban)"</span>            <span class="ot">=</span> <span class="st">"solid"</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adopting districts (observed)"</span>            <span class="ot">=</span> <span class="dv">17</span>,</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adopting districts (counterfactual Y(0))"</span> <span class="ot">=</span> <span class="cn">NA</span>,</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Comparison districts (no ban)"</span>            <span class="ot">=</span> <span class="dv">16</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> years, <span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">4.2</span>, <span class="fl">3.45</span>)) <span class="sc">+</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">65.2</span>, <span class="fl">78.6</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">66</span>, <span class="dv">78</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Group Mean Test Scores Across 60 Districts (Pre vs. Post Phone Ban)"</span>,</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Dotted gold counterfactual exists only in simulation; DiD infers it from the comparison districts"</span>,</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"School year relative to ban (k)"</span>, <span class="at">y =</span> <span class="st">"Standardized test score (points)"</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>  theme_book</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-did-paths" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-did-paths-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="09_difference_in_differences_files/figure-html/fig-did-paths-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;9.2: Mean test scores in 60 districts over eight school years. Shading marks the post-ban period. The dotted gold line shows how the 30 adopting districts would have scored without a ban. The arrow marks the effect in the fourth year of the ban (k = 3)."><img src="09_difference_in_differences_files/figure-html/fig-did-paths-1.png" class="img-fluid figure-img" width="3060"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-did-paths-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.2: Mean test scores in 60 districts over eight school years. Shading marks the post-ban period. The dotted gold line shows how the 30 adopting districts would have scored without a ban. The arrow marks the effect in the fourth year of the ban (k = 3).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fit    <span class="ot">&lt;-</span> fixest<span class="sc">::</span><span class="fu">feols</span>(y <span class="sc">~</span> <span class="fu">i</span>(k, g, <span class="at">ref =</span> <span class="sc">-</span><span class="dv">1</span>) <span class="sc">|</span> id <span class="sc">+</span> k, p, <span class="at">vcov =</span> <span class="sc">~</span>id)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>static <span class="ot">&lt;-</span> fixest<span class="sc">::</span><span class="fu">feols</span>(y <span class="sc">~</span> d <span class="sc">|</span> id <span class="sc">+</span> k, p, <span class="at">vcov =</span> <span class="sc">~</span>id)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>event <span class="ot">&lt;-</span> <span class="cf">function</span>(model) {</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  ci <span class="ot">&lt;-</span> <span class="fu">confint</span>(model)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">k   =</span> <span class="fu">as.integer</span>(<span class="fu">sub</span>(<span class="st">"k::(-?[0-9]+):g"</span>, <span class="st">"</span><span class="sc">\\</span><span class="st">1"</span>, <span class="fu">names</span>(<span class="fu">coef</span>(model)))),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">est =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(model)),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">lo  =</span> ci[, <span class="dv">1</span>],</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">hi  =</span> ci[, <span class="dv">2</span>]</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>ev <span class="ot">&lt;-</span> <span class="fu">event</span>(fit)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>gaps <span class="ot">&lt;-</span> paths <span class="sc">|&gt;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(k) <span class="sc">|&gt;</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">B =</span> score[g <span class="sc">==</span> <span class="dv">1</span>] <span class="sc">-</span> score[g <span class="sc">==</span> <span class="dv">0</span>], <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">change =</span> B <span class="sc">-</span> B[k <span class="sc">==</span> <span class="sc">-</span><span class="dv">1</span>])</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">max</span>(<span class="fu">abs</span>(ev<span class="sc">$</span>est <span class="sc">-</span> gaps<span class="sc">$</span>change[<span class="fu">match</span>(ev<span class="sc">$</span>k, gaps<span class="sc">$</span>k)])) <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(<span class="fu">coef</span>(static)[<span class="dv">1</span>] <span class="sc">-</span> (<span class="fu">mean</span>(gaps<span class="sc">$</span>B[gaps<span class="sc">$</span>k <span class="sc">&gt;=</span> <span class="dv">0</span>]) <span class="sc">-</span> <span class="fu">mean</span>(gaps<span class="sc">$</span>B[gaps<span class="sc">$</span>k <span class="sc">&lt;</span> <span class="dv">0</span>]))) <span class="sc">&lt;</span> <span class="fl">1e-8</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>truth <span class="ot">&lt;-</span> <span class="fu">distinct</span>(p, k, tau)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>event_plot <span class="ot">&lt;-</span> <span class="cf">function</span>(data, title, <span class="at">subtitle =</span> <span class="cn">NULL</span>, <span class="at">label_post =</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  g <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(data, <span class="fu">aes</span>(k, est)) <span class="sc">+</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="sc">-</span><span class="fl">0.5</span>, <span class="at">xmax =</span> <span class="fl">3.5</span>, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>, <span class="at">fill =</span> <span class="st">"#F5F1EB"</span>, <span class="at">alpha =</span> <span class="fl">0.65</span>) <span class="sc">+</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#8A8279"</span>, <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="sc">-</span><span class="fl">0.5</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#7A736B"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="at">data =</span> truth, <span class="fu">aes</span>(<span class="at">y =</span> tau), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.95</span>) <span class="sc">+</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> lo, <span class="at">ymax =</span> hi), <span class="at">width =</span> <span class="fl">0.16</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">color =</span> col_jade) <span class="sc">+</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">y =</span> <span class="dv">0</span>, <span class="at">shape =</span> <span class="dv">22</span>, <span class="at">size =</span> <span class="fl">3.4</span>, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">color =</span> col_indigo, <span class="at">stroke =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> years, <span class="at">limits =</span> <span class="cf">if</span> (label_post) <span class="fu">c</span>(<span class="sc">-</span><span class="fl">4.3</span>, <span class="fl">3.65</span>) <span class="cf">else</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> title, <span class="at">subtitle =</span> subtitle, <span class="at">x =</span> <span class="st">"Event year relative to phone ban (k)"</span>, <span class="at">y =</span> <span class="st">"Gap change vs. k = -1 (points)"</span>) <span class="sc">+</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    theme_book</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (label_post) {</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    g <span class="ot">&lt;-</span> g <span class="sc">+</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">geom_text</span>(<span class="at">data =</span> <span class="fu">filter</span>(data, k <span class="sc">&gt;=</span> <span class="dv">0</span>), <span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, est)),</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>                <span class="at">nudge_x =</span> <span class="sc">-</span><span class="fl">0.15</span>, <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">2.95</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>) <span class="sc">+</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">y =</span> <span class="sc">-</span><span class="fl">0.55</span>, <span class="at">label =</span> <span class="st">"Ref (0)"</span>, <span class="at">size =</span> <span class="fl">2.7</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  g</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="fu">event_plot</span>(ev,</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>           <span class="st">"Dynamic Event Study: Pre-Treatment Leads and Growing Post-Ban Gains"</span>,</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>           <span class="st">"Green dots = event-study estimates (95% clustered CIs); dashed blue line = true ATT path"</span>,</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>           <span class="at">label_post =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-did-event" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-did-event-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="09_difference_in_differences_files/figure-html/fig-did-event-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;9.3: Dynamic event-study estimates anchored at reference year k = −1 (60 districts; district-clustered 95% pointwise confidence intervals). Pre-treatment leads hover close to zero, while post-ban estimates climb along the true ATT path (dashed indigo line: +1, +2, +3, +4 points)."><img src="09_difference_in_differences_files/figure-html/fig-did-event-1.png" class="img-fluid figure-img" width="3060"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-did-event-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.3: Dynamic event-study estimates anchored at reference year k = −1 (60 districts; district-clustered 95% pointwise confidence intervals). Pre-treatment leads hover close to zero, while post-ban estimates climb along the true ATT path (dashed indigo line: +1, +2, +3, +4 points).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">period   =</span> <span class="fu">c</span>(<span class="st">"Static DiD (all post years combined)"</span>, <span class="fu">paste0</span>(<span class="st">"Event year k = "</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>)),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimate =</span> <span class="fu">c</span>(<span class="fu">unname</span>(<span class="fu">coef</span>(static)), ev<span class="sc">$</span>est[ev<span class="sc">$</span>k <span class="sc">&gt;=</span> <span class="dv">0</span>]),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">target   =</span> <span class="fu">c</span>(true_att, effects)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(out <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(estimate, target), <span class="sc">~</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, .x))),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>), <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Period"</span>, <span class="st">"Estimate (pts)"</span>, <span class="st">"True ATT (pts)"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-did-results" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-did-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.3: Static post-ban DiD vs.&nbsp;year-by-year event-study estimates against simulated ground truth (points).
+</figcaption>
+<div aria-describedby="tbl-did-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Period</th>
+<th style="text-align: right;">Estimate (pts)</th>
+<th style="text-align: right;">True ATT (pts)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Static DiD (all post years combined)</td>
+<td style="text-align: right;">+2.99</td>
+<td style="text-align: right;">+2.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Event year k = 0</td>
+<td style="text-align: right;">+1.15</td>
+<td style="text-align: right;">+1.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Event year k = 1</td>
+<td style="text-align: right;">+2.65</td>
+<td style="text-align: right;">+2.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Event year k = 2</td>
+<td style="text-align: right;">+3.67</td>
+<td style="text-align: right;">+3.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Event year k = 3</td>
+<td style="text-align: right;">+5.14</td>
+<td style="text-align: right;">+4.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The static estimate in <a href="#tbl-did-results" class="quarto-xref">Table&nbsp;<span>9.3</span></a> is +2.99 points. It compares the four post-policy years with the four pre-policy years, so it cannot tell us when the gains appeared. The dots in <a href="#fig-did-event" class="quarto-xref">Figure&nbsp;<span>9.3</span></a> show the timing, but all share the sampling error of the same reference year (<span class="math inline">\(k=-1\)</span>).</p>
+</section>
+</section>
+<section id="what-can-stable-pre-policy-gaps-tell-us" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="what-can-stable-pre-policy-gaps-tell-us"><span class="header-section-number">9.4</span> What can stable pre-policy gaps tell us?</h2>
+<p>The leads in <a href="#fig-did-event" class="quarto-xref">Figure&nbsp;<span>9.3</span></a> lie near zero. A test with low power may miss a gradual drift. Even a powerful test of earlier gaps cannot detect a second policy that starts on the same date as the ban.</p>
+<p>Test both failure modes directly in R (<a href="#fig-did-threats" class="quarto-xref">Figure&nbsp;<span>9.4</span></a>):</p>
+<ul>
+<li><strong>In A the gap starts changing before the ban.</strong> Suppose hiring more teachers or rising local incomes would have raised scores in adopting districts by an extra 0.35 points per year even without the ban (<span class="math inline">\(+0.35\,G_i(k+1)\)</span>).</li>
+<li><strong>In B two policies start together.</strong> Free after-school tutoring begins with the ban at <span class="math inline">\(k=0\)</span>. Scores in each subsequent year, including the adoption year, are 2 points higher than they would have been with the ban alone (<span class="math inline">\(+2\,D_{it}\)</span>). Pre-ban scores are unchanged.</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>drift <span class="ot">&lt;-</span> .<span class="dv">35</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>shock <span class="ot">&lt;-</span> <span class="dv">2</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>refit <span class="ot">&lt;-</span> <span class="cf">function</span>(extra) {</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  dat <span class="ot">&lt;-</span> <span class="fu">mutate</span>(p, <span class="at">outcome =</span> y <span class="sc">+</span> extra)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  fixest<span class="sc">::</span><span class="fu">feols</span>(outcome <span class="sc">~</span> <span class="fu">i</span>(k, g, <span class="at">ref =</span> <span class="sc">-</span><span class="dv">1</span>) <span class="sc">|</span> id <span class="sc">+</span> k, dat, <span class="at">vcov =</span> <span class="sc">~</span>id)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>slow   <span class="ot">&lt;-</span> <span class="fu">refit</span>(drift <span class="sc">*</span> p<span class="sc">$</span>g <span class="sc">*</span> (p<span class="sc">$</span>k <span class="sc">+</span> <span class="dv">1</span>))</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>sudden <span class="ot">&lt;-</span> <span class="fu">refit</span>(shock <span class="sc">*</span> p<span class="sc">$</span>d)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">event</span>(sudden)<span class="sc">$</span>est <span class="sc">-</span> ev<span class="sc">$</span>est <span class="sc">-</span> shock <span class="sc">*</span> (ev<span class="sc">$</span>k <span class="sc">&gt;=</span> <span class="dv">0</span>))) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>lead_test <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">unname</span>(fixest<span class="sc">::</span><span class="fu">wald</span>(m, <span class="at">keep =</span> <span class="st">"k::-"</span>, <span class="at">print =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>p_orig   <span class="ot">&lt;-</span> <span class="fu">lead_test</span>(fit)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>p_slow   <span class="ot">&lt;-</span> <span class="fu">lead_test</span>(slow)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>p_sudden <span class="ot">&lt;-</span> <span class="fu">lead_test</span>(sudden)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ev_slow   <span class="ot">&lt;-</span> <span class="fu">event</span>(slow)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>ev_sudden <span class="ot">&lt;-</span> <span class="fu">event</span>(sudden)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>span <span class="ot">&lt;-</span> <span class="fu">range</span>(<span class="fu">c</span>(ev_slow<span class="sc">$</span>lo, ev_slow<span class="sc">$</span>hi, ev_sudden<span class="sc">$</span>lo, ev_sudden<span class="sc">$</span>hi, truth<span class="sc">$</span>tau))</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>p_th1 <span class="ot">&lt;-</span> <span class="fu">event_plot</span>(ev_slow, <span class="st">"A. Gradual Pre-Existing Drift (+0.35 pts/yr)"</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"The score gap starts changing before adoption"</span>) <span class="sc">+</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">3.8</span>, <span class="at">y =</span> span[<span class="dv">2</span>] <span class="sc">-</span> <span class="fl">0.75</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"Joint lead test</span><span class="sc">\n</span><span class="st">p = %.3f"</span>, p_slow),</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_gold,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#FBF3E2"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>p_th2 <span class="ot">&lt;-</span> <span class="fu">event_plot</span>(ev_sudden, <span class="fu">sprintf</span>(<span class="st">"B. Shock at adoption (%+.1f points)"</span>, shock),</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"The arrow shows the shift due to the shock"</span>) <span class="sc">+</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">3.8</span>, <span class="at">y =</span> span[<span class="dv">2</span>] <span class="sc">-</span> <span class="fl">0.90</span>,</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"Joint lead test</span><span class="sc">\n</span><span class="st">p = %.3f</span><span class="sc">\n</span><span class="st">(same as clean study!)"</span>, p_sudden),</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion,</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#FCEEEB"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.08</span>) <span class="sc">+</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">3.16</span>, <span class="at">xend =</span> <span class="fl">3.16</span>, <span class="at">y =</span> ev<span class="sc">$</span>est[ev<span class="sc">$</span>k <span class="sc">==</span> <span class="dv">3</span>], <span class="at">yend =</span> ev_sudden<span class="sc">$</span>est[ev_sudden<span class="sc">$</span>k <span class="sc">==</span> <span class="dv">3</span>],</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_vermilion, <span class="at">linewidth =</span> <span class="fl">1.0</span>,</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">ends =</span> <span class="st">"both"</span>, <span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.15</span>, <span class="st">"cm"</span>)))</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>(p_th1 <span class="sc">+</span> p_th2) <span class="sc">&amp;</span> <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(span[<span class="dv">1</span>] <span class="sc">-</span> <span class="fl">0.3</span>, span[<span class="dv">2</span>] <span class="sc">+</span> <span class="fl">0.35</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-did-threats" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-did-threats-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="09_difference_in_differences_files/figure-html/fig-did-threats-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;9.4: Two violations of parallel trends in the same 60 districts. In A, adopting districts gain an extra 0.35 points each year. In B, an after-school program starts with the ban and adds 2 points. The pre-ban estimates and joint test in B are unchanged, but every post-ban estimate rises by 2 points. The dashed indigo line shows the true ATT."><img src="09_difference_in_differences_files/figure-html/fig-did-threats-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-did-threats-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.4: Two violations of parallel trends in the same 60 districts. In A, adopting districts gain an extra 0.35 points each year. In B, an after-school program starts with the ban and adds 2 points. The pre-ban estimates and joint test in B are unchanged, but every post-ban estimate rises by 2 points. The dashed indigo line shows the true ATT.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In panel A of <a href="#fig-did-threats" class="quarto-xref">Figure&nbsp;<span>9.4</span></a>, the joint test rejects the hypothesis that all three leads are zero at the 5% level (<span class="math inline">\(p=0.044\)</span>). In panel B the test is unchanged (<span class="math inline">\(p=0.757\)</span>) because tutoring starts at the same time as the ban. At <span class="math inline">\(k=3\)</span>, the fourth year of the ban, the arrow shows the shift from 5.14 to 7.14 points.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key Point: Similar pre-trends cannot establish parallel trends after adoption
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Even if the leads are statistically insignificant, ask whether their confidence intervals allow for a trend difference large enough to change the policy conclusion (Roth, 2022). Check whether tutoring, funding or the curriculum also changed when the ban began (<span class="math inline">\(k=0\)</span>).</p>
+</div>
+</div>
+<section id="conditional-parallel-trends-adjusting-for-pre-policy-district-mix" class="level3" data-number="9.4.1">
+<h3 data-number="9.4.1" class="anchored" data-anchor-id="conditional-parallel-trends-adjusting-for-pre-policy-district-mix"><span class="header-section-number">9.4.1</span> Conditional Parallel Trends: Adjusting for Pre-Policy District Mix</h3>
+<p>Sometimes unconditional parallel trends fail simply because adopting districts have a different pre-policy urban/rural mix than comparison districts. Suppose a new national digital curriculum lifts scores by <strong>+3.0 points</strong> in urban districts and <strong>+1.0 point</strong> in rural districts even without a phone ban, while the phone ban truly adds <strong>+4.0 points</strong> everywhere (<a href="#tbl-did-composition" class="quarto-xref">Table&nbsp;<span>9.4</span></a>).</p>
+<div id="tbl-did-composition" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-did-composition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.4: Why compositional differences break unconditional parallel trends. Because adopting districts are 75% urban while comparison districts are 75% rural, raw DiD suffers +1.0 point of upward bias (+5.0 instead of +4.0), whereas averaging within-setting DiD by the adopters’ 75%/25% mix recovers +4.0 points.
+</figcaption>
+<div aria-describedby="tbl-did-composition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 22%">
+<col style="width: 22%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pre-policy setting</th>
+<th style="text-align: right;">Untreated trend <span class="math inline">\(\Delta Y(0)\)</span></th>
+<th style="text-align: center;">Adopting districts (4 total)</th>
+<th style="text-align: center;">Comparison districts (4 total)</th>
+<th style="text-align: right;">Within-setting DiD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Urban districts</td>
+<td style="text-align: right;">+3.0 pts</td>
+<td style="text-align: center;">3 districts (75%)</td>
+<td style="text-align: center;">1 district (25%)</td>
+<td style="text-align: right;">(+7.0) − (+3.0) = <strong>+4.0 pts</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rural districts</td>
+<td style="text-align: right;">+1.0 pt</td>
+<td style="text-align: center;">1 district (25%)</td>
+<td style="text-align: center;">3 districts (75%)</td>
+<td style="text-align: right;">(+5.0) − (+1.0) = <strong>+4.0 pts</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Unweighted group average</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: center;"><strong>Untreated = +2.5 pts</strong></td>
+<td style="text-align: center;"><strong>Untreated = +1.5 pts</strong></td>
+<td style="text-align: right;"><strong>Raw DiD = +5.0 pts (biased!)</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Two practical cautions follow directly from <a href="#tbl-did-composition" class="quarto-xref">Table&nbsp;<span>9.4</span></a> and Chapter 3:</p>
+<ol type="1">
+<li><strong>Allow setting-specific time trends (or reweight by adopters’ pre-policy mix):</strong> Including only a fixed urban/rural dummy accomplishes nothing because it disappears inside district fixed effects <span class="math inline">\(\alpha_i\)</span>. Instead, interact pre-policy setting with year indicators (setting-by-year fixed effects) or reweight comparison districts so they match the adopting districts’ 75%/25% urban/rural split (requiring overlap and parallel trends <em>within</em> each stratum).</li>
+<li><strong>Never control for post-policy outcomes (bad control):</strong> Use <em>pre-ban</em> district characteristics—adjusting for post-ban classroom engagement or tutoring enrollment would distort channels affected by the phone ban itself.</li>
+</ol>
+</section>
+</section>
+<section id="serial-correlation-and-district-level-clustering" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="serial-correlation-and-district-level-clustering"><span class="header-section-number">9.5</span> Serial Correlation and District-Level Clustering</h2>
+<p>District budgets and staffing can affect scores for several years. This dependence between errors over time within a district is called <strong>serial correlation</strong>. Ignoring it can lead researchers to report significant results even when a policy has no effect (Bertrand, Duflo &amp; Mullainathan, 2004).</p>
+<p>Let us verify their exact finding right on our 60-district × 8-year design: set the <strong>true phone-ban effect to exactly 0.0 points</strong> and run 300 placebo studies under two error worlds—independent annual shocks (<span class="math inline">\(\rho = 0\)</span>) versus persistent annual shocks (<span class="math inline">\(\rho = 0.8\)</span>, where <span class="math inline">\(e_{it} = 0.8\,e_{i,t-1} + 0.8\,u_{it}\)</span> each year). How often does a nominal 5% test falsely claim a “statistically significant” policy impact (<a href="#fig-did-placebo" class="quarto-xref">Figure&nbsp;<span>9.5</span></a>)?</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="dv">300</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>placebo <span class="ot">&lt;-</span> <span class="cf">function</span>(r) {</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  shocks <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="fu">nrow</span>(p), <span class="at">sd =</span> .<span class="dv">8</span>), <span class="at">nrow =</span> N)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">8</span>) shocks[, j] <span class="ot">&lt;-</span> shocks[, j] <span class="sc">+</span> r <span class="sc">*</span> shocks[, j <span class="sc">-</span> <span class="dv">1</span>]</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  dat <span class="ot">&lt;-</span> <span class="fu">mutate</span>(p, <span class="at">yp =</span> y0 <span class="sc">-</span> e <span class="sc">+</span> <span class="fu">as.vector</span>(<span class="fu">t</span>(shocks)))</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> fixest<span class="sc">::</span><span class="fu">feols</span>(yp <span class="sc">~</span> d <span class="sc">|</span> id <span class="sc">+</span> k, dat, <span class="at">nthreads =</span> <span class="dv">1</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">IID     =</span> <span class="fu">unname</span>(fixest<span class="sc">::</span><span class="fu">pvalue</span>(m, <span class="at">vcov =</span> <span class="st">"iid"</span>)[<span class="dv">1</span>]),</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">cluster =</span> <span class="fu">unname</span>(fixest<span class="sc">::</span><span class="fu">pvalue</span>(m, <span class="at">vcov =</span> <span class="sc">~</span>id)[<span class="dv">1</span>])</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>rates <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="fu">c</span>(<span class="dv">0</span>, .<span class="dv">8</span>), <span class="cf">function</span>(r) {</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  pv <span class="ot">&lt;-</span> <span class="fu">replicate</span>(B, <span class="fu">placebo</span>(r))</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">rho_lbl =</span> <span class="cf">if</span> (r <span class="sc">==</span> <span class="dv">0</span>) <span class="st">"A. Independent shocks (rho = 0.0)"</span> <span class="cf">else</span> <span class="fu">sprintf</span>(<span class="st">"B. Persistent shocks (rho = %.1f)"</span>, r),</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">method  =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"Naive IID SE"</span>, <span class="st">"District-clustered SE"</span>),</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>                     <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"District-clustered SE"</span>, <span class="st">"Naive IID SE"</span>)),</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">rate    =</span> <span class="fu">rowMeans</span>(pv <span class="sc">&lt;</span> .<span class="dv">05</span>)</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>}))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(rates, <span class="fu">aes</span>(<span class="at">x =</span> rate, <span class="at">y =</span> method, <span class="at">color =</span> method, <span class="at">shape =</span> method)) <span class="sc">+</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">0.05</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">0</span>, <span class="at">xend =</span> rate, <span class="at">yend =</span> method), <span class="at">linewidth =</span> <span class="fl">1.2</span>, <span class="at">alpha =</span> <span class="fl">0.55</span>) <span class="sc">+</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">4.2</span>) <span class="sc">+</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> rate)), <span class="at">nudge_x =</span> <span class="fl">0.015</span>, <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.3</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.057</span>, <span class="at">y =</span> <span class="fl">0.56</span>, <span class="at">label =</span> <span class="st">"Target = 5%"</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Naive IID SE"</span> <span class="ot">=</span> col_vermilion, <span class="st">"District-clustered SE"</span> <span class="ot">=</span> col_jade)) <span class="sc">+</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Naive IID SE"</span> <span class="ot">=</span> <span class="dv">17</span>, <span class="st">"District-clustered SE"</span> <span class="ot">=</span> <span class="dv">16</span>)) <span class="sc">+</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="dv">1</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.32</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="fl">0.30</span>, <span class="fl">0.05</span>)) <span class="sc">+</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> rho_lbl) <span class="sc">+</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Placebo Rejection Rate When True Policy Effect Is Zero (300 Studies)"</span>,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"How does clustering by district change the false positive rate?"</span>,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Share of studies falsely claiming p &lt; 0.05"</span>, <span class="at">y =</span> <span class="cn">NULL</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-did-placebo" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-did-placebo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="09_difference_in_differences_files/figure-html/fig-did-placebo-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;9.5: Share of 300 placebo studies that reject a true null in a panel of 60 districts over eight years. The dashed line marks the nominal 5% level. In B, persistent shocks raise the false positive rate when the test assumes independent errors."><img src="09_difference_in_differences_files/figure-html/fig-did-placebo-1.png" class="img-fluid figure-img" width="3120"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-did-placebo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.5: Share of 300 placebo studies that reject a true null in a panel of 60 districts over eight years. The dashed line marks the nominal 5% level. In B, persistent shocks raise the false positive rate when the test assumes independent errors.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With persistent shocks (<span class="math inline">\(\rho=0.8\)</span>), the test assuming independent errors rejects a true null in 22.7% of studies. Clustering by district brings this to 5.7%, closer to the nominal 5%. Chapter 13 considers inference with few independent clusters.</p>
+<section id="applied-reference-r-and-stata-equivalents-for-did-and-event-studies" class="level3" data-number="9.5.1">
+<h3 data-number="9.5.1" class="anchored" data-anchor-id="applied-reference-r-and-stata-equivalents-for-did-and-event-studies"><span class="header-section-number">9.5.1</span> Applied Reference: R and Stata Equivalents for DiD and Event Studies</h3>
+<div id="tbl-r-stata-ch9" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-r-stata-ch9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.5: Quick reference mapping static DiD, event-study, and pre-trend commands between R and Stata.
+</figcaption>
+<div aria-describedby="tbl-r-stata-ch9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">DiD Task</th>
+<th style="text-align: left;">R (<code>fixest</code>)</th>
+<th style="text-align: left;">Stata</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Static 2×2 / multi-period DiD</td>
+<td style="text-align: left;"><code>fixest::feols(y ~ d | id + k, data = p, vcov = ~id)</code></td>
+<td style="text-align: left;"><code>reghdfe y d, absorb(id yr) vce(cluster id)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dynamic event study (ref <span class="math inline">\(k = -1\)</span>)</td>
+<td style="text-align: left;"><code>fixest::feols(y ~ i(k, g, ref = -1) | id + k, data = p, vcov = ~id)</code></td>
+<td style="text-align: left;"><code>reghdfe y ib3.yr#1.g, absorb(id yr) vce(cluster id)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Joint pre-trend <span class="math inline">\(F\)</span>-test</td>
+<td style="text-align: left;"><code>fixest::wald(fit, keep = "k::-")</code></td>
+<td style="text-align: left;"><code>testparm i(0/2).yr#1.g</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Setting-specific time trends</td>
+<td style="text-align: left;"><code>fixest::feols(y ~ d | id + k^urban, data = p, vcov = ~id)</code></td>
+<td style="text-align: left;"><code>reghdfe y d, absorb(id yr#urban) vce(cluster id)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>In Stata, first create a non-negative year factor <code>gen yr = k + 4</code> so reference year <span class="math inline">\(k = -1\)</span> becomes category <code>3</code>. Both specifications weight balanced district-years equally; small-sample cluster degree-of-freedom adjustments may differ slightly.</p>
+</section>
+</section>
+<section id="chapter-summary" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="chapter-summary"><span class="header-section-number">9.6</span> Chapter Summary</h2>
+<ul>
+<li><strong>Difference-in-Differences (DiD)</strong> subtracts the comparison group’s pre-to-post change from the treated group’s change, recovering the <strong>ATT</strong> whenever untreated outcomes follow <strong>parallel trends</strong> (equal baseline levels are <em>not</em> required, though parallel trends can be scale-dependent).</li>
+<li><strong>Event studies</strong> track year-by-year gap changes anchored to a single pre-policy reference year (<span class="math inline">\(k = -1\)</span>), revealing dynamic ramp-up paths alongside pre-treatment leads.</li>
+<li><strong>Similar pre-trends cannot establish parallel trends after adoption.</strong> A low-powered test can miss an existing trend difference (Roth, 2022). Pre-ban scores cannot reveal the effects of tutoring that starts with the ban. Use pre-ban characteristics to adjust for differences in group composition.</li>
+<li><strong>Serial correlation</strong> arises when shocks to a district’s scores persist across years. We cluster standard errors by district because the policy is assigned at that level (Bertrand, Duflo &amp; Mullainathan, 2004).</li>
+<li>In this chapter, every adopting district banned smartphones in the <strong>exact same school year</strong>. What happens when different districts adopt a phone ban in <strong>staggered waves</strong> over several years—can early adopters safely serve as “controls” for late adopters while their own effects are still growing? <strong>Chapter 10</strong> tackles <strong>staggered DiD and modern estimators</strong>.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Practice Exercises (Try This in R)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Constant vs.&nbsp;growing post-ban effects:</strong> In <code>sim-did-panel</code>, replace <code>effects &lt;- c(1, 2, 3, 4)</code> with a flat effect <code>effects &lt;- rep(2.5, 4)</code>. Before running R, predict how the post-treatment event-study dots in <code>fig-did-event</code> and the static DiD coefficient in <code>tbl-did-results</code> will change, then verify.</li>
+<li><strong>Opposite-signed simultaneous shock:</strong> Restore the original data, then change <code>shock</code> from <code>2</code> to <code>-2</code> in <code>sim-did-threats</code> (representing a simultaneous teacher shortage or budget cut that lowers scores by 2 points). Predict which event-study dots shift and whether <code>lead_test(sudden)</code> changes.</li>
+<li><strong>Weaker serial correlation in the placebo test:</strong> In <code>sim-did-placebo</code>, change <code>c(0, .8)</code> to <code>c(0, .2)</code>. Predict how the gap between naive IID and district-clustered false-positive rates changes and redraw <code>fig-did-placebo</code>.</li>
+<li><strong>Checking scale sensitivity (levels vs.&nbsp;logs):</strong> Compute log test scores on the 2×2 River/Bay table (<code>log(74) - log(68) - (log(76) - log(74))</code>). Convert that log-DiD back to an implied counterfactual score for River (<code>68 * (76 / 74) ≈ 69.84</code> points) and compare with the level-DiD counterfactual (<code>70.00</code> points). Why do the two scales disagree?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check your reasoning
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>With <code>rep(2.5, 4)</code>, the true post-ban trajectory becomes flat at +2.5 points across <span class="math inline">\(k = 0, 1, 2, 3\)</span>, while the overall post-period average remains +2.5 points—so the static DiD estimate stays identical to before.</li>
+<li>With <code>shock = -2</code>, each post-ban estimate falls 2 points relative to the original study without a shock and 4 points relative to <code>shock = 2</code>. At <span class="math inline">\(k=3\)</span> the estimate is 3.14 points. The leads and their joint p-value stay the same.</li>
+<li>Lowering persistence from <code>0.8</code> to <code>0.2</code> reduces the false positive rate of the test that assumes independent errors. Some correlation remains, so the rate need not fall all the way to 5%.</li>
+<li>In logs, Bay’s rise from 74 to 76 is a +2.70% proportional gain; applying a +2.70% proportional gain to River’s 68 points yields a counterfactual of roughly 69.84 points (implied effect +4.16 points) instead of level-DiD’s 70.00 points (implied effect +4.00 points). Whenever starting levels differ, parallel trends in levels and parallel trends in logs imply different counterfactuals.</li>
+</ol>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  var path = window.location.pathname;
+
+  // Translated heading slugs differ. Only carry stable figure/table anchors.
+
+  var hash = /^#(fig|tbl)-/.test(location.hash) ? location.hash : "";
+
+  var isKo = /\/ko(\/|$)/.test(path);
+
+
+
+  var enHref, koHref;
+
+  if (isKo) {
+
+    enHref = path.replace(/\/ko(\/|$)/, "/");
+
+    koHref = path;
+
+  } else {
+
+    var baseMatch = path.match(/^(.*\/(?:practical-causal-inference-r|_book))\//);
+
+    if (baseMatch) {
+
+      var base = baseMatch[1];
+
+      var rest = path.slice(base.length);
+
+      koHref = base + "/ko" + rest;
+
+    } else {
+
+      koHref = "/ko" + (path.startsWith("/") ? path : "/" + path);
+
+    }
+
+    enHref = path;
+
+  }
+
+
+
+  var nav = document.createElement("div");
+
+  nav.className = "lang-switch-bar";
+
+  nav.setAttribute("role", "navigation");
+
+  nav.setAttribute("aria-label", "Language switch");
+
+  nav.innerHTML =
+
+    '<a class="lang-btn' + (isKo ? "" : " active") + '" href="' + enHref + hash + '">English</a>' +
+
+    '<a class="lang-btn' + (isKo ? " active" : "") + '" href="' + koHref + hash + '">한글</a>';
+
+
+
+  nav.querySelector(".active").setAttribute("aria-current", "page");
+
+  document.body.appendChild(nav);
+
+
+
+  // Keep a short chapter label beside the menu at narrow widths.
+
+  const crumbs = document.querySelector(".quarto-secondary-nav .quarto-page-breadcrumbs");
+
+  if (crumbs) {
+
+    const number = document.querySelector("main h1 .chapter-number")?.textContent.trim();
+
+    const shortTitle = document.createElement("span");
+
+    shortTitle.className = "compact-chapter";
+
+    shortTitle.textContent = number
+
+      ? (isKo ? "제" + number + "장" : "Chapter " + number)
+
+      : /\/copyright\.html$/.test(path)
+
+        ? (isKo ? "저작권" : "Copyright")
+
+        : (isKo ? "머리말" : "Preface");
+
+    crumbs.append(shortTitle);
+
+  }
+
+
+
+  // Keep overflow local to wide tables, including those generated by kable.
+
+  document.querySelectorAll("main table.table").forEach(function (table) {
+
+    const frame = document.createElement("div");
+
+    frame.className = "table-scroll";
+
+    table.before(frame);
+
+    frame.append(table);
+
+    const update = function () {
+
+      const wide = frame.scrollWidth > frame.clientWidth + 1;
+
+      frame.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        frame.tabIndex = 0;
+
+        frame.setAttribute("role", "region");
+
+        frame.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 표" : "Horizontally scrollable table");
+
+      } else {
+
+        frame.removeAttribute("tabindex");
+
+        frame.removeAttribute("role");
+
+        frame.removeAttribute("aria-label");
+
+      }
+
+    };
+
+    const resize = new ResizeObserver(update);
+
+    resize.observe(frame);
+
+    resize.observe(table);
+
+  });
+
+
+
+  // Enable horizontal scrolling on math only when an expression actually overflows horizontally.
+
+  var mathRaf = 0;
+
+  var updateWideMath = function () {
+
+    mathRaf = 0;
+
+    document.querySelectorAll("main.content .math.display").forEach(function (el) {
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var available = el.clientWidth;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        el.tabIndex = 0;
+
+        el.setAttribute("role", "region");
+
+        el.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 수식" : "Horizontally scrollable equation");
+
+      } else {
+
+        el.removeAttribute("tabindex");
+
+        el.removeAttribute("role");
+
+        el.removeAttribute("aria-label");
+
+      }
+
+    });
+
+
+
+    document.querySelectorAll("main.content .math.inline").forEach(function (el) {
+
+      if (el.closest("table")) {
+
+        el.classList.remove("is-wide");
+
+        return;
+
+      }
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var host = el.closest("p, li, .callout-body, figcaption") || el.parentElement;
+
+      if (!host) return;
+
+      var style = window.getComputedStyle(host);
+
+      var pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+
+      var available = host.clientWidth - pad;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+    });
+
+  };
+
+
+
+  var scheduleMathUpdate = function () {
+
+    if (!mathRaf) mathRaf = window.requestAnimationFrame(updateWideMath);
+
+  };
+
+
+
+  var mainEl = document.querySelector("main.content");
+
+  if (mainEl) {
+
+    new ResizeObserver(scheduleMathUpdate).observe(mainEl);
+
+    new MutationObserver(function (mutations) {
+
+      for (var i = 0; i < mutations.length; i++) {
+
+        if (mutations[i].addedNodes.length) {
+
+          scheduleMathUpdate();
+
+          break;
+
+        }
+
+      }
+
+    }).observe(mainEl, { childList: true, subtree: true });
+
+  }
+
+  if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+
+    window.MathJax.startup.promise.then(scheduleMathUpdate);
+
+  }
+
+  if (document.fonts && document.fonts.ready) {
+
+    document.fonts.ready.then(scheduleMathUpdate);
+
+  }
+
+  window.addEventListener("load", scheduleMathUpdate);
+
+  scheduleMathUpdate();
+
+});
+
+</script>
+
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/idlhy0218\.github\.io\/practical-causal-inference-r\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/08_panel_and_fixed_effects.html" class="pagination-link" aria-label="Panel Data and Fixed Effects">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Panel Data and Fixed Effects</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/10_staggered_did.html" class="pagination-link" aria-label="Staggered Difference-in-Differences and Modern Estimators">
+        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Staggered Difference-in-Differences and Modern Estimators</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Heeyoung Lee · <a href="../copyright.html">Copyright and terms of use</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

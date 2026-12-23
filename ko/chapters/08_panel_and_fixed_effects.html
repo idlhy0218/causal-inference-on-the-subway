@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>8&nbsp; 패널 데이터와 고정효과 – 지하철에서 읽는 인과추론</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/09_difference_in_differences.html" rel="next">
+<link href="../chapters/07_instrumental_variables.html" rel="prev">
+<link href="../assets/logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b52ab07651434f4a620d4e18a8481c78.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="사이드바 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07_instrumental_variables.html">제3부. 준실험 설계</a></li><li class="breadcrumb-item"><a href="../chapters/08_panel_and_fixed_effects.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">패널 데이터와 고정효과</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="사이드바 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="검색" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/logo.png" alt="지하철에서 읽는 인과추론 — 전동차 아래 펼친 책 위로 두 화살표가 갈라지는 로고" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo.png" alt="지하철에서 읽는 인과추론 — 전동차 아래 펼친 책 위로 두 화살표가 갈라지는 로고" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">지하철에서 읽는 인과추론</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="검색"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">머리말</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">제1부. 인과추론의 기초와 언어</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="토글 섹션">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01_causal_questions_and_selection_bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">인과적 질문과 선택편향</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02_potential_outcomes_and_estimands.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">잠재적 결과와 인과 모수</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03_causal_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">인과그래프(DAG)와 나쁜 통제</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">제2부. 실험과 관측변수 통제 전략</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="토글 섹션">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04_randomized_experiments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">무작위 대조 실험(RCT)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05_regression_and_ovb.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">회귀분석, 누락변수 편향, 그리고 FWL 정리</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06_matching_and_ipw.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">매칭, 성향점수, 그리고 역확률 가중치</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">제3부. 준실험 설계</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="토글 섹션">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07_instrumental_variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">도구변수(IV)와 국소평균처치효과(LATE)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08_panel_and_fixed_effects.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">패널 데이터와 고정효과</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09_difference_in_differences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">이중차분법(DiD)과 사건연구</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10_staggered_did.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">시차 도입 DiD와 현대적 추정량</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11_synthetic_control.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">통제집단 합성법(SCM)과 합성 이중차분법</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12_regression_discontinuity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">회귀단절설계(RDD)</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../copyright.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">저작권 및 이용 안내</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">이 페이지 목차</h2>
+   
+  <ul>
+  <li><a href="#지역-간-차이와-같은-지역의-전후-변화" id="toc-지역-간-차이와-같은-지역의-전후-변화" class="nav-link active" data-scroll-target="#지역-간-차이와-같은-지역의-전후-변화"><span class="header-section-number">8.1</span> 지역 간 차이와 같은 지역의 전후 변화</a>
+  <ul class="collapse">
+  <li><a href="#지역별로-보면-기울기의-부호가-달라지는-이유" id="toc-지역별로-보면-기울기의-부호가-달라지는-이유" class="nav-link" data-scroll-target="#지역별로-보면-기울기의-부호가-달라지는-이유"><span class="header-section-number">8.1.1</span> 지역별로 보면 기울기의 부호가 달라지는 이유</a></li>
+  </ul></li>
+  <li><a href="#일원-고정효과fe와-확률효과re의-차이" id="toc-일원-고정효과fe와-확률효과re의-차이" class="nav-link" data-scroll-target="#일원-고정효과fe와-확률효과re의-차이"><span class="header-section-number">8.2</span> 일원 고정효과(FE)와 확률효과(RE)의 차이</a>
+  <ul class="collapse">
+  <li><a href="#확률효과re는-지역-평균을-얼마나-뺄까" id="toc-확률효과re는-지역-평균을-얼마나-뺄까" class="nav-link" data-scroll-target="#확률효과re는-지역-평균을-얼마나-뺄까"><span class="header-section-number">8.2.1</span> 확률효과(RE)는 지역 평균을 얼마나 뺄까?</a></li>
+  </ul></li>
+  <li><a href="#이원-고정효과twfe와-이중-평균제거" id="toc-이원-고정효과twfe와-이중-평균제거" class="nav-link" data-scroll-target="#이원-고정효과twfe와-이중-평균제거"><span class="header-section-number">8.3</span> 이원 고정효과(TWFE)와 이중 평균제거</a>
+  <ul class="collapse">
+  <li><a href="#산동호동-네-칸으로-이중-평균제거-직접-검산하기" id="toc-산동호동-네-칸으로-이중-평균제거-직접-검산하기" class="nav-link" data-scroll-target="#산동호동-네-칸으로-이중-평균제거-직접-검산하기"><span class="header-section-number">8.3.1</span> 산동·호동 네 칸으로 이중 평균제거 직접 검산하기</a></li>
+  </ul></li>
+  <li><a href="#r-시뮬레이션-80개-지역-8년-패널과-군집-표준오차" id="toc-r-시뮬레이션-80개-지역-8년-패널과-군집-표준오차" class="nav-link" data-scroll-target="#r-시뮬레이션-80개-지역-8년-패널과-군집-표준오차"><span class="header-section-number">8.4</span> R 시뮬레이션: 80개 지역 × 8년 패널과 군집 표준오차</a>
+  <ul class="collapse">
+  <li><a href="#같은-지역의-오차는-왜-함께-고려할까" id="toc-같은-지역의-오차는-왜-함께-고려할까" class="nav-link" data-scroll-target="#같은-지역의-오차는-왜-함께-고려할까"><span class="header-section-number">8.4.1</span> 같은 지역의 오차는 왜 함께 고려할까?</a></li>
+  </ul></li>
+  <li><a href="#고정효과도-막지-못하는-두-가지-함정-시간-가변-교란과-역인과관계" id="toc-고정효과도-막지-못하는-두-가지-함정-시간-가변-교란과-역인과관계" class="nav-link" data-scroll-target="#고정효과도-막지-못하는-두-가지-함정-시간-가변-교란과-역인과관계"><span class="header-section-number">8.5</span> 고정효과도 막지 못하는 두 가지 함정: 시간 가변 교란과 역인과관계</a>
+  <ul class="collapse">
+  <li><a href="#실전-참고-패널-데이터-모형의-r과-stata-명령어-대조" id="toc-실전-참고-패널-데이터-모형의-r과-stata-명령어-대조" class="nav-link" data-scroll-target="#실전-참고-패널-데이터-모형의-r과-stata-명령어-대조"><span class="header-section-number">8.5.1</span> 실전 참고: 패널 데이터 모형의 R과 Stata 명령어 대조</a></li>
+  </ul></li>
+  <li><a href="#이-장의-요약" id="toc-이-장의-요약" class="nav-link" data-scroll-target="#이-장의-요약"><span class="header-section-number">8.6</span> 이 장의 요약</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07_instrumental_variables.html">제3부. 준실험 설계</a></li><li class="breadcrumb-item"><a href="../chapters/08_panel_and_fixed_effects.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">패널 데이터와 고정효과</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">패널 데이터와 고정효과</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> 코드</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">전체 코드 표시</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">전체 코드 숨기기</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>교통공사가 급행버스 노선을 더 많은 지역으로 넓힐지 검토하고 있습니다. 지난해 급행버스가 다니는 지역의 평일 평균 통근 시간은 <strong>32분</strong>, 일반 버스만 다니는 지역은 <strong>22분</strong>이었습니다. 급행버스를 도입했더니 오히려 통근 시간이 10분 더 길어진 걸까요?</p>
+<p>이 두 숫자만으로는 알 수 없습니다. 교통공사는 산길이 많고 정체가 심해 통근 시간이 긴 지역부터 급행버스를 배정했습니다. 7장과 달리 추첨은 없었지만, 같은 지역의 도입 전 기록이 남아 있습니다. 노선이 지역 경계를 넘지 않는다고 가정하고 같은 지역의 평일 평균 통근 시간을 여러 해에 걸쳐 비교해 봅시다.</p>
+<p>이 장에서는 <strong>패널 데이터(panel data)</strong>를 이용해 지역 간 차이와 한 지역 안에서 일어난 변화를 구분합니다. 고정효과(fixed effects, FE)와 군집 표준오차를 계산할 때는 fixest를, 확률효과를 추정할 때는 plm을 사용합니다.</p>
+<section id="지역-간-차이와-같은-지역의-전후-변화" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="지역-간-차이와-같은-지역의-전후-변화"><span class="header-section-number">8.1</span> 지역 간 차이와 같은 지역의 전후 변화</h2>
+<p><strong>패널 데이터</strong>는 같은 분석 단위(지역, 근로자, 기업, 학교 등)를 여러 시점에 걸쳐 반복 기록한 자료입니다. 여기서는 한 행이 한 지역의 한 해 기록이며, 주민 5만 명인 지역과 5천 명인 지역에 해마다 같은 비중을 주므로 목표는 지역별 평균 효과입니다(통근자 1인당 평균 효과는 인구 가중치가 필요한 별도 질문입니다).</p>
+<p>산동은 급행버스를 도입했고 호동은 기존 노선을 유지했습니다. <a href="#tbl-fe-bus" class="quarto-xref">표&nbsp;<span>8.1</span></a> 에서 두 지역의 통근 시간을 도입 전후 1년씩 비교해 봅시다.</p>
+<div id="tbl-fe-bus" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fe-bus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;8.1: 산동의 급행버스 도입 전후 각 1년의 평균 통근 시간. 각 칸은 해당 지역 전체 통근자의 평일 평균이다.
+</figcaption>
+<div aria-describedby="tbl-fe-bus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">지역</th>
+<th style="text-align: right;">도입 전 (분)</th>
+<th style="text-align: right;">도입 후 (분)</th>
+<th style="text-align: right;">지역 내 변화</th>
+<th style="text-align: center;">급행 운행 <span class="math inline">\(D_{it}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>산동</strong> (우선 도입)</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">−8분</td>
+<td style="text-align: center;">0 → 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>호동</strong> (미도입)</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">−2분</td>
+<td style="text-align: center;">0 → 0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>똑같은 네 숫자를 놓고 세 가지 회귀 모형이 얼마나 다른 답을 내놓는지 비교해 보세요.</p>
+<ul>
+<li><strong>통합 OLS(pooled OLS)</strong>는 지역과 연도를 구분하지 않고 네 관측치를 한데 모읍니다. 급행버스가 다니는 산동의 도입 후 통근 시간은 32분입니다. 나머지 세 관측치의 평균은 <span class="math inline">\((40+24+22)/3=28.67\)</span>분이므로 차이는 +3.33분입니다.</li>
+<li><strong>집단 간 추정(between):</strong> 지역별 2년 평균(산동 36분·운행 비율 0.5, 호동 23분·운행 비율 0.0)끼리 비교합니다. 13분 차이를 운행 비율 차이 0.5로 나누면 <span class="math inline">\((36 - 23) / 0.5 = +26.0\)</span>분으로 오차가 더 크게 벌어집니다.</li>
+<li><strong>집단 내 추정(within, 지역 고정효과)</strong>은 같은 지역의 변화를 비교합니다. 운행 여부가 바뀐 곳은 산동뿐이므로 추정값은 산동의 통근 시간 변화인 <strong>−8.0분</strong>입니다. 그런데 버스가 다니지 않는 호동에서도 통근 시간이 2분 줄었습니다. 두 지역에 공통된 변화를 어떻게 반영할지는 8.3절에서 살펴봅니다.</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>bus <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">county =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"산동 (급행 도입)"</span>, <span class="st">"호동 (미도입)"</span>), <span class="at">each =</span> <span class="dv">2</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"산동 (급행 도입)"</span>, <span class="st">"호동 (미도입)"</span>)),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">year   =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">2</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">d      =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">y      =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">32</span>, <span class="dv">24</span>, <span class="dv">22</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(county) <span class="sc">|&gt;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">yw =</span> y <span class="sc">-</span> <span class="fu">mean</span>(y), <span class="at">dw =</span> d <span class="sc">-</span> <span class="fu">mean</span>(d)) <span class="sc">|&gt;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>p_raw <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(bus, <span class="fu">aes</span>(year, y, <span class="at">group =</span> county, <span class="at">color =</span> county, <span class="at">shape =</span> county, <span class="at">linetype =</span> county)) <span class="sc">+</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.6</span>) <span class="sc">+</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%d분"</span>, y)), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.9</span>, <span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>            <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.5</span>, <span class="at">y =</span> <span class="fl">39.2</span>, <span class="at">label =</span> <span class="st">"산동: -8분</span><span class="sc">\n</span><span class="st">(급행버스 도입)"</span>,</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion, <span class="at">fill =</span> <span class="st">"#FCEEEB"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.5</span>, <span class="at">y =</span> <span class="fl">26.8</span>, <span class="at">label =</span> <span class="st">"호동: -2분</span><span class="sc">\n</span><span class="st">(공통 변화?)"</span>,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"#EBF2F7"</span>,</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"도입 전"</span>, <span class="st">"도입 후"</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">0.75</span>, <span class="fl">2.25</span>)) <span class="sc">+</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">19</span>, <span class="fl">45.5</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">20</span>, <span class="dv">44</span>, <span class="dv">4</span>)) <span class="sc">+</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"산동 (급행 도입)"</span> <span class="ot">=</span> col_vermilion, <span class="st">"호동 (미도입)"</span> <span class="ot">=</span> col_indigo)) <span class="sc">+</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"A. 실제 통근 시간"</span>, <span class="at">subtitle =</span> <span class="st">"산길 등 고정된 지형 차이(16분)가 수준을 지배"</span>,</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"통근 시간 (분)"</span>) <span class="sc">+</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>p_cen <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(bus, <span class="fu">aes</span>(year, yw, <span class="at">group =</span> county, <span class="at">color =</span> county, <span class="at">shape =</span> county, <span class="at">linetype =</span> county)) <span class="sc">+</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#8A8279"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.6</span>) <span class="sc">+</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%+.0f"</span>, yw), <span class="at">vjust =</span> <span class="fu">ifelse</span>(yw <span class="sc">&lt;</span> <span class="dv">0</span>, <span class="dv">2</span>, <span class="sc">-</span><span class="fl">0.95</span>)), <span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>,</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>            <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"도입 전"</span>, <span class="st">"도입 후"</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">0.75</span>, <span class="fl">2.25</span>)) <span class="sc">+</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">6.2</span>, <span class="fl">6.2</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">6</span>, <span class="dv">6</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"산동 (급행 도입)"</span> <span class="ot">=</span> col_vermilion, <span class="st">"호동 (미도입)"</span> <span class="ot">=</span> col_indigo)) <span class="sc">+</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"B. 지역 평균 제거 후 (Within)"</span>, <span class="at">subtitle =</span> <span class="st">"고정 수준 격차는 사라지고 지역 내 변화만 보존"</span>,</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"지역 평균과의 차이 (분)"</span>) <span class="sc">+</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>(p_raw <span class="sc">+</span> p_cen) <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">"collect"</span>) <span class="sc">&amp;</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fe-bus" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fe-bus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08_panel_and_fixed_effects_files/figure-html/fig-fe-bus-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="그림&nbsp;8.1: 산동과 호동의 통근 시간. A에서는 산동의 통근 시간이 처음부터 16분 더 길다. B에서는 각 지역의 2년 평균을 빼도 산동에서 8분, 호동에서 2분 줄어든 변화 폭은 그대로다."><img src="08_panel_and_fixed_effects_files/figure-html/fig-fe-bus-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fe-bus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;8.1: 산동과 호동의 통근 시간. A에서는 산동의 통근 시간이 처음부터 16분 더 길다. B에서는 각 지역의 2년 평균을 빼도 산동에서 8분, 호동에서 2분 줄어든 변화 폭은 그대로다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<section id="지역별로-보면-기울기의-부호가-달라지는-이유" class="level3" data-number="8.1.1">
+<h3 data-number="8.1.1" class="anchored" data-anchor-id="지역별로-보면-기울기의-부호가-달라지는-이유"><span class="header-section-number">8.1.1</span> 지역별로 보면 기울기의 부호가 달라지는 이유</h3>
+<p>이번에는 6개 지역을 5년간 관찰하면서 급행버스 운행 여부 대신 노선 수를 살펴봅니다. 어느 지역이든 노선이 하나 늘면 평균 통근 시간이 2분 줄어든다고 합시다. 원래 통근 시간이 긴 지역일수록 노선을 많이 배정받는다면, 모든 지역을 한데 모은 그래프의 기울기는 어떨까요(<a href="#fig-fe-simpson" class="quarto-xref">그림&nbsp;<span>8.2</span></a>)?</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>simp_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">county_id =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">each =</span> <span class="dv">5</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">county    =</span> <span class="fu">factor</span>(<span class="fu">paste0</span>(<span class="st">"지역 "</span>, <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">each =</span> <span class="dv">5</span>))),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">alpha_i   =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">18</span>, <span class="dv">23</span>, <span class="dv">28</span>, <span class="dv">33</span>, <span class="dv">38</span>, <span class="dv">43</span>), <span class="at">each =</span> <span class="dv">5</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">routes    =</span> <span class="fu">as.numeric</span>(<span class="fu">c</span>(</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">4</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">4</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">commute =</span> alpha_i <span class="sc">-</span> <span class="fl">2.0</span> <span class="sc">*</span> routes <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="dv">0</span>, <span class="fl">0.55</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(county) <span class="sc">|&gt;</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">routes_w  =</span> routes <span class="sc">-</span> <span class="fu">mean</span>(routes),</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">commute_w =</span> commute <span class="sc">-</span> <span class="fu">mean</span>(commute)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>b_pool_s <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(commute <span class="sc">~</span> routes, <span class="at">data =</span> simp_df))[<span class="st">"routes"</span>]</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>b_fe_s   <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(commute_w <span class="sc">~</span> routes_w, <span class="at">data =</span> simp_df))[<span class="st">"routes_w"</span>]</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>p_s1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(simp_df, <span class="fu">aes</span>(routes, commute)) <span class="sc">+</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="fu">aes</span>(<span class="at">group =</span> county), <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.75</span>, <span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">shape =</span> county), <span class="at">color =</span> col_indigo, <span class="at">size =</span> <span class="fl">2.4</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> col_vermilion, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">1.25</span>) <span class="sc">+</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.10</span>, <span class="at">y =</span> <span class="fl">42.0</span>,</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"통합 OLS 기울기 = %+.2f분/노선</span><span class="sc">\n</span><span class="st">(부호 역전! 지역별 출발선 혼입)"</span>, b_pool_s),</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion,</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#FCEEEB"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.1</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">3.85</span>, <span class="at">y =</span> <span class="fl">16.5</span>, <span class="at">label =</span> <span class="st">"파란 선은 지역별로</span><span class="sc">\\</span><span class="st">n추정한 기울기"</span>,</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo, <span class="at">lineheight =</span> <span class="fl">1.05</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="fl">12.5</span>, <span class="fl">45.8</span>)) <span class="sc">+</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"A. 원자료 패널 (통합 OLS의 부호 역전)"</span>,</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"통근 시간이 긴 지역에 노선이 많습니다"</span>,</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"급행버스 노선 수 (D)"</span>, <span class="at">y =</span> <span class="st">"통근 시간 (분)"</span>) <span class="sc">+</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>p_s2 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(simp_df, <span class="fu">aes</span>(routes_w, commute_w)) <span class="sc">+</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#D0C8BE"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#D0C8BE"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">shape =</span> county), <span class="at">color =</span> col_jade, <span class="at">size =</span> <span class="fl">2.5</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">1.25</span>) <span class="sc">+</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">1.15</span>, <span class="at">y =</span> <span class="sc">-</span><span class="fl">2.2</span>,</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"지역 내 기울기 = %+.2f분/노선</span><span class="sc">\n</span><span class="st">참 효과 = -2.00분/노선"</span>, b_fe_s),</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade,</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#EBF5F1"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.1</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"B. 지역 평균 제거 후 (Within FE)"</span>,</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"각 지역 평균을 빼고 노선 수와 통근 시간의 변화를 비교"</span>,</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"노선 수 - 지역 평균"</span>, <span class="at">y =</span> <span class="st">"통근 시간 - 지역 평균 (분)"</span>) <span class="sc">+</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>p_s1 <span class="sc">+</span> p_s2</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fe-simpson" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fe-simpson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08_panel_and_fixed_effects_files/figure-html/fig-fe-simpson-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="그림&nbsp;8.2: 6개 지역을 5년간 관찰한 결과. A의 파란 선은 지역별로 노선 수가 늘 때 통근 시간이 줄어드는 경향을 보여 준다. 통근 시간이 긴 지역에 노선이 많아 전체 자료에 맞춘 붉은 점선은 우상향한다. B는 각 지역의 평균을 뺀 뒤 같은 지역 안에서의 변화를 비교한다."><img src="08_panel_and_fixed_effects_files/figure-html/fig-fe-simpson-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fe-simpson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;8.2: 6개 지역을 5년간 관찰한 결과. A의 파란 선은 지역별로 노선 수가 늘 때 통근 시간이 줄어드는 경향을 보여 준다. 통근 시간이 긴 지역에 노선이 많아 전체 자료에 맞춘 붉은 점선은 우상향한다. B는 각 지역의 평균을 뺀 뒤 같은 지역 안에서의 변화를 비교한다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-fe-simpson" class="quarto-xref">그림&nbsp;<span>8.2</span></a> 패널 A에서는 급행버스 노선이 하나 더 있는 지역의 통근 시간이 평균 3.83분 더 깁니다. 패널 B에서 각 지역의 평균을 빼고 나면 같은 지역에서 노선이 하나 늘 때 통근 시간은 평균 2.05분 짧아집니다. 이 시뮬레이션에서 정한 노선당 2분 단축에 가까운 값입니다.</p>
+</section>
+</section>
+<section id="일원-고정효과fe와-확률효과re의-차이" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="일원-고정효과fe와-확률효과re의-차이"><span class="header-section-number">8.2</span> 일원 고정효과(FE)와 확률효과(RE)의 차이</h2>
+<p>다시 산동과 호동으로 돌아가 봅시다. 산길이 통근 시간에 미치는 영향이 해마다 같다면, 산길의 길이를 측정하지 않고도 그 영향을 제거할 수 있을까요? 아래 식에서 <span class="math inline">\(i\)</span>는 지역, <span class="math inline">\(t\)</span>는 연도입니다.</p>
+<p><span class="math display">\[
+\begin{aligned}
+Y_{it} &amp;= \alpha_i + \beta\,D_{it} + e_{it},\\
+Y_{it} - \bar Y_i &amp;= \beta\,(D_{it} - \bar D_i) + (e_{it} - \bar e_i).
+\end{aligned}
+\]</span></p>
+<p>첫째 줄 모형의 각 항이 무엇을 뜻하고 왜 필요한지부터 하나씩 짚어 봅시다.</p>
+<ul>
+<li><strong><span class="math inline">\(Y_{it}\)</span> (결과 변수):</strong> 지역 <span class="math inline">\(i\)</span>의 <span class="math inline">\(t\)</span>년 차 평일 평균 통근 시간(분)입니다.</li>
+<li><strong>지역 고정효과 <span class="math inline">\(\alpha_i\)</span></strong>는 산악 지형, 도로망, 도심까지의 거리처럼 시간이 지나도 변하지 않는 지역 특성이 통근 시간에 미치는 영향을 나타냅니다. 해마다 값이 같으므로 아래첨자 <span class="math inline">\(t\)</span>가 없습니다.</li>
+<li><strong><span class="math inline">\(\beta D_{it}\)</span></strong>는 급행버스 운행 여부에 따른 통근 시간 차이입니다. 운행하면 <span class="math inline">\(D_{it}=1\)</span>, 운행하지 않으면 <span class="math inline">\(D_{it}=0\)</span>입니다. <span class="math inline">\(\beta\)</span>의 단위는 분입니다.</li>
+<li><strong><span class="math inline">\(e_{it}\)</span> (시간 가변 오차항):</strong> 특정 연도의 폭설·임시 우회·도로 공사처럼 <strong>해마다 달라지는 나머지 교통 충격</strong>입니다. 현실 자료의 연도별 변동을 설명하기 위해 필요합니다.</li>
+</ul>
+<p>이제 첫째 줄에서 지역 <span class="math inline">\(i\)</span>의 여러 해 평균식(<span class="math inline">\(\bar Y_i = \alpha_i + \beta\,\bar D_i + \bar e_i\)</span>)을 그대로 빼면 둘째 줄(<strong>집단 내 변환, within transformation</strong>)이 됩니다. 이때 일어나는 핵심 변화는 두 가지입니다.</p>
+<ul>
+<li><strong>지역 고정효과</strong>. 산동의 지형이 해마다 통근 시간을 똑같이 늘린다면 그만큼 지역 평균도 높아집니다. 지역 평균을 빼면 이 차이는 사라집니다.</li>
+<li><strong>지역 내 이탈(<span class="math inline">\(D_{it} - \bar D_i\)</span>, <span class="math inline">\(Y_{it} - \bar Y_i\)</span>)만으로 기울기 추정:</strong> 두 괄호는 ’그 지역 평소 평균보다 올해 얼마나 높거나 낮았는가’를 잽니다. 산동(<span class="math inline">\(\bar Y_i = 36, \bar D_i = 0.5\)</span>)은 도입 전 <span class="math inline">\((-0.5, +4)\)</span>에서 도입 후 <span class="math inline">\((+0.5, -4)\)</span>로 이동해 기울기가 <span class="math inline">\(-8\)</span>분이 됩니다. 반면 호동은 두 해 모두 <span class="math inline">\(D_{it} = 0\)</span>이어서 <span class="math inline">\(D_{it} - \bar D_i = 0\)</span>이 되므로 일원 지역 FE만의 기울기 계산에는 기여하지 않습니다.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>핵심: 고정효과가 제거하는 것과 제거하지 못하는 것
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>지역 고정효과 <span class="math inline">\(\alpha_i\)</span>는 관찰 여부와 무관하게 <strong>시간에 따라 변하지 않는 모든 지역 교란변수</strong>를 제거합니다. 대신 두 가지 제약이 따릅니다. 첫째, 산악 지형이나 도심 거리처럼 변하지 않는 변수의 계수는 <span class="math inline">\(\alpha_i\)</span>와 함께 사라져 따로 추정할 수 없습니다. 둘째, 특정 지역에서만 새로 시작된 다리 공사나 급격한 인구 증가 같은 <strong>시간 가변 교란변수</strong>는 오차항 <span class="math inline">\(e_{it}\)</span>에 남아 여전히 편향을 일으킵니다.</p>
+</div>
+</div>
+<section id="확률효과re는-지역-평균을-얼마나-뺄까" class="level3" data-number="8.2.1">
+<h3 data-number="8.2.1" class="anchored" data-anchor-id="확률효과re는-지역-평균을-얼마나-뺄까"><span class="header-section-number">8.2.1</span> 확률효과(RE)는 지역 평균을 얼마나 뺄까?</h3>
+<p>산동과 호동의 평균 통근 시간은 13분 차이가 납니다. 지역 고정효과를 넣으면 이 차이를 추정에 쓰지 않습니다. 지역 고유의 특성이 운행 여부와 무관하다면 지역 간 차이도 활용해 추정의 정밀도를 높일 수 있습니다. <strong>확률효과(random effects, RE)</strong> 모형에서는 각 변수에서 지역 평균의 일부만 뺍니다.</p>
+<p><span class="math display">\[Y^*_{it} = Y_{it} - \theta\,\bar Y_i, \qquad D^*_{it} = D_{it} - \theta\,\bar D_i\]</span></p>
+<p>각 기호가 하는 역할을 풀어 봅시다.</p>
+<ul>
+<li><strong><span class="math inline">\(Y^*_{it}, D^*_{it}\)</span> (부분 변환된 변수):</strong> 원자료에서 지역 평균의 일부만 덜어낸 값으로, 실제 RE 회귀에 들어가는 입력값입니다.</li>
+<li><strong><span class="math inline">\(\theta\)</span></strong>는 지역 평균에서 얼마만큼을 뺄지 정하는 비율입니다. <span class="math inline">\(\theta=0\)</span>이면 통합 OLS와 같고, <span class="math inline">\(\theta=1\)</span>이면 지역 고정효과 모형과 같습니다.</li>
+<li><strong><span class="math inline">\(\theta\)</span>의 크기를 정하는 기준:</strong> 지역 간 고정 격차(<span class="math inline">\(\alpha_i\)</span>의 분산)가 연도별 잡음(<span class="math inline">\(e_{it}\)</span>의 분산)보다 크거나 관찰 연수 <span class="math inline">\(T\)</span>가 길수록 <span class="math inline">\(\theta\)</span>는 <span class="math inline">\(1\)</span>에 가까워집니다. 예컨대 <span class="math inline">\(\theta = 0.5\)</span>이면 산동은 <code>22</code>분·<code>14</code>분, 호동은 <code>12.5</code>분·<code>10.5</code>분으로 바뀌어 원래 지역 격차의 절반을 남깁니다.</li>
+</ul>
+<p>확률효과 모형에서는 지역 고유 성분 <span class="math inline">\(\alpha_i\)</span>와 각 연도의 운행 여부 <span class="math inline">\(D_{it}\)</span>가 무상관이라고 가정합니다. 통근 시간이 긴 지역부터 노선을 배정했다면 이 가정을 믿기 어렵습니다. 하우스만 검정(Hausman test)은 두 모형의 추정값 차이가 표본 변동으로 설명할 수 있는 범위를 벗어나는지 살펴봅니다.</p>
+</section>
+</section>
+<section id="이원-고정효과twfe와-이중-평균제거" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="이원-고정효과twfe와-이중-평균제거"><span class="header-section-number">8.3</span> 이원 고정효과(TWFE)와 이중 평균제거</h2>
+<p>전국적으로 시차 출근제가 퍼져 급행버스와 무관하게 모든 지역에서 통근 시간이 2분씩 줄었다면(호동이 24분에서 22분으로 감소), 지역 고유 차이(<span class="math inline">\(\alpha_i\)</span>)만 빼서는 부족합니다. <strong>연도별 공통 변화(<span class="math inline">\(\lambda_t\)</span>)</strong>까지 함께 빼는 모형을 <strong>이원 고정효과(two-way fixed effects, TWFE)</strong>라고 합니다.</p>
+<p><span class="math display">\[Y_{it} = \alpha_i + \lambda_t + \beta\,D_{it} + e_{it}\]</span></p>
+<p>앞선 일원 모형과 비교해 각 항이 맡는 역할을 정리해 봅시다.</p>
+<ul>
+<li><strong><span class="math inline">\(\alpha_i\)</span> (지역 고정효과):</strong> 해가 바뀌어도 변하지 않는 지역별 출발선 차이(산길 지형 등)를 흡수합니다.</li>
+<li><strong>연도 고정효과 <span class="math inline">\(\lambda_t\)</span></strong>는 시차 출근제 확산이나 유가 변동처럼 같은 해에 모든 지역의 통근 시간에 공통으로 작용하는 변화를 반영합니다. 산동과 호동에서 함께 줄어든 2분이 여기에 해당합니다. 지역마다 값이 같으므로 아래첨자 <span class="math inline">\(i\)</span>가 없습니다.</li>
+<li><strong><span class="math inline">\(\beta\)</span>와 <span class="math inline">\(e_{it}\)</span></strong>. <span class="math inline">\(\beta\)</span>는 지역과 연도 차이를 조정한 운행 계수입니다. 특정 지역에서 특정 연도에 발생한 교통 충격은 <span class="math inline">\(e_{it}\)</span>에 남습니다.</li>
+</ul>
+<p>균형 패널에서 <span class="math inline">\(\alpha_i\)</span>와 <span class="math inline">\(\lambda_t\)</span>를 동시에 제거하는 계산이 <strong>이중 평균제거(double demeaning)</strong>입니다. 아래 식에서 <span class="math inline">\(V_{it}\)</span>는 <span class="math inline">\(D_{it}\)</span>(운행 여부)와 <span class="math inline">\(Y_{it}\)</span>(통근 시간) 두 변수에 똑같은 공식을 한 번씩 적용한다는 뜻의 자리표시자입니다.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\widetilde V_{it} &amp;= V_{it} - \bar V_i - (\bar V_t - \bar V),\\
+\widehat\beta_{\text{TWFE}} &amp;= \frac{\sum_{i,t}\widetilde D_{it}\,\widetilde Y_{it}}{\sum_{i,t}\widetilde D_{it}^{\,2}}.
+\end{aligned}
+\]</span></p>
+<p>두 줄의 각 구성 요소를 말로 풀어 읽어 봅시다.</p>
+<ul>
+<li><strong><span class="math inline">\(\bar V_i\)</span> (지역 평균):</strong> 지역 <span class="math inline">\(i\)</span>의 모든 연도 평균으로, 변하지 않는 지역 고유 수준 <span class="math inline">\(\alpha_i\)</span>를 빼기 위해 필요합니다.</li>
+<li><strong><span class="math inline">\(\bar V_t-\bar V\)</span></strong>는 그해 평균과 전체 평균의 차이입니다. 지역 평균을 뺀 뒤 연도 평균까지 그대로 빼면 전체 평균이 두 번 빠집니다. 그래서 연도 평균 중 전체 평균에서 벗어난 부분만 뺍니다.</li>
+<li><strong><span class="math inline">\(\widetilde D_{it}\)</span>와 <span class="math inline">\(\widetilde Y_{it}\)</span></strong>는 지역과 연도 효과를 제거한 잔차입니다. 5장의 FWL 정리에 따라 통근 시간 잔차를 운행 잔차에 회귀합니다. 분자는 같은 칸에 있는 두 잔차의 곱을 더한 값이고 분모는 운행 잔차의 제곱합입니다.</li>
+</ul>
+<section id="산동호동-네-칸으로-이중-평균제거-직접-검산하기" class="level3" data-number="8.3.1">
+<h3 data-number="8.3.1" class="anchored" data-anchor-id="산동호동-네-칸으로-이중-평균제거-직접-검산하기"><span class="header-section-number">8.3.1</span> 산동·호동 네 칸으로 이중 평균제거 직접 검산하기</h3>
+<p><a href="#tbl-fe-bus" class="quarto-xref">표&nbsp;<span>8.1</span></a> 의 네 칸을 공식에 하나씩 넣어 봅시다(<a href="#tbl-fe-hand-calc" class="quarto-xref">표&nbsp;<span>8.2</span></a>). 전체 평균은 <span class="math inline">\(\bar Y = 29.5\)</span>분, <span class="math inline">\(\bar D = 0.25\)</span>이며, 도입 전 평균은 <span class="math inline">\(\bar Y_1 = 32.0, \bar D_1 = 0.00\)</span>(전체 대비 <span class="math inline">\(+2.5, -0.25\)</span>), 도입 후 평균은 <span class="math inline">\(\bar Y_2 = 27.0, \bar D_2 = 0.50\)</span>(전체 대비 <span class="math inline">\(-2.5, +0.25\)</span>)입니다.</p>
+<div id="tbl-fe-hand-calc" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fe-hand-calc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;8.2: 산동과 호동 네 칸의 이중 평균제거 전체 검산 표. 잔차 곱의 합(−1.50)을 운행 잔차 제곱합(0.25)으로 나누면 급행버스 효과 −6.0분이 나온다.
+</figcaption>
+<div aria-describedby="tbl-fe-hand-calc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">지역 · 시점</th>
+<th style="text-align: center;">원자료 <span class="math inline">\(D_{it}\)</span></th>
+<th style="text-align: center;">원자료 <span class="math inline">\(Y_{it}\)</span></th>
+<th style="text-align: center;">지역 평균 <span class="math inline">\((\bar D_i, \bar Y_i)\)</span></th>
+<th style="text-align: center;">연도 이탈 <span class="math inline">\((\bar D_t-\bar D,\ \bar Y_t-\bar Y)\)</span></th>
+<th style="text-align: center;">잔차 <span class="math inline">\(\widetilde D_{it}\)</span></th>
+<th style="text-align: center;">잔차 <span class="math inline">\(\widetilde Y_{it}\)</span></th>
+<th style="text-align: center;">곱 <span class="math inline">\(\widetilde D_{it}\widetilde Y_{it}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">산동, 도입 전</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">40</td>
+<td style="text-align: center;">(0.50, 36.0)</td>
+<td style="text-align: center;">(−0.25, +2.5)</td>
+<td style="text-align: center;">−0.25</td>
+<td style="text-align: center;">+1.50</td>
+<td style="text-align: center;">−0.375</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">산동, 도입 후</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">(0.50, 36.0)</td>
+<td style="text-align: center;">(+0.25, −2.5)</td>
+<td style="text-align: center;">+0.25</td>
+<td style="text-align: center;">−1.50</td>
+<td style="text-align: center;">−0.375</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">호동, 도입 전</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">24</td>
+<td style="text-align: center;">(0.00, 23.0)</td>
+<td style="text-align: center;">(−0.25, +2.5)</td>
+<td style="text-align: center;">+0.25</td>
+<td style="text-align: center;">−1.50</td>
+<td style="text-align: center;">−0.375</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">호동, 도입 후</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">22</td>
+<td style="text-align: center;">(0.00, 23.0)</td>
+<td style="text-align: center;">(+0.25, −2.5)</td>
+<td style="text-align: center;">−0.25</td>
+<td style="text-align: center;">+1.50</td>
+<td style="text-align: center;">−0.375</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>합계</strong></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;"><span class="math inline">\(\sum \widetilde D^2 = \mathbf{0.25}\)</span></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;"><span class="math inline">\(\sum \widetilde D\widetilde Y = \mathbf{-1.50}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><a href="#tbl-fe-hand-calc" class="quarto-xref">표&nbsp;<span>8.2</span></a> 의 마지막 행에서 <span class="math inline">\(\widehat\beta_{\text{TWFE}}=-1.50/0.25=-6\)</span>분을 얻습니다. 이 6분이 어디서 나왔는지 <a href="#fig-fe-residuals" class="quarto-xref">그림&nbsp;<span>8.3</span></a> 에서 찾아봅시다. 호동에서는 급행버스가 없어도 통근 시간이 24분에서 22분으로 줄었습니다. 산동에서도 버스가 없을 때 같은 폭으로 줄었다면 40분에서 <strong>38분</strong>이 됐을 겁니다.</p>
+<p>산동에서 실제로 관찰한 값은 <strong>32분</strong>입니다. 빈 원과 삼각형의 차이 <span class="math inline">\(32-38=-6\)</span>분이 버스 도입 효과입니다. 일부 연도에 기록이 없는 불균형 패널에서는 평균을 한 번씩 빼는 계산이 일반적으로 맞지 않으므로 고정효과를 직접 추정합니다.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>bus <span class="ot">&lt;-</span> bus <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">rd =</span> <span class="fu">dd</span>(d, county, year), <span class="at">ry =</span> <span class="fu">dd</span>(y, county, year))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>hill <span class="ot">&lt;-</span> bus<span class="sc">$</span>y[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>lake <span class="ot">&lt;-</span> bus<span class="sc">$</span>y[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>without <span class="ot">&lt;-</span> hill[<span class="dv">1</span>] <span class="sc">+</span> <span class="fu">diff</span>(lake)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>effect <span class="ot">&lt;-</span> hill[<span class="dv">2</span>] <span class="sc">-</span> without</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">sum</span>(bus<span class="sc">$</span>rd <span class="sc">*</span> bus<span class="sc">$</span>ry) <span class="sc">/</span> <span class="fu">sum</span>(bus<span class="sc">$</span>rd<span class="sc">^</span><span class="dv">2</span>) <span class="sc">-</span> effect) <span class="sc">&lt;</span> <span class="fl">1e-9</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(bus, <span class="fu">aes</span>(year, y, <span class="at">group =</span> county)) <span class="sc">+</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">1</span>, <span class="at">xend =</span> <span class="dv">2</span>, <span class="at">y =</span> hill[<span class="dv">1</span>], <span class="at">yend =</span> without,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>           <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_gold, <span class="at">linewidth =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">color =</span> county), <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> county, <span class="at">shape =</span> county), <span class="at">size =</span> <span class="fl">3.8</span>) <span class="sc">+</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> <span class="fu">filter</span>(bus, year <span class="sc">==</span> <span class="dv">1</span>), <span class="fu">aes</span>(<span class="at">label =</span> y), <span class="at">nudge_x =</span> <span class="sc">-</span>.<span class="dv">075</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.7</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">y =</span> without, <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="fl">3.9</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>           <span class="at">stroke =</span> <span class="fl">1.25</span>, <span class="at">color =</span> col_gold, <span class="at">fill =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.06</span>, <span class="at">y =</span> without, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#895B13"</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"급행버스가 없다면 38분"</span>, <span class="at">size =</span> <span class="fl">3.6</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.06</span>, <span class="at">y =</span> hill[<span class="dv">2</span>], <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">color =</span> col_vermilion,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"산동 실제 32분"</span>, <span class="at">size =</span> <span class="fl">3.6</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.06</span>, <span class="at">y =</span> lake[<span class="dv">2</span>], <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">color =</span> col_indigo,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"호동 실제 22분"</span>, <span class="at">size =</span> <span class="fl">3.6</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">xend =</span> <span class="dv">2</span>, <span class="at">y =</span> without <span class="sc">-</span> .<span class="dv">6</span>, <span class="at">yend =</span> hill[<span class="dv">2</span>] <span class="sc">+</span> .<span class="dv">6</span>,</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">ends =</span> <span class="st">"both"</span>, <span class="at">length =</span> <span class="fu">unit</span>(.<span class="dv">16</span>, <span class="st">"cm"</span>)), <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.06</span>, <span class="at">y =</span> <span class="fu">mean</span>(<span class="fu">c</span>(without, hill[<span class="dv">2</span>])), <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"버스 도입 효과  −6분"</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>,</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_jade, <span class="at">size =</span> <span class="fl">3.9</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(col_vermilion, col_indigo)) <span class="sc">+</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="dv">17</span>, <span class="dv">16</span>)) <span class="sc">+</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"도입 전"</span>, <span class="st">"도입 후"</span>), <span class="at">limits =</span> <span class="fu">c</span>(.<span class="dv">86</span>, <span class="fl">2.7</span>)) <span class="sc">+</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">20</span>, <span class="dv">40</span>, <span class="dv">4</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">42</span>)) <span class="sc">+</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"산동에서 줄어든 8분 중 급행버스 덕분에 줄어든 시간은?"</span>,</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"금색 점선은 호동과 마찬가지로 산동에서도 2분 줄었을 때의 변화"</span>,</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"평균 통근 시간 (분)"</span>) <span class="sc">+</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid.major.x =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fe-residuals" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fe-residuals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08_panel_and_fixed_effects_files/figure-html/fig-fe-residuals-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="그림&nbsp;8.3: 호동에서 줄어든 2분을 산동에도 적용하면 버스가 없었을 때의 통근 시간은 38분이다(빈 원). 산동의 실제 감소분 8분 중 공통으로 줄어든 2분을 제외하면 6분이 남는다."><img src="08_panel_and_fixed_effects_files/figure-html/fig-fe-residuals-1.png" class="img-fluid figure-img" width="2520"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fe-residuals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;8.3: 호동에서 줄어든 2분을 산동에도 적용하면 버스가 없었을 때의 통근 시간은 38분이다(빈 원). 산동의 실제 감소분 8분 중 공통으로 줄어든 2분을 제외하면 6분이 남는다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="r-시뮬레이션-80개-지역-8년-패널과-군집-표준오차" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="r-시뮬레이션-80개-지역-8년-패널과-군집-표준오차"><span class="header-section-number">8.4</span> R 시뮬레이션: 80개 지역 × 8년 패널과 군집 표준오차</h2>
+<p>이제 규모를 키워 <strong><span class="math inline">\(N = 80\)</span>개 지역을 <span class="math inline">\(T = 8\)</span>년간</strong>(<span class="math inline">\(640\)</span>개 지역-연도) 추적해 봅시다. 절반의 지역(<span class="math inline">\(G_i = 1\)</span>)은 원래 통근 시간이 16분 더 길고 5년 차부터 급행버스를 도입합니다(<span class="math inline">\(P_t = \mathbb{1}(t \ge 5)\)</span>). 지역 고유 특성 <span class="math inline">\(a_i \sim \mathcal{N}(0, 1)\)</span>, 5년 차 이후 모든 지역의 공통 2분 개선, 그리고 전년도 충격의 절반이 다음 해로 이어지는 <strong>계열상관 오차</strong> <span class="math inline">\(e_{it} = 0.5\,e_{i,t-1} + 2\,w_{it}\)</span>(<span class="math inline">\(e_{i0} = 0, w_{it} \sim \mathcal{N}(0, 1)\)</span>)를 둡니다. 급행버스의 참 효과는 <strong>−6.0분</strong>입니다.</p>
+<p><span class="math display">\[
+\begin{aligned}
+D_{it} &amp;= G_i P_t, \qquad e_{it} = 0.5\,e_{i,t-1} + 2\,w_{it},\\
+Y_{it}(0) &amp;= 24 + 16\,G_i + 3\,a_i - 2\,P_t + e_{it},\\
+Y_{it}(1) &amp;= Y_{it}(0) - 6.
+\end{aligned}
+\]</span></p>
+<p>통근 시간의 지역 차이와 연도별 변화를 식에서 찾아봅시다.</p>
+<ul>
+<li><strong>운행 여부 <span class="math inline">\(D_{it} = G_i P_t\)</span>:</strong> 우선 도입 지역(<span class="math inline">\(G_i = 1\)</span>)이면서 도입 이후 기간(<span class="math inline">\(P_t = \mathbb{1}(t \ge 5)\)</span>, 즉 5~8년 차이면 <span class="math inline">\(1\)</span>, 1~4년 차이면 <span class="math inline">\(0\)</span>)일 때만 <span class="math inline">\(1 \times 1 = 1\)</span>(급행버스 운행)이 됩니다.</li>
+<li><strong>지속 오차 <span class="math inline">\(e_{it} = 0.5\,e_{i,t-1} + 2\,w_{it}\)</span> (왜 넣었는가?):</strong> 올해 교통 충격 <span class="math inline">\(e_{it}\)</span>에 작년 충격 <span class="math inline">\(e_{i,t-1}\)</span>의 절반(<span class="math inline">\(0.5\)</span>)이 그대로 남고, 거기에 올해 새로 생긴 무작위 충격 <span class="math inline">\(2\,w_{it}\)</span>(표준편차 2분)가 더해집니다. 현실 패널에서 한 지역의 교통 사정이 해를 넘겨 이어지는 <strong>계열상관</strong>을 재현해, 군집 표준오차가 왜 필요한지 확인하기 위한 장치입니다.</li>
+<li><strong>급행버스가 없을 때의 통근 시간 <span class="math inline">\(Y_{it}(0) = 24 + 16\,G_i + 3\,a_i - 2\,P_t + e_{it}\)</span></strong>. 비교 지역의 기준값은 24분이고 우선 도입 지역은 원래 통근 시간이 16분 더 깁니다. 지역 고정효과는 이 차이와 관찰되지 않는 지역 특성 <span class="math inline">\(3\,a_i\)</span>를 반영합니다. 5년 차부터 모든 지역에서 줄어든 2분은 연도 고정효과가 반영하고, 지역별로 해마다 달라지는 충격은 <span class="math inline">\(e_{it}\)</span>에 남습니다.</li>
+<li><strong>처치 통근 시간 <span class="math inline">\(Y_{it}(1) = Y_{it}(0) - 6\)</span>:</strong> 어느 지역·어느 해에 운행하든 급행버스의 참 효과는 정확히 <strong>−6.0분</strong>입니다.</li>
+</ul>
+<p>오차(<span class="math inline">\(a_i, e_{it}\)</span>)를 0으로 두면 우선 지역은 미도입 시 40분에서 38분으로(도입 시 32분), 비교 지역은 24분에서 22분으로 변해 <a href="#tbl-fe-bus" class="quarto-xref">표&nbsp;<span>8.1</span></a> 와 같은 구조가 됩니다. 다섯 가지 패널 추정량과 군집 표준오차를 함께 확인해 봅시다(<a href="#tbl-fe-models" class="quarto-xref">표&nbsp;<span>8.3</span></a>, <a href="#fig-fe-models" class="quarto-xref">그림&nbsp;<span>8.4</span></a>, <a href="#tbl-fe-se" class="quarto-xref">표&nbsp;<span>8.4</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="dv">80</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>Tn <span class="ot">&lt;-</span> <span class="dv">8</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> .<span class="dv">5</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span>N, <span class="at">year =</span> <span class="dv">1</span><span class="sc">:</span>Tn) <span class="sc">|&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">g    =</span> <span class="fu">as.integer</span>(id <span class="sc">&lt;=</span> N <span class="sc">/</span> <span class="dv">2</span>),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">post =</span> <span class="fu">as.integer</span>(year <span class="sc">&gt;=</span> <span class="dv">5</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">d    =</span> g <span class="sc">*</span> post,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">a    =</span> <span class="fu">rep</span>(<span class="fu">rnorm</span>(N), <span class="at">each =</span> Tn)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id) <span class="sc">|&gt;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">e =</span> <span class="fu">as.numeric</span>(stats<span class="sc">::</span><span class="fu">filter</span>(<span class="dv">2</span> <span class="sc">*</span> <span class="fu">rnorm</span>(Tn), rho, <span class="at">method =</span> <span class="st">"recursive"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">y0 =</span> <span class="dv">24</span> <span class="sc">+</span> <span class="dv">16</span> <span class="sc">*</span> g <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> a <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> post <span class="sc">+</span> e,</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">y1 =</span> y0 <span class="sc">-</span> <span class="dv">6</span>,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">y  =</span> <span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, y1, y0),</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">rd =</span> <span class="fu">dd</span>(d, id, year),</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">ry =</span> <span class="fu">dd</span>(y, id, year)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>true_ate <span class="ot">&lt;-</span> <span class="fu">mean</span>(p<span class="sc">$</span>y1 <span class="sc">-</span> p<span class="sc">$</span>y0)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>avg <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span> <span class="fu">group_by</span>(id) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">y =</span> <span class="fu">mean</span>(y), <span class="at">d =</span> <span class="fu">mean</span>(d), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>re  <span class="ot">&lt;-</span> plm<span class="sc">::</span><span class="fu">plm</span>(y <span class="sc">~</span> d, <span class="at">data =</span> <span class="fu">as.data.frame</span>(p), <span class="at">index =</span> <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"year"</span>), <span class="at">model =</span> <span class="st">"random"</span>)</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>tw  <span class="ot">&lt;-</span> fixest<span class="sc">::</span><span class="fu">feols</span>(y <span class="sc">~</span> d <span class="sc">|</span> id <span class="sc">+</span> year, p, <span class="at">vcov =</span> <span class="sc">~</span>id)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>slope <span class="ot">&lt;-</span> <span class="cf">function</span>(model) <span class="fu">unname</span>(<span class="fu">coef</span>(model)[<span class="st">"d"</span>])</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slope</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d, p)),</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slope</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d, avg)),</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slope</span>(re),</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slope</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> <span class="fu">factor</span>(id), p)),</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slope</span>(tw)</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(b[<span class="dv">5</span>] <span class="sc">-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(ry <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> rd, p))[<span class="dv">1</span>]) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>models <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"통합 OLS"</span>, <span class="st">"집단 간 (Between)"</span>, <span class="st">"확률효과 (RE)"</span>, <span class="st">"지역 FE만 포함"</span>, <span class="st">"TWFE (지역 + 연도 FE)"</span>),</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimate =</span> b</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(models <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">estimate =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, estimate)),</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>      <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>), <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"추정 모형"</span>, <span class="st">"추정치 (분)"</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-fe-models" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fe-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;8.3: 80개 지역 x 8년 패널(640개 관측치, 참 급행버스 효과 = −6.00분)에서의 다섯 가지 모형 비교. 집단 간 추정은 80개 지역 평균을 사용한다.
+</figcaption>
+<div aria-describedby="tbl-fe-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">추정 모형</th>
+<th style="text-align: right;">추정치 (분)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">통합 OLS</td>
+<td style="text-align: right;">+3.18</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">집단 간 (Between)</td>
+<td style="text-align: right;">+26.57</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">확률효과 (RE)</td>
+<td style="text-align: right;">-7.30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">지역 FE만 포함</td>
+<td style="text-align: right;">-8.52</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">TWFE (지역 + 연도 FE)</td>
+<td style="text-align: right;">-6.25</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>m_plot <span class="ot">&lt;-</span> models <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="fu">factor</span>(method, <span class="at">levels =</span> <span class="fu">rev</span>(method)),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">kind   =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"수준 교란 (편향)"</span>, <span class="st">"수준 교란 (편향)"</span>, <span class="st">"수준 교란 (편향)"</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"연도 FE 누락"</span>, <span class="st">"무편향 TWFE"</span>),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"수준 교란 (편향)"</span>, <span class="st">"연도 FE 누락"</span>, <span class="st">"무편향 TWFE"</span>))</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>p_est <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(m_plot, <span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">y =</span> method, <span class="at">color =</span> kind, <span class="at">shape =</span> kind)) <span class="sc">+</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> true_ate, <span class="at">color =</span> col_indigo, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#BDB5AA"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">0</span>, <span class="at">xend =</span> estimate, <span class="at">yend =</span> method), <span class="at">linewidth =</span> <span class="fl">1.0</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.8</span>) <span class="sc">+</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, estimate)),</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>            <span class="at">nudge_x =</span> <span class="fu">ifelse</span>(m_plot<span class="sc">$</span>estimate <span class="sc">&gt;=</span> <span class="dv">0</span>, <span class="fl">1.3</span>, <span class="sc">-</span><span class="fl">1.3</span>),</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>            <span class="at">hjust =</span> <span class="fu">ifelse</span>(m_plot<span class="sc">$</span>estimate <span class="sc">&gt;=</span> <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.0</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> true_ate <span class="sc">-</span> <span class="fl">0.8</span>, <span class="at">y =</span> <span class="fl">0.58</span>, <span class="at">label =</span> <span class="st">"참값 = -6.0"</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"수준 교란 (편향)"</span> <span class="ot">=</span> col_vermilion,</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"연도 FE 누락"</span> <span class="ot">=</span> col_gold,</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"무편향 TWFE"</span> <span class="ot">=</span> col_jade)) <span class="sc">+</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"수준 교란 (편향)"</span> <span class="ot">=</span> <span class="dv">15</span>,</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"연도 FE 누락"</span> <span class="ot">=</span> <span class="dv">17</span>,</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"무편향 TWFE"</span> <span class="ot">=</span> <span class="dv">16</span>)) <span class="sc">+</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">14</span>, <span class="dv">38</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">10</span>, <span class="dv">35</span>, <span class="dv">10</span>)) <span class="sc">+</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"A. 같은 패널 자료의 다섯 가지 추정량"</span>,</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"TWFE만 지역 수준 차이와 공통 연도 변화를 모두 제거"</span>,</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"추정된 급행버스 효과 (분)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>samp_e <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(id <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">41</span>, <span class="dv">42</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cname =</span> <span class="fu">factor</span>(<span class="fu">paste0</span>(<span class="st">"지역 "</span>, id)))</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>p_ser <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(samp_e, <span class="fu">aes</span>(year, e, <span class="at">group =</span> cname, <span class="at">color =</span> cname, <span class="at">linetype =</span> cname)) <span class="sc">+</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#8A8279"</span>, <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.95</span>) <span class="sc">+</span></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.3</span>) <span class="sc">+</span></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(col_indigo, col_vermilion, col_jade, col_gold)) <span class="sc">+</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>) <span class="sc">+</span></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"B. 지역 내부 충격의 지속성 (rho = 0.5)"</span>,</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"인접 연도 오차가 이어져 8개 행 != 독립된 8개 표본"</span>,</span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"연도"</span>, <span class="at">y =</span> <span class="st">"지역별 교통 충격 e_it (분)"</span>) <span class="sc">+</span></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>p_est <span class="sc">+</span> p_ser <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="fl">1.15</span>, <span class="fl">0.95</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fe-models" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fe-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08_panel_and_fixed_effects_files/figure-html/fig-fe-models-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="그림&nbsp;8.4: 다섯 가지 패널 추정량 비교와 지역 내 오차의 계열상관(80개 지역 x 8년, 참 효과 = −6.0분). 패널 A는 통합·집단 간 추정이 양(+)의 부호 역전을 겪고, 지역 FE만으로는 공통 −2분 추세가 섞이며, RE는 지역 차이를 일부 남겨 그 사이에 놓이는 반면 TWFE만 −6.0분 근처에 도달함을 보여 준다. 패널 B는 표본 4개 지역의 8년간 오차 궤적(rho = 0.5)으로, 인접 연도가 서로 이어져 지역 단위 군집화가 필요함을 드러낸다."><img src="08_panel_and_fixed_effects_files/figure-html/fig-fe-models-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fe-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;8.4: 다섯 가지 패널 추정량 비교와 지역 내 오차의 계열상관(80개 지역 x 8년, 참 효과 = −6.0분). 패널 A는 통합·집단 간 추정이 양(+)의 부호 역전을 겪고, 지역 FE만으로는 공통 −2분 추세가 섞이며, RE는 지역 차이를 일부 남겨 그 사이에 놓이는 반면 TWFE만 −6.0분 근처에 도달함을 보여 준다. 패널 B는 표본 4개 지역의 8년간 오차 궤적(rho = 0.5)으로, 인접 연도가 서로 이어져 지역 단위 군집화가 필요함을 드러낸다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-fe-models" class="quarto-xref">그림&nbsp;<span>8.4</span></a> 패널 A에서 통합 OLS(+3.18분)와 집단 간 추정값(+26.57분)은 모두 양수입니다. 통근 시간이 긴 지역에 급행버스를 먼저 배정했기 때문입니다. 확률효과 추정값(-7.30분)에도 이 지역 차이가 일부 남습니다.</p>
+<p>확률효과 추정값이 지역 고정효과 추정값보다 참값에 가깝게 나온 건 두 오차가 일부 상쇄됐기 때문입니다. 통근 시간이 긴 지역에 우선 배정하면 추정값이 커지고, 모든 지역의 통근 시간이 함께 줄면 작아집니다.</p>
+<p>지역 고정효과만 넣으면 추정값은 -8.52분입니다. 모든 지역에서 줄어든 2분까지 급행버스의 효과에 포함됩니다. 연도 고정효과를 추가하면 -6.25분으로, 참값 −6분과의 차이는 절댓값으로 0.25분입니다. 이 값은 이중 평균제거 후 잔차로 구한 기울기와 일치합니다.</p>
+<section id="같은-지역의-오차는-왜-함께-고려할까" class="level3" data-number="8.4.1">
+<h3 data-number="8.4.1" class="anchored" data-anchor-id="같은-지역의-오차는-왜-함께-고려할까"><span class="header-section-number">8.4.1</span> 같은 지역의 오차는 왜 함께 고려할까?</h3>
+<p><a href="#fig-fe-models" class="quarto-xref">그림&nbsp;<span>8.4</span></a> 패널 B를 보면 올해 교통 사정이 나빴던 지역은 이듬해에도 지연이 이어지는 경향이 있습니다. 640개 관측치를 모두 독립으로 간주하면 표준오차를 과소평가할 수 있습니다. 같은 지역 안에서 오차가 서로 연관될 수 있도록 <strong>지역별 군집 표준오차</strong>를 구합니다(<a href="#tbl-fe-se" class="quarto-xref">표&nbsp;<span>8.4</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>se_pair <span class="ot">&lt;-</span> <span class="fu">c</span>(fixest<span class="sc">::</span><span class="fu">se</span>(tw, <span class="at">vcov =</span> <span class="st">"iid"</span>)[<span class="dv">1</span>], fixest<span class="sc">::</span><span class="fu">se</span>(tw, <span class="at">vcov =</span> <span class="sc">~</span>id)[<span class="dv">1</span>])</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(<span class="fu">tibble</span>(<span class="at">model =</span> <span class="fu">c</span>(<span class="st">"단순 IID (640개 행을 모두 독립 가정)"</span>, <span class="st">"지역 군집 (80개 독립 지역 단위)"</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">se =</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="fu">unname</span>(se_pair))),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>), <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"오차 가정"</span>, <span class="st">"표준오차 SE (분)"</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-fe-se" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fe-se-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;8.4: 동일한 TWFE 기울기에 대한 단순 IID 표준오차와 지역 군집 표준오차 비교(분).
+</figcaption>
+<div aria-describedby="tbl-fe-se-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">오차 가정</th>
+<th style="text-align: right;">표준오차 SE (분)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">단순 IID (640개 행을 모두 독립 가정)</td>
+<td style="text-align: right;">0.317</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">지역 군집 (80개 독립 지역 단위)</td>
+<td style="text-align: right;">0.459</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>군집 보정은 점추정치(기울기)를 바꾸지 않고 표준오차와 신뢰구간만 보정하며, 정책 결정과 경제 충격이 광역자치단체(주) 단위로 공유된다면 그보다 상위 단위인 주 단위로 군집화해야 합니다.</p>
+</section>
+</section>
+<section id="고정효과도-막지-못하는-두-가지-함정-시간-가변-교란과-역인과관계" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="고정효과도-막지-못하는-두-가지-함정-시간-가변-교란과-역인과관계"><span class="header-section-number">8.5</span> 고정효과도 막지 못하는 두 가지 함정: 시간 가변 교란과 역인과관계</h2>
+<p>같은 지역이라도 도로 사정은 해마다 달라집니다. 운행을 시작한 시기와 그 지역의 교통 충격이 맞물리면 어떻게 될까요?</p>
+<p>정적 TWFE의 불편성을 보장하는 한 가지 조건은 <strong>엄격한 외생성(strict exogeneity)</strong>입니다. 지역과 연도 고정효과를 고려한 뒤에는 한 지역의 과거·현재·미래 운행 이력을 모두 알아도 어느 해 오차 <span class="math inline">\(e_{it}\)</span>의 조건부 평균이 달라지지 않아야 합니다. 올해의 일시적인 정체 때문에 내년에 급행버스를 투입하거나, 운행 시작에 맞춰 그 지역에서만 도로 공사를 시작하면 이 조건이 깨질 수 있습니다.</p>
+<p>참 효과를 여전히 <strong>−6.0분</strong>으로 고정한 채 두 가지 위반을 시뮬레이션해 봅시다(<a href="#fig-fe-shocks" class="quarto-xref">그림&nbsp;<span>8.5</span></a>).</p>
+<ol type="1">
+<li><strong>다리 보수 공사가 운행 시기와 겹침:</strong> 급행버스가 다니는 지역·시점에 다리 공사로 <span class="math inline">\(+4\)</span>분 지연(<span class="math inline">\(+4\,D_{it}\)</span>)이 겹치는 경우.</li>
+<li><strong>역인과관계(4년 차 지연 급증에 반응한 선정):</strong> 원래 선정 규칙을 없애고 4년 차 교통 충격이 중앙값보다 컸던 지역에 5~8년 차 급행버스를 배정.</li>
+</ol>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="dv">4</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>late <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span> <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">4</span>) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">high =</span> e <span class="sc">&gt;</span> <span class="fu">median</span>(e))</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>react <span class="ot">&lt;-</span> p<span class="sc">$</span>post <span class="sc">*</span> late<span class="sc">$</span>high[<span class="fu">match</span>(p<span class="sc">$</span>id, late<span class="sc">$</span>id)]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>tw_slope <span class="ot">&lt;-</span> <span class="cf">function</span>(d_vec, y_vec) {</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">dd</span>(d_vec, p<span class="sc">$</span>id, p<span class="sc">$</span>year)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(x <span class="sc">*</span> <span class="fu">dd</span>(y_vec, p<span class="sc">$</span>id, p<span class="sc">$</span>year)) <span class="sc">/</span> <span class="fu">sum</span>(x<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>cases <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">rule =</span> <span class="fu">c</span>(<span class="st">"원래 일정</span><span class="sc">\n</span><span class="st">(엄격한 외생성 성립)"</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>           <span class="fu">sprintf</span>(<span class="st">"다리 보수 공사 동시 발생</span><span class="sc">\n</span><span class="st">(공사로 %+.0f분)"</span>, q),</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>           <span class="st">"4년 차 지연 급증 후 선정</span><span class="sc">\n</span><span class="st">(역인과 / 평균 회귀)"</span>),</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">minutes =</span> <span class="fu">c</span>(b[<span class="dv">5</span>],</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>              <span class="fu">tw_slope</span>(p<span class="sc">$</span>d, p<span class="sc">$</span>y <span class="sc">+</span> q <span class="sc">*</span> p<span class="sc">$</span>d),</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>              <span class="fu">tw_slope</span>(react, p<span class="sc">$</span>y0 <span class="sc">-</span> <span class="dv">6</span> <span class="sc">*</span> react))</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">diff</span>(cases<span class="sc">$</span>minutes[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]) <span class="sc">-</span> q) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>cases_p <span class="ot">&lt;-</span> cases <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">rule =</span> <span class="fu">factor</span>(rule, <span class="at">levels =</span> <span class="fu">rev</span>(rule)))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>p_sh <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(cases_p, <span class="fu">aes</span>(<span class="at">x =</span> minutes, <span class="at">y =</span> rule, <span class="at">color =</span> rule, <span class="at">shape =</span> rule)) <span class="sc">+</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="sc">-</span><span class="dv">6</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="sc">-</span><span class="dv">6</span>, <span class="at">xend =</span> minutes, <span class="at">yend =</span> rule), <span class="at">linewidth =</span> <span class="fl">1.1</span>, <span class="at">alpha =</span> <span class="fl">0.55</span>) <span class="sc">+</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">4.0</span>) <span class="sc">+</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f분"</span>, minutes)),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">nudge_x =</span> <span class="fu">ifelse</span>(cases_p<span class="sc">$</span>minutes <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">6</span>, <span class="fl">0.35</span>, <span class="sc">-</span><span class="fl">0.35</span>),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">hjust =</span> <span class="fu">ifelse</span>(cases_p<span class="sc">$</span>minutes <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">6</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.1</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">5.85</span>, <span class="at">y =</span> <span class="fl">0.56</span>, <span class="at">label =</span> <span class="st">"참값 = -6.00"</span>,</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">setNames</span>(<span class="fu">c</span>(col_jade, col_vermilion, col_gold), cases<span class="sc">$</span>rule)) <span class="sc">+</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">setNames</span>(<span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>, <span class="dv">15</span>), cases<span class="sc">$</span>rule)) <span class="sc">+</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="fu">min</span>(<span class="sc">-</span><span class="fl">10.2</span>, cases<span class="sc">$</span>minutes <span class="sc">-</span> <span class="fl">2.3</span>), <span class="fu">max</span>(<span class="fl">0.5</span>, cases<span class="sc">$</span>minutes <span class="sc">+</span> <span class="fl">2.3</span>))) <span class="sc">+</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"A. 세 가지 배정 규칙 아래의 TWFE"</span>,</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"지역별 동시 충격과 사후 반응 선정 모두 편향 유발"</span>,</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"TWFE 추정치 (분)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>rev_df <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(late, id, high), <span class="at">by =</span> <span class="st">"id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">grp =</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(high, <span class="st">"4년 차 급증 지역 (선정 대상)"</span>, <span class="st">"4년 차 평온 지역"</span>),</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>                      <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"4년 차 급증 지역 (선정 대상)"</span>, <span class="st">"4년 차 평온 지역"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(grp, year) <span class="sc">|&gt;</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_e =</span> <span class="fu">mean</span>(e), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>p_rev <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(rev_df, <span class="fu">aes</span>(year, mean_e, <span class="at">color =</span> grp, <span class="at">shape =</span> grp, <span class="at">linetype =</span> grp)) <span class="sc">+</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">4.5</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#8A8279"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#D0C8BE"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.0</span>) <span class="sc">+</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.8</span>) <span class="sc">+</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">4.78</span>, <span class="at">y =</span> <span class="fl">1.75</span>,</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"급행버스 없이도</span><span class="sc">\n</span><span class="st">평균으로 회귀"</span>,</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_gold,</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#FBF3E2"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.08</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"4년 차 급증 지역 (선정 대상)"</span> <span class="ot">=</span> col_gold,</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"4년 차 평온 지역"</span> <span class="ot">=</span> col_indigo)) <span class="sc">+</span></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>) <span class="sc">+</span></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"B. 지연 시간이 평소 수준으로 돌아가는 과정"</span>,</span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"4년 차 이후의 감소분까지 운행 효과로 보기 쉽습니다"</span>,</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"연도"</span>, <span class="at">y =</span> <span class="st">"미처치 평균 충격 e_it (분)"</span>) <span class="sc">+</span></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>p_sh <span class="sc">+</span> p_rev <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="fl">1.12</span>, <span class="fl">0.98</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fe-shocks" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fe-shocks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08_panel_and_fixed_effects_files/figure-html/fig-fe-shocks-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="그림&nbsp;8.5: 급행버스의 참효과는 세 경우 모두 −6분입니다(점선). A에서 공사가 겹치면 추정값은 공사로 늦어진 시간만큼 커집니다. B에서 4년 차에 정체가 심했던 지역은 운행을 시작하지 않아도 이듬해에 지연 시간이 줄어듭니다."><img src="08_panel_and_fixed_effects_files/figure-html/fig-fe-shocks-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fe-shocks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;8.5: 급행버스의 참효과는 세 경우 모두 −6분입니다(점선). A에서 공사가 겹치면 추정값은 공사로 늦어진 시간만큼 커집니다. B에서 4년 차에 정체가 심했던 지역은 운행을 시작하지 않아도 이듬해에 지연 시간이 줄어듭니다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-fe-shocks" class="quarto-xref">그림&nbsp;<span>8.5</span></a> 패널 B에서 4년 차에 정체가 특히 심했던 지역은 급행버스가 없어도 이후 지연 시간이 줄어드는 경향이 있습니다. 이 변화가 운행 효과에 포함돼 추정값은 -6.87분입니다. 반대로 다리 공사가 운행 시기와 겹치면 추정값은 원래보다 4분 높은 -2.25분입니다.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>핵심: 왜 이 지역에서 이때 운행을 시작했을까?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>지역 고정효과는 지형처럼 영향이 일정한 특성을, 연도 고정효과는 모든 지역에 공통인 변화를 제거합니다. 도입 지역에서만 일어난 변화가 남으므로 노선 선정 기준과 도입 직전의 통근 기록을 함께 확인해야 합니다.</p>
+</div>
+</div>
+<section id="실전-참고-패널-데이터-모형의-r과-stata-명령어-대조" class="level3" data-number="8.5.1">
+<h3 data-number="8.5.1" class="anchored" data-anchor-id="실전-참고-패널-데이터-모형의-r과-stata-명령어-대조"><span class="header-section-number">8.5.1</span> 실전 참고: 패널 데이터 모형의 R과 Stata 명령어 대조</h3>
+<div id="tbl-r-stata-ch8" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-r-stata-ch8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;8.5: 패널 데이터 추정 모형의 핵심 R과 Stata 명령어 대조표.
+</figcaption>
+<div aria-describedby="tbl-r-stata-ch8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">패널 분석 모형</th>
+<th style="text-align: left;">R (<code>plm</code> / <code>fixest</code>)</th>
+<th style="text-align: left;">Stata (<code>xtset id year</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">통합 OLS + 군집 SE</td>
+<td style="text-align: left;"><code>fixest::feols(y ~ d, data = p, vcov = ~id)</code></td>
+<td style="text-align: left;"><code>reg y d, vce(cluster id)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">확률효과 (RE)</td>
+<td style="text-align: left;"><code>plm::plm(y ~ d, p, index = c("id","year"), model = "random")</code></td>
+<td style="text-align: left;"><code>xtreg y d, re</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">일원 개체 고정효과</td>
+<td style="text-align: left;"><code>fixest::feols(y ~ d | id, data = p, vcov = ~id)</code></td>
+<td style="text-align: left;"><code>xtreg y d, fe vce(cluster id)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">이원 고정효과 (개체 + 연도)</td>
+<td style="text-align: left;"><code>fixest::feols(y ~ d | id + year, data = p, vcov = ~id)</code></td>
+<td style="text-align: left;"><code>xtreg y d i.year, fe vce(cluster id)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>두 TWFE 모형은 모든 지역과 연도의 조합에 같은 가중치를 둡니다. 고정효과 모형은 지역별 군집 표준오차를 사용합니다. 확률효과 모형은 두 프로그램 모두 기본 표준오차를 사용하며 분산 성분을 추정하는 방식에 따라 결과가 조금 다를 수 있습니다.</p>
+</section>
+</section>
+<section id="이-장의-요약" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="이-장의-요약"><span class="header-section-number">8.6</span> 이 장의 요약</h2>
+<ul>
+<li>서로 다른 지역을 그대로 비교하는 <strong>통합 OLS·집단 간 추정</strong>은 우선 선정 편향 때문에 참 효과의 부호까지 뒤집을 수 있습니다(<strong>심슨 역전</strong>).</li>
+<li><strong>지역 고정효과</strong> 모형은 지역별 평균을 빼서 시간이 지나도 변하지 않는 지역 차이를 제거합니다. <strong>확률효과</strong> 모형은 평균의 일부(<span class="math inline">\(\theta\)</span>)만 빼며, 지역 고유의 특성 <span class="math inline">\(\alpha_i\)</span>가 운행 여부와 무관하다고 가정합니다.</li>
+<li><strong>이원 고정효과(TWFE)</strong> 모형은 지역 간 고정된 차이와 연도별 공통 변화를 함께 반영합니다. 같은 지역에서 여러 해에 걸쳐 오차가 서로 연관될 수 있으므로 여기서는 지역 단위로 <strong>군집 표준오차</strong>를 계산합니다.</li>
+<li>시간에 따라 달라지는 교란요인이나 역인과관계가 있으면 TWFE 추정치에도 편향이 생길 수 있습니다. 9장에서는 정책을 도입하지 않은 지역의 변화로 도입 지역에서 정책이 없었을 때의 변화를 언제 추정할 수 있는지 살펴봅니다.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>연습문제 (R로 직접 실습해 보기)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>시간 불변 선택에 대한 불변성 확인:</strong> <code>sim-fe-panel</code>에서 <code>y0</code>의 <code>16*g</code>를 <code>8*g</code>로 줄여 보세요. 실행 전에 <code>b</code>의 다섯 모형(통합, 집단 간, RE, 지역 FE, TWFE) 중 어느 값이 바뀌고 어느 값이 그대로일지 예상한 뒤 확인해 보세요.</li>
+<li><strong>공통 연도 변화 키우기:</strong> <code>16*g</code>를 복원하고 공통 5년 차 개선을 <code>- 2*post</code>에서 <code>- 5*post</code>로 키워 보세요. <code>b[4]</code>(지역 FE만)와 <code>b[5]</code>(TWFE)가 어떻게 달라질지 예상하고 다시 실행해 보세요.</li>
+<li><strong>동시 충격으로 부호 뒤집기:</strong> 원자료를 복원한 뒤 <code>sim-fe-shocks</code>의 <code>q</code>를 <code>4</code>에서 <code>8</code>로 바꿔 보세요. 다리 공사 시나리오의 추정치 부호와 값을 먼저 예상하고 <code>fig-fe-shocks</code>를 다시 그려 보세요.</li>
+<li><strong>계열상관이 강해질 때의 군집 SE:</strong> <code>sim-fe-panel</code>에서 충격 지속성 <code>rho &lt;- .5</code>를 <code>rho &lt;- .85</code>로 높인 뒤 <code>tbl-fe-se</code>에서 IID SE와 지역 군집 SE의 격차가 어떻게 벌어지는지 확인해 보세요.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>풀이 확인
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>지역 간 격차가 줄면 통합 OLS와 집단 간 추정값이 낮아집니다. 확률효과 추정값도 달라질 수 있습니다. 지역 고정효과와 TWFE는 지역별로 일정한 차이를 제거하므로 그대로입니다.</li>
+<li>지역 FE만 넣은 <code>b[4]</code>는 공통 변화 3분만큼 더 내려가지만(대략 −8분에서 −11분), TWFE(<code>b[5]</code>)는 연도 고정효과가 <code>- 5*post</code>를 통째로 흡수하므로 그대로 유지됩니다.</li>
+<li><code>q = 8</code>을 더하면 기존 TWFE 추정치(약 −6분)에 정확히 +8분이 더해져 약 +2분이 됩니다. 실제로는 통근 시간을 6분 줄이는 버스가 오히려 시간을 늘린 것처럼 보입니다.</li>
+<li><code>rho</code>를 0.85로 높이면 같은 지역의 인접 연도 기록이 훨씬 더 비슷해져 독립 정보량이 줄어들므로, 지역 군집 SE가 단순 IID SE에 비해 뚜렷이 커집니다.</li>
+</ol>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  var path = window.location.pathname;
+
+  // Translated heading slugs differ. Only carry stable figure/table anchors.
+
+  var hash = /^#(fig|tbl)-/.test(location.hash) ? location.hash : "";
+
+  var isKo = /\/ko(\/|$)/.test(path);
+
+
+
+  var enHref, koHref;
+
+  if (isKo) {
+
+    enHref = path.replace(/\/ko(\/|$)/, "/");
+
+    koHref = path;
+
+  } else {
+
+    var baseMatch = path.match(/^(.*\/(?:practical-causal-inference-r|_book))\//);
+
+    if (baseMatch) {
+
+      var base = baseMatch[1];
+
+      var rest = path.slice(base.length);
+
+      koHref = base + "/ko" + rest;
+
+    } else {
+
+      koHref = "/ko" + (path.startsWith("/") ? path : "/" + path);
+
+    }
+
+    enHref = path;
+
+  }
+
+
+
+  var nav = document.createElement("div");
+
+  nav.className = "lang-switch-bar";
+
+  nav.setAttribute("role", "navigation");
+
+  nav.setAttribute("aria-label", "Language switch");
+
+  nav.innerHTML =
+
+    '<a class="lang-btn' + (isKo ? "" : " active") + '" href="' + enHref + hash + '">English</a>' +
+
+    '<a class="lang-btn' + (isKo ? " active" : "") + '" href="' + koHref + hash + '">한글</a>';
+
+
+
+  nav.querySelector(".active").setAttribute("aria-current", "page");
+
+  document.body.appendChild(nav);
+
+
+
+  // Keep a short chapter label beside the menu at narrow widths.
+
+  const crumbs = document.querySelector(".quarto-secondary-nav .quarto-page-breadcrumbs");
+
+  if (crumbs) {
+
+    const number = document.querySelector("main h1 .chapter-number")?.textContent.trim();
+
+    const shortTitle = document.createElement("span");
+
+    shortTitle.className = "compact-chapter";
+
+    shortTitle.textContent = number
+
+      ? (isKo ? "제" + number + "장" : "Chapter " + number)
+
+      : /\/copyright\.html$/.test(path)
+
+        ? (isKo ? "저작권" : "Copyright")
+
+        : (isKo ? "머리말" : "Preface");
+
+    crumbs.append(shortTitle);
+
+  }
+
+
+
+  // Keep overflow local to wide tables, including those generated by kable.
+
+  document.querySelectorAll("main table.table").forEach(function (table) {
+
+    const frame = document.createElement("div");
+
+    frame.className = "table-scroll";
+
+    table.before(frame);
+
+    frame.append(table);
+
+    const update = function () {
+
+      const wide = frame.scrollWidth > frame.clientWidth + 1;
+
+      frame.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        frame.tabIndex = 0;
+
+        frame.setAttribute("role", "region");
+
+        frame.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 표" : "Horizontally scrollable table");
+
+      } else {
+
+        frame.removeAttribute("tabindex");
+
+        frame.removeAttribute("role");
+
+        frame.removeAttribute("aria-label");
+
+      }
+
+    };
+
+    const resize = new ResizeObserver(update);
+
+    resize.observe(frame);
+
+    resize.observe(table);
+
+  });
+
+
+
+  // Enable horizontal scrolling on math only when an expression actually overflows horizontally.
+
+  var mathRaf = 0;
+
+  var updateWideMath = function () {
+
+    mathRaf = 0;
+
+    document.querySelectorAll("main.content .math.display").forEach(function (el) {
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var available = el.clientWidth;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        el.tabIndex = 0;
+
+        el.setAttribute("role", "region");
+
+        el.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 수식" : "Horizontally scrollable equation");
+
+      } else {
+
+        el.removeAttribute("tabindex");
+
+        el.removeAttribute("role");
+
+        el.removeAttribute("aria-label");
+
+      }
+
+    });
+
+
+
+    document.querySelectorAll("main.content .math.inline").forEach(function (el) {
+
+      if (el.closest("table")) {
+
+        el.classList.remove("is-wide");
+
+        return;
+
+      }
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var host = el.closest("p, li, .callout-body, figcaption") || el.parentElement;
+
+      if (!host) return;
+
+      var style = window.getComputedStyle(host);
+
+      var pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+
+      var available = host.clientWidth - pad;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+    });
+
+  };
+
+
+
+  var scheduleMathUpdate = function () {
+
+    if (!mathRaf) mathRaf = window.requestAnimationFrame(updateWideMath);
+
+  };
+
+
+
+  var mainEl = document.querySelector("main.content");
+
+  if (mainEl) {
+
+    new ResizeObserver(scheduleMathUpdate).observe(mainEl);
+
+    new MutationObserver(function (mutations) {
+
+      for (var i = 0; i < mutations.length; i++) {
+
+        if (mutations[i].addedNodes.length) {
+
+          scheduleMathUpdate();
+
+          break;
+
+        }
+
+      }
+
+    }).observe(mainEl, { childList: true, subtree: true });
+
+  }
+
+  if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+
+    window.MathJax.startup.promise.then(scheduleMathUpdate);
+
+  }
+
+  if (document.fonts && document.fonts.ready) {
+
+    document.fonts.ready.then(scheduleMathUpdate);
+
+  }
+
+  window.addEventListener("load", scheduleMathUpdate);
+
+  scheduleMathUpdate();
+
+});
+
+</script>
+
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/idlhy0218\.github\.io\/practical-causal-inference-r\/ko\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/07_instrumental_variables.html" class="pagination-link" aria-label="도구변수(IV)와 국소평균처치효과(LATE)">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">도구변수(IV)와 국소평균처치효과(LATE)</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/09_difference_in_differences.html" class="pagination-link" aria-label="이중차분법(DiD)과 사건연구">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">이중차분법(DiD)과 사건연구</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 이희영 · <a href="../copyright.html">저작권 및 이용 안내</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

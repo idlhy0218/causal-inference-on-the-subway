@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>8&nbsp; Panel Data and Fixed Effects – Causal Inference on the Subway</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/09_difference_in_differences.html" rel="next">
+<link href="../chapters/07_instrumental_variables.html" rel="prev">
+<link href="../assets/logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b52ab07651434f4a620d4e18a8481c78.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07_instrumental_variables.html">Part III. Quasi-Experimental Designs</a></li><li class="breadcrumb-item"><a href="../chapters/08_panel_and_fixed_effects.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Panel Data and Fixed Effects</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/logo.png" alt="Causal Inference on the Subway — a subway train above an open book with two diverging arrows" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo.png" alt="Causal Inference on the Subway — a subway train above an open book with two diverging arrows" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Causal Inference on the Subway</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I. Foundations of Causal Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01_causal_questions_and_selection_bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Causal Questions and Selection Bias</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02_potential_outcomes_and_estimands.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Potential Outcomes and Causal Estimands</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03_causal_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Causal Diagrams (DAGs) and Bad Controls</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II. Experiments and Conditioning on Observables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04_randomized_experiments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Randomized Controlled Trials</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05_regression_and_ovb.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regression, Omitted Variable Bias, and the FWL Theorem</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06_matching_and_ipw.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Matching, Propensity Scores, and Weighting</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III. Quasi-Experimental Designs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07_instrumental_variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Instrumental Variables and Local Average Treatment Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08_panel_and_fixed_effects.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Panel Data and Fixed Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09_difference_in_differences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Difference-in-Differences and Event Studies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10_staggered_did.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Staggered Difference-in-Differences and Modern Estimators</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11_synthetic_control.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Synthetic Control Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12_regression_discontinuity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regression Discontinuity Designs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../copyright.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Copyright and terms of use</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#comparing-counties-and-tracking-changes-within-a-county" id="toc-comparing-counties-and-tracking-changes-within-a-county" class="nav-link active" data-scroll-target="#comparing-counties-and-tracking-changes-within-a-county"><span class="header-section-number">8.1</span> Comparing counties and tracking changes within a county</a>
+  <ul class="collapse">
+  <li><a href="#why-the-slope-reverses-within-counties" id="toc-why-the-slope-reverses-within-counties" class="nav-link" data-scroll-target="#why-the-slope-reverses-within-counties"><span class="header-section-number">8.1.1</span> Why the slope reverses within counties</a></li>
+  </ul></li>
+  <li><a href="#one-way-fixed-effects-vs.-random-effects" id="toc-one-way-fixed-effects-vs.-random-effects" class="nav-link" data-scroll-target="#one-way-fixed-effects-vs.-random-effects"><span class="header-section-number">8.2</span> One-Way Fixed Effects vs.&nbsp;Random Effects</a>
+  <ul class="collapse">
+  <li><a href="#how-much-of-the-county-mean-do-random-effects-remove" id="toc-how-much-of-the-county-mean-do-random-effects-remove" class="nav-link" data-scroll-target="#how-much-of-the-county-mean-do-random-effects-remove"><span class="header-section-number">8.2.1</span> How much of the county mean do random effects remove?</a></li>
+  </ul></li>
+  <li><a href="#two-way-fixed-effects-twfe-and-double-demeaning" id="toc-two-way-fixed-effects-twfe-and-double-demeaning" class="nav-link" data-scroll-target="#two-way-fixed-effects-twfe-and-double-demeaning"><span class="header-section-number">8.3</span> Two-Way Fixed Effects (TWFE) and Double Demeaning</a>
+  <ul class="collapse">
+  <li><a href="#step-by-step-double-demeaning-walkthrough-on-hill-and-lake" id="toc-step-by-step-double-demeaning-walkthrough-on-hill-and-lake" class="nav-link" data-scroll-target="#step-by-step-double-demeaning-walkthrough-on-hill-and-lake"><span class="header-section-number">8.3.1</span> Step-by-Step Double-Demeaning Walkthrough on Hill and Lake</a></li>
+  </ul></li>
+  <li><a href="#r-simulation-80-counties-over-8-years-and-clustered-standard-errors" id="toc-r-simulation-80-counties-over-8-years-and-clustered-standard-errors" class="nav-link" data-scroll-target="#r-simulation-80-counties-over-8-years-and-clustered-standard-errors"><span class="header-section-number">8.4</span> R Simulation: 80 Counties Over 8 Years and Clustered Standard Errors</a>
+  <ul class="collapse">
+  <li><a href="#why-cluster-standard-errors-by-county" id="toc-why-cluster-standard-errors-by-county" class="nav-link" data-scroll-target="#why-cluster-standard-errors-by-county"><span class="header-section-number">8.4.1</span> Why cluster standard errors by county?</a></li>
+  </ul></li>
+  <li><a href="#when-fixed-effects-still-fail-strict-exogeneity-violations" id="toc-when-fixed-effects-still-fail-strict-exogeneity-violations" class="nav-link" data-scroll-target="#when-fixed-effects-still-fail-strict-exogeneity-violations"><span class="header-section-number">8.5</span> When Fixed Effects Still Fail: Strict Exogeneity Violations</a>
+  <ul class="collapse">
+  <li><a href="#applied-reference-r-and-stata-equivalents-for-panel-models" id="toc-applied-reference-r-and-stata-equivalents-for-panel-models" class="nav-link" data-scroll-target="#applied-reference-r-and-stata-equivalents-for-panel-models"><span class="header-section-number">8.5.1</span> Applied Reference: R and Stata Equivalents for Panel Models</a></li>
+  </ul></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary"><span class="header-section-number">8.6</span> Chapter Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07_instrumental_variables.html">Part III. Quasi-Experimental Designs</a></li><li class="breadcrumb-item"><a href="../chapters/08_panel_and_fixed_effects.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Panel Data and Fixed Effects</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Panel Data and Fixed Effects</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>A regional transit agency is deciding whether to expand express bus routes to more counties. Last year, average weekday commutes took <strong>32 minutes</strong> in counties with express bus service and <strong>22 minutes</strong> in counties without it. Did adding express buses somehow <em>slow commuters down</em> by 10 minutes?</p>
+<p>Those two numbers alone cannot tell us. The agency gave priority to counties where mountain roads and congestion made commutes longer. We have no lottery like the one in Chapter 7, but we can compare average weekday commute times in the same counties before and after service begins. Assume routes stay within county boundaries.</p>
+<p>We use <strong>panel data</strong> to distinguish differences across counties from changes within a county. The examples use fixest for fixed effects (FE) and clustered standard errors, and plm for random effects.</p>
+<section id="comparing-counties-and-tracking-changes-within-a-county" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="comparing-counties-and-tracking-changes-within-a-county"><span class="header-section-number">8.1</span> Comparing counties and tracking changes within a county</h2>
+<p>A <strong>panel dataset</strong> (or longitudinal dataset) follows the <em>same</em> units—counties, workers, firms, or schools—across multiple time periods. In our transit panel, each row is one <strong>county-year</strong>, meaning a county of 50,000 commuters and a county of 5,000 commuters each receive equal weight per year (so our target is the unweighted average county effect; weighting by commuter population would answer a distinct policy question).</p>
+<p>Hill introduced express service and Lake kept its existing routes. Compare the two counties in the year before and the year after the launch in <a href="#tbl-fe-bus" class="quarto-xref">Table&nbsp;<span>8.1</span></a>.</p>
+<div id="tbl-fe-bus" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fe-bus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.1: Two-county panel spanning one year before and after Hill County launches express buses. Each cell averages weekday commutes across all commuters in that county.
+</figcaption>
+<div aria-describedby="tbl-fe-bus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">County</th>
+<th style="text-align: right;">Before launch (min)</th>
+<th style="text-align: right;">After launch (min)</th>
+<th style="text-align: right;">Within-county change</th>
+<th style="text-align: center;">Express service <span class="math inline">\(D_{it}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Hill</strong> (priority launch)</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">−8 min</td>
+<td style="text-align: center;">0 → 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Lake</strong> (no express bus)</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">−2 min</td>
+<td style="text-align: center;">0 → 0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Three standard regressions use the exact same four numbers in completely different ways:</p>
+<ul>
+<li><strong>Pooled OLS</strong> groups the four observations by service status alone. The only observation with express service is Hill after the launch, at 32 minutes. The other three average <span class="math inline">\((40+24+22)/3=28.67\)</span> minutes, giving a gap of +3.33 minutes.</li>
+<li><strong>Between estimator:</strong> Collapses each county to its two-year mean (Hill: 36 min, exposure 0.5; Lake: 23 min, exposure 0.0). Scaling the 13-minute gap by the 0.5 difference in exposure produces <span class="math inline">\((36 - 23) / 0.5 = +26.0\)</span> minutes—even further in the wrong direction, because it compares hilly Hill County directly against flat Lake County!</li>
+<li><strong>Within estimator (one-way county FE):</strong> Ignores cross-county level gaps and asks only what changed <em>inside</em> each county. Only Hill County changed service, so controlling for county indicators yields Hill’s <strong>−8.0-minute</strong> drop. Notice one lingering clue: Lake County also dropped <strong>2 minutes</strong> without any express buses—hinting at a common region-wide trend we will remove in Section 8.3.</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>bus <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">county =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Hill (launches express)"</span>, <span class="st">"Lake (no express)"</span>), <span class="at">each =</span> <span class="dv">2</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Hill (launches express)"</span>, <span class="st">"Lake (no express)"</span>)),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">year   =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">2</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">d      =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">y      =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">32</span>, <span class="dv">24</span>, <span class="dv">22</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(county) <span class="sc">|&gt;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">yw =</span> y <span class="sc">-</span> <span class="fu">mean</span>(y), <span class="at">dw =</span> d <span class="sc">-</span> <span class="fu">mean</span>(d)) <span class="sc">|&gt;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>p_raw <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(bus, <span class="fu">aes</span>(year, y, <span class="at">group =</span> county, <span class="at">color =</span> county, <span class="at">shape =</span> county, <span class="at">linetype =</span> county)) <span class="sc">+</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.6</span>) <span class="sc">+</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%d min"</span>, y)), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.9</span>, <span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.5</span>, <span class="at">y =</span> <span class="fl">39.2</span>, <span class="at">label =</span> <span class="st">"Hill: -8 min</span><span class="sc">\n</span><span class="st">(express launches)"</span>,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion, <span class="at">fill =</span> <span class="st">"#FCEEEB"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.5</span>, <span class="at">y =</span> <span class="fl">26.8</span>, <span class="at">label =</span> <span class="st">"Lake: -2 min</span><span class="sc">\n</span><span class="st">(common trend?)"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"#EBF2F7"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Before"</span>, <span class="st">"After"</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">0.75</span>, <span class="fl">2.25</span>)) <span class="sc">+</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">19</span>, <span class="fl">45.5</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">20</span>, <span class="dv">44</span>, <span class="dv">4</span>)) <span class="sc">+</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Hill (launches express)"</span> <span class="ot">=</span> col_vermilion, <span class="st">"Lake (no express)"</span> <span class="ot">=</span> col_indigo)) <span class="sc">+</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"A. Recorded Commute Time"</span>, <span class="at">subtitle =</span> <span class="st">"Baseline terrain gap (16 min) dominates raw levels"</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Commute time (minutes)"</span>) <span class="sc">+</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>p_cen <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(bus, <span class="fu">aes</span>(year, yw, <span class="at">group =</span> county, <span class="at">color =</span> county, <span class="at">shape =</span> county, <span class="at">linetype =</span> county)) <span class="sc">+</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#8A8279"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.6</span>) <span class="sc">+</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%+.0f"</span>, yw), <span class="at">vjust =</span> <span class="fu">ifelse</span>(yw <span class="sc">&lt;</span> <span class="dv">0</span>, <span class="dv">2</span>, <span class="sc">-</span><span class="fl">0.95</span>)), <span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Before"</span>, <span class="st">"After"</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">0.75</span>, <span class="fl">2.25</span>)) <span class="sc">+</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">6.2</span>, <span class="fl">6.2</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">6</span>, <span class="dv">6</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Hill (launches express)"</span> <span class="ot">=</span> col_vermilion, <span class="st">"Lake (no express)"</span> <span class="ot">=</span> col_indigo)) <span class="sc">+</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"B. After Subtracting County Mean"</span>, <span class="at">subtitle =</span> <span class="st">"Level gap vanishes; within-county drops remain"</span>,</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Deviation from county mean (minutes)"</span>) <span class="sc">+</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>(p_raw <span class="sc">+</span> p_cen) <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">"collect"</span>) <span class="sc">&amp;</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fe-bus" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fe-bus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08_panel_and_fixed_effects_files/figure-html/fig-fe-bus-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;8.1: Commute times in Hill and Lake. In A, Hill starts 16 minutes above Lake. In B, subtracting each county’s two-year mean preserves Hill’s eight-minute decline and Lake’s two-minute decline."><img src="08_panel_and_fixed_effects_files/figure-html/fig-fe-bus-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fe-bus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.1: Commute times in Hill and Lake. In A, Hill starts 16 minutes above Lake. In B, subtracting each county’s two-year mean preserves Hill’s eight-minute decline and Lake’s two-minute decline.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<section id="why-the-slope-reverses-within-counties" class="level3" data-number="8.1.1">
+<h3 data-number="8.1.1" class="anchored" data-anchor-id="why-the-slope-reverses-within-counties"><span class="header-section-number">8.1.1</span> Why the slope reverses within counties</h3>
+<p>Now follow six counties for five years and count express routes instead of recording whether service exists. Each additional route saves two minutes in every county. What slope would we see in the pooled data if counties with longer commutes received more routes (<a href="#fig-fe-simpson" class="quarto-xref">Figure&nbsp;<span>8.2</span></a>)?</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>simp_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">county_id =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">each =</span> <span class="dv">5</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">county    =</span> <span class="fu">factor</span>(<span class="fu">paste0</span>(<span class="st">"County "</span>, <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">each =</span> <span class="dv">5</span>))),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">alpha_i   =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">18</span>, <span class="dv">23</span>, <span class="dv">28</span>, <span class="dv">33</span>, <span class="dv">38</span>, <span class="dv">43</span>), <span class="at">each =</span> <span class="dv">5</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">routes    =</span> <span class="fu">as.numeric</span>(<span class="fu">c</span>(</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">4</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">4</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">commute =</span> alpha_i <span class="sc">-</span> <span class="fl">2.0</span> <span class="sc">*</span> routes <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="dv">0</span>, <span class="fl">0.55</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(county) <span class="sc">|&gt;</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">routes_w  =</span> routes <span class="sc">-</span> <span class="fu">mean</span>(routes),</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">commute_w =</span> commute <span class="sc">-</span> <span class="fu">mean</span>(commute)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>b_pool_s <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(commute <span class="sc">~</span> routes, <span class="at">data =</span> simp_df))[<span class="st">"routes"</span>]</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>b_fe_s   <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(commute_w <span class="sc">~</span> routes_w, <span class="at">data =</span> simp_df))[<span class="st">"routes_w"</span>]</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>p_s1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(simp_df, <span class="fu">aes</span>(routes, commute)) <span class="sc">+</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="fu">aes</span>(<span class="at">group =</span> county), <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.75</span>, <span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">shape =</span> county), <span class="at">color =</span> col_indigo, <span class="at">size =</span> <span class="fl">2.4</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> col_vermilion, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">1.25</span>) <span class="sc">+</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.05</span>, <span class="at">y =</span> <span class="fl">43.6</span>,</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"Pooled OLS slope = %+.2f min/route</span><span class="sc">\n</span><span class="st">(Wrong sign! Mixes county baselines)"</span>, b_pool_s),</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion,</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#FCEEEB"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">3.85</span>, <span class="at">y =</span> <span class="fl">16.5</span>, <span class="at">label =</span> <span class="st">"Blue lines show</span><span class="sc">\\</span><span class="st">ncounty slopes"</span>,</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo, <span class="at">lineheight =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="fl">12.5</span>, <span class="fl">47.2</span>)) <span class="sc">+</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"A. Raw Panel Data (Pooled OLS Reversal)"</span>,</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Slower counties get more routes, tilting pooled OLS upward"</span>,</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Number of express bus routes (D)"</span>, <span class="at">y =</span> <span class="st">"Commute time (minutes)"</span>) <span class="sc">+</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>p_s2 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(simp_df, <span class="fu">aes</span>(routes_w, commute_w)) <span class="sc">+</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#D0C8BE"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#D0C8BE"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">shape =</span> county), <span class="at">color =</span> col_jade, <span class="at">size =</span> <span class="fl">2.5</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">1.25</span>) <span class="sc">+</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">1.15</span>, <span class="at">y =</span> <span class="sc">-</span><span class="fl">2.2</span>,</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"Within slope = %+.2f min/route</span><span class="sc">\n</span><span class="st">True effect = -2.00 min/route"</span>, b_fe_s),</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade,</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#EBF5F1"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"B. After Subtracting County Means (Within FE)"</span>,</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Compare changes in routes and commute time within counties"</span>,</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Routes minus county mean (D - D-bar)"</span>, <span class="at">y =</span> <span class="st">"Commute minus county mean (Y - Y-bar)"</span>) <span class="sc">+</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>p_s1 <span class="sc">+</span> p_s2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fe-simpson" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fe-simpson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08_panel_and_fixed_effects_files/figure-html/fig-fe-simpson-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;8.2: Six counties observed over five years. In A, commutes tend to fall as routes increase within each county (blue lines). Counties with longer commutes have more routes, so the pooled slope (dashed red line) is positive. B compares changes within counties after subtracting county means."><img src="08_panel_and_fixed_effects_files/figure-html/fig-fe-simpson-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fe-simpson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.2: Six counties observed over five years. In A, commutes tend to fall as routes increase within each county (blue lines). Counties with longer commutes have more routes, so the pooled slope (dashed red line) is positive. B compares changes within counties after subtracting county means.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In panel A of <a href="#fig-fe-simpson" class="quarto-xref">Figure&nbsp;<span>8.2</span></a>, an extra express route is associated with a 3.83-minute longer commute in the pooled data. After subtracting county means in panel B, an additional route within a county is associated with a 2.05-minute shorter commute, close to the simulated saving of 2 minutes per route.</p>
+</section>
+</section>
+<section id="one-way-fixed-effects-vs.-random-effects" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="one-way-fixed-effects-vs.-random-effects"><span class="header-section-number">8.2</span> One-Way Fixed Effects vs.&nbsp;Random Effects</h2>
+<p>Return to Hill and Lake. If mountain roads add the same travel time each year, can we account for their influence without measuring road length? The subscripts <span class="math inline">\(i\)</span> and <span class="math inline">\(t\)</span> index counties and years.</p>
+<p><span class="math display">\[
+\begin{aligned}
+Y_{it} &amp;= \alpha_i + \beta\,D_{it} + e_{it},\\
+Y_{it} - \bar Y_i &amp;= \beta\,(D_{it} - \bar D_i) + (e_{it} - \bar e_i).
+\end{aligned}
+\]</span></p>
+<p>Read what every term in line 1 means and why it belongs in the model:</p>
+<ul>
+<li><strong><span class="math inline">\(Y_{it}\)</span> (outcome):</strong> Average weekday commute time (in minutes) for county <span class="math inline">\(i\)</span> in year <span class="math inline">\(t\)</span>.</li>
+<li><strong>County fixed effects <span class="math inline">\(\alpha_i\)</span></strong> capture persistent differences in commute times due to terrain, street layout, distance to downtown and other county characteristics, including those we never measure. The subscript <span class="math inline">\(t\)</span> is absent because these differences stay constant over time.</li>
+<li><strong><span class="math inline">\(\beta D_{it}\)</span></strong> captures the difference associated with service. We code service as <span class="math inline">\(D_{it}=1\)</span> and no service as <span class="math inline">\(D_{it}=0\)</span>. The slope <span class="math inline">\(\beta\)</span> is measured in minutes.</li>
+<li><strong><span class="math inline">\(e_{it}\)</span> (time-varying error):</strong> Year-specific local shocks—a harsh winter, temporary detour, or local construction—that move commutes up or down from year to year.</li>
+</ul>
+<p>Subtracting county <span class="math inline">\(i\)</span>’s multi-year average (<span class="math inline">\(\bar Y_i = \alpha_i + \beta\,\bar D_i + \bar e_i\)</span>) from line 1 yields line 2 (the <strong>within transformation</strong>), triggering two key mechanics:</p>
+<ul>
+<li><strong>County fixed effect.</strong> If Hill’s terrain adds the same delay every year, it raises the county mean by that amount too. Subtracting the mean removes that stable difference.</li>
+<li><strong>Within deviations (<span class="math inline">\(D_{it} - \bar D_i\)</span>, <span class="math inline">\(Y_{it} - \bar Y_i\)</span>) identify <span class="math inline">\(\beta\)</span>:</strong> Each parenthesis measures how far county <span class="math inline">\(i\)</span> sat above or below its <em>own</em> usual average in year <span class="math inline">\(t\)</span>. In Hill County (<span class="math inline">\(\bar Y_i = 36, \bar D_i = 0.5\)</span>), centered coordinates move from <span class="math inline">\((-0.5, +4)\)</span> before launch to <span class="math inline">\((+0.5, -4)\)</span> after launch, giving a slope of <span class="math inline">\(-8\)</span> minutes. Lake County has <span class="math inline">\(D_{it} = 0\)</span> in both years (<span class="math inline">\(D_{it} - \bar D_i = 0\)</span>), so it contributes nothing to a county-only FE slope.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key Point: What Fixed Effects Remove—and What They Cannot
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>County fixed effects <span class="math inline">\(\alpha_i\)</span> eliminate <strong>all time-invariant confounders</strong> (observed or unobserved) automatically. The price is twofold: (1) you can no longer estimate coefficients on time-invariant variables like elevation or distance to a river (they cancel out alongside <span class="math inline">\(\alpha_i\)</span>), and (2) <strong>time-varying confounders</strong> (such as a new bridge repair or sudden population surge hitting only treated counties) remain inside <span class="math inline">\(e_{it}\)</span> and still bias <span class="math inline">\(\hat{\beta}\)</span>!</p>
+</div>
+</div>
+<section id="how-much-of-the-county-mean-do-random-effects-remove" class="level3" data-number="8.2.1">
+<h3 data-number="8.2.1" class="anchored" data-anchor-id="how-much-of-the-county-mean-do-random-effects-remove"><span class="header-section-number">8.2.1</span> How much of the county mean do random effects remove?</h3>
+<p>Hill and Lake differ by 13 minutes on average. County fixed effects discard this information. If stable county characteristics are unrelated to service, retaining some of the difference can improve precision. The <strong>random effects (RE)</strong> model subtracts a fraction of each county mean.</p>
+<p><span class="math display">\[Y^*_{it} = Y_{it} - \theta\,\bar Y_i, \qquad D^*_{it} = D_{it} - \theta\,\bar D_i\]</span></p>
+<p>Check what each symbol does:</p>
+<ul>
+<li><strong><span class="math inline">\(Y^*_{it}, D^*_{it}\)</span> (partially demeaned variables):</strong> The transformed outcome and treatment fed into the RE regression after removing only part of each county’s baseline.</li>
+<li><strong><span class="math inline">\(\theta\)</span></strong> is the fraction of the county mean to subtract. Setting <span class="math inline">\(\theta=0\)</span> gives pooled OLS. Setting <span class="math inline">\(\theta=1\)</span> gives the within transformation.</li>
+<li><strong>What sets <span class="math inline">\(\theta\)</span>:</strong> The larger persistent county-to-county variance is relative to annual noise—or the more years <span class="math inline">\(T\)</span> we observe—the closer <span class="math inline">\(\theta\)</span> moves toward <span class="math inline">\(1\)</span>. For example, at <span class="math inline">\(\theta = 0.5\)</span>, Hill transforms to <code>22</code> and <code>14</code> minutes while Lake transforms to <code>12.5</code> and <code>10.5</code> minutes, keeping half of the original level gap intact.</li>
+</ul>
+<p>Conventional RE assumes that the county component <span class="math inline">\(\alpha_i\)</span> is uncorrelated with service <span class="math inline">\(D_{it}\)</span> in every year. Giving priority to long commutes makes this doubtful. The Hausman test asks whether the difference between FE and RE estimates is larger than sampling variation would suggest under the null.</p>
+</section>
+</section>
+<section id="two-way-fixed-effects-twfe-and-double-demeaning" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="two-way-fixed-effects-twfe-and-double-demeaning"><span class="header-section-number">8.3</span> Two-Way Fixed Effects (TWFE) and Double Demeaning</h2>
+<p>What if a region-wide shift to staggered office hours shaved 2 minutes off commutes in <em>every</em> county after Year 1—explaining why Lake County dropped from 24 to 22 minutes with zero express buses? Subtracting only county baselines (<span class="math inline">\(\alpha_i\)</span>) is no longer enough; we also need to remove <strong>common annual shocks (<span class="math inline">\(\lambda_t\)</span>)</strong> using <strong>two-way fixed effects (TWFE)</strong>:</p>
+<p><span class="math display">\[Y_{it} = \alpha_i + \lambda_t + \beta\,D_{it} + e_{it}\]</span></p>
+<p>See what each term accomplishes and why the new term <span class="math inline">\(\lambda_t\)</span> is essential:</p>
+<ul>
+<li><strong><span class="math inline">\(\alpha_i\)</span> (county fixed effect):</strong> Removes stable county-specific baselines (terrain, street layout).</li>
+<li><strong>Year fixed effects <span class="math inline">\(\lambda_t\)</span></strong> capture changes common to all counties in year <span class="math inline">\(t\)</span>, such as a shift in work schedules or fuel prices. Here both Hill and Lake share a two-minute decline. There is no subscript <span class="math inline">\(i\)</span> because the change is the same across counties.</li>
+<li><strong><span class="math inline">\(\beta\)</span> and <span class="math inline">\(e_{it}\)</span>.</strong> The slope <span class="math inline">\(\beta\)</span> measures the service difference after adjusting for county and year effects. The error <span class="math inline">\(e_{it}\)</span> includes local shocks in a particular year.</li>
+</ul>
+<p>In a balanced panel, removing <span class="math inline">\(\alpha_i\)</span> and <span class="math inline">\(\lambda_t\)</span> simultaneously is algebraically identical to <strong>double demeaning</strong> both <span class="math inline">\(D_{it}\)</span> and <span class="math inline">\(Y_{it}\)</span> (writing <span class="math inline">\(V_{it}\)</span> as a placeholder for either variable):</p>
+<p><span class="math display">\[
+\begin{aligned}
+\widetilde V_{it} &amp;= V_{it} - \bar V_i - (\bar V_t - \bar V),\\
+\widehat\beta_{\text{TWFE}} &amp;= \frac{\sum_{i,t}\widetilde D_{it}\,\widetilde Y_{it}}{\sum_{i,t}\widetilde D_{it}^{\,2}}.
+\end{aligned}
+\]</span></p>
+<p>Unpack every piece of these two lines:</p>
+<ul>
+<li><strong><span class="math inline">\(\bar V_i\)</span> (county mean):</strong> County <span class="math inline">\(i\)</span>’s multi-year average, subtracted to eliminate stable baseline level <span class="math inline">\(\alpha_i\)</span>.</li>
+<li><strong><span class="math inline">\(\bar V_t-\bar V\)</span></strong> measures how far that year’s mean lies above or below the grand mean. Subtracting the full year mean after the county mean would remove the grand mean twice.</li>
+<li><strong><span class="math inline">\(\widetilde D_{it}\)</span> and <span class="math inline">\(\widetilde Y_{it}\)</span></strong> are residuals after removing county and year effects. As in Chapter 5, regress the commute residual on the service residual. The numerator sums their products within cells. The denominator sums squared service residuals.</li>
+</ul>
+<section id="step-by-step-double-demeaning-walkthrough-on-hill-and-lake" class="level3" data-number="8.3.1">
+<h3 data-number="8.3.1" class="anchored" data-anchor-id="step-by-step-double-demeaning-walkthrough-on-hill-and-lake"><span class="header-section-number">8.3.1</span> Step-by-Step Double-Demeaning Walkthrough on Hill and Lake</h3>
+<p>Trace all four cells of <a href="#tbl-fe-bus" class="quarto-xref">Table&nbsp;<span>8.1</span></a> through the double-demeaning formula (<a href="#tbl-fe-hand-calc" class="quarto-xref">Table&nbsp;<span>8.2</span></a>). Here the overall averages are <span class="math inline">\(\bar Y = 29.5\)</span> minutes and <span class="math inline">\(\bar D = 0.25\)</span>; Before-year averages are <span class="math inline">\(\bar Y_1 = 32.0, \bar D_1 = 0.00\)</span> (shifts <span class="math inline">\(+2.5\)</span> and <span class="math inline">\(-0.25\)</span>); After-year averages are <span class="math inline">\(\bar Y_2 = 27.0, \bar D_2 = 0.50\)</span> (shifts <span class="math inline">\(-2.5\)</span> and <span class="math inline">\(+0.25\)</span>).</p>
+<div id="tbl-fe-hand-calc" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fe-hand-calc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.2: Complete cell-by-cell double-demeaning verification on Hill and Lake counties. Dividing the summed residual products (−1.50) by summed squared service residuals (0.25) recovers the exact −6.0-minute express-bus effect.
+</figcaption>
+<div aria-describedby="tbl-fe-hand-calc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">County &amp; Year</th>
+<th style="text-align: center;">Raw <span class="math inline">\(D_{it}\)</span></th>
+<th style="text-align: center;">Raw <span class="math inline">\(Y_{it}\)</span></th>
+<th style="text-align: center;">County mean <span class="math inline">\((\bar D_i, \bar Y_i)\)</span></th>
+<th style="text-align: center;">Year shift <span class="math inline">\((\bar D_t-\bar D,\ \bar Y_t-\bar Y)\)</span></th>
+<th style="text-align: center;">Residual <span class="math inline">\(\widetilde D_{it}\)</span></th>
+<th style="text-align: center;">Residual <span class="math inline">\(\widetilde Y_{it}\)</span></th>
+<th style="text-align: center;">Product <span class="math inline">\(\widetilde D_{it}\widetilde Y_{it}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Hill, Before</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">40</td>
+<td style="text-align: center;">(0.50, 36.0)</td>
+<td style="text-align: center;">(−0.25, +2.5)</td>
+<td style="text-align: center;">−0.25</td>
+<td style="text-align: center;">+1.50</td>
+<td style="text-align: center;">−0.375</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hill, After</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">(0.50, 36.0)</td>
+<td style="text-align: center;">(+0.25, −2.5)</td>
+<td style="text-align: center;">+0.25</td>
+<td style="text-align: center;">−1.50</td>
+<td style="text-align: center;">−0.375</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Lake, Before</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">24</td>
+<td style="text-align: center;">(0.00, 23.0)</td>
+<td style="text-align: center;">(−0.25, +2.5)</td>
+<td style="text-align: center;">+0.25</td>
+<td style="text-align: center;">−1.50</td>
+<td style="text-align: center;">−0.375</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Lake, After</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">22</td>
+<td style="text-align: center;">(0.00, 23.0)</td>
+<td style="text-align: center;">(+0.25, −2.5)</td>
+<td style="text-align: center;">−0.25</td>
+<td style="text-align: center;">+1.50</td>
+<td style="text-align: center;">−0.375</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Sum</strong></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;"><span class="math inline">\(\sum \widetilde D^2 = \mathbf{0.25}\)</span></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;"><span class="math inline">\(\sum \widetilde D\widetilde Y = \mathbf{-1.50}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The last row of <a href="#tbl-fe-hand-calc" class="quarto-xref">Table&nbsp;<span>8.2</span></a> gives <span class="math inline">\(\widehat\beta_{\text{TWFE}}=-1.50/0.25=-6\)</span> minutes. Where are those six minutes in <a href="#fig-fe-residuals" class="quarto-xref">Figure&nbsp;<span>8.3</span></a>? Without express service, Lake’s commute fell from 24 to 22 minutes. If Hill would have seen the same decline without service, its commute would have fallen from 40 to <strong>38 minutes</strong>.</p>
+<p>Hill’s observed commute was <strong>32 minutes</strong>. The gap between the open circle and the triangle, <span class="math inline">\(32-38=-6\)</span> minutes, gives the estimated effect. In an unbalanced panel with missing years, subtracting both means once generally fails to remove both fixed effects. Fit the fixed effects directly in that case.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>bus <span class="ot">&lt;-</span> bus <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">rd =</span> <span class="fu">dd</span>(d, county, year), <span class="at">ry =</span> <span class="fu">dd</span>(y, county, year))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>hill <span class="ot">&lt;-</span> bus<span class="sc">$</span>y[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>lake <span class="ot">&lt;-</span> bus<span class="sc">$</span>y[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>without <span class="ot">&lt;-</span> hill[<span class="dv">1</span>] <span class="sc">+</span> <span class="fu">diff</span>(lake)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>effect <span class="ot">&lt;-</span> hill[<span class="dv">2</span>] <span class="sc">-</span> without</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">sum</span>(bus<span class="sc">$</span>rd <span class="sc">*</span> bus<span class="sc">$</span>ry) <span class="sc">/</span> <span class="fu">sum</span>(bus<span class="sc">$</span>rd<span class="sc">^</span><span class="dv">2</span>) <span class="sc">-</span> effect) <span class="sc">&lt;</span> <span class="fl">1e-9</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(bus, <span class="fu">aes</span>(year, y, <span class="at">group =</span> county)) <span class="sc">+</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">1</span>, <span class="at">xend =</span> <span class="dv">2</span>, <span class="at">y =</span> hill[<span class="dv">1</span>], <span class="at">yend =</span> without,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>           <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_gold, <span class="at">linewidth =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">color =</span> county), <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> county, <span class="at">shape =</span> county), <span class="at">size =</span> <span class="fl">3.8</span>) <span class="sc">+</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> <span class="fu">filter</span>(bus, year <span class="sc">==</span> <span class="dv">1</span>), <span class="fu">aes</span>(<span class="at">label =</span> y), <span class="at">nudge_x =</span> <span class="sc">-</span>.<span class="dv">075</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.7</span>) <span class="sc">+</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">y =</span> without, <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="fl">3.9</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>           <span class="at">stroke =</span> <span class="fl">1.25</span>, <span class="at">color =</span> col_gold, <span class="at">fill =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.06</span>, <span class="at">y =</span> without, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#895B13"</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Without service: 38 min"</span>, <span class="at">size =</span> <span class="fl">3.6</span>) <span class="sc">+</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.06</span>, <span class="at">y =</span> hill[<span class="dv">2</span>], <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">color =</span> col_vermilion,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Hill observed: 32 min"</span>, <span class="at">size =</span> <span class="fl">3.6</span>) <span class="sc">+</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.06</span>, <span class="at">y =</span> lake[<span class="dv">2</span>], <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">color =</span> col_indigo,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Lake observed: 22 min"</span>, <span class="at">size =</span> <span class="fl">3.6</span>) <span class="sc">+</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">xend =</span> <span class="dv">2</span>, <span class="at">y =</span> without <span class="sc">-</span> .<span class="dv">6</span>, <span class="at">yend =</span> hill[<span class="dv">2</span>] <span class="sc">+</span> .<span class="dv">6</span>,</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">ends =</span> <span class="st">"both"</span>, <span class="at">length =</span> <span class="fu">unit</span>(.<span class="dv">16</span>, <span class="st">"cm"</span>)), <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.06</span>, <span class="at">y =</span> <span class="fu">mean</span>(<span class="fu">c</span>(without, hill[<span class="dv">2</span>])), <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Service effect: −6 min"</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>,</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_jade, <span class="at">size =</span> <span class="fl">3.9</span>) <span class="sc">+</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(col_vermilion, col_indigo)) <span class="sc">+</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="dv">17</span>, <span class="dv">16</span>)) <span class="sc">+</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Before"</span>, <span class="st">"After"</span>), <span class="at">limits =</span> <span class="fu">c</span>(.<span class="dv">86</span>, <span class="fl">2.7</span>)) <span class="sc">+</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">20</span>, <span class="dv">40</span>, <span class="dv">4</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">42</span>)) <span class="sc">+</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"How much of Hill’s eight-minute decline came from express service?"</span>,</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"The dashed line gives Hill the same two-minute decline as Lake."</span>,</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Mean commute (minutes)"</span>) <span class="sc">+</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid.major.x =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fe-residuals" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fe-residuals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08_panel_and_fixed_effects_files/figure-html/fig-fe-residuals-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;8.3: Lake’s two-minute decline gives a prediction of 38 minutes for Hill without service (open circle). Removing that common decline leaves six of the eight minutes saved in Hill."><img src="08_panel_and_fixed_effects_files/figure-html/fig-fe-residuals-1.png" class="img-fluid figure-img" width="2520"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fe-residuals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.3: Lake’s two-minute decline gives a prediction of 38 minutes for Hill without service (open circle). Removing that common decline leaves six of the eight minutes saved in Hill.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="r-simulation-80-counties-over-8-years-and-clustered-standard-errors" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="r-simulation-80-counties-over-8-years-and-clustered-standard-errors"><span class="header-section-number">8.4</span> R Simulation: 80 Counties Over 8 Years and Clustered Standard Errors</h2>
+<p>Now scale our transit panel up to <strong><span class="math inline">\(N = 80\)</span> counties tracked over <span class="math inline">\(T = 8\)</span> years</strong> (<span class="math inline">\(640\)</span> county-years). Half of the counties (<span class="math inline">\(G_i = 1\)</span>) have chronically congested baseline commutes (+16 minutes higher) and launch express buses starting in Year 5 (<span class="math inline">\(P_t = \mathbb{1}(t \ge 5)\)</span>). Every county also has an unobserved fixed trait <span class="math inline">\(a_i \sim \mathcal{N}(0, 1)\)</span>, a common 2-minute region-wide improvement starting in Year 5, and <strong>serially correlated shocks</strong> <span class="math inline">\(e_{it} = 0.5\,e_{i,t-1} + 2\,w_{it}\)</span> where half of last year’s traffic shock carries over into this year (<span class="math inline">\(e_{i0} = 0\)</span>, <span class="math inline">\(w_{it} \sim \mathcal{N}(0, 1)\)</span>). Express buses truly save <strong>−6.0 minutes</strong>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+D_{it} &amp;= G_i P_t, \qquad e_{it} = 0.5\,e_{i,t-1} + 2\,w_{it},\\
+Y_{it}(0) &amp;= 24 + 16\,G_i + 3\,a_i - 2\,P_t + e_{it},\\
+Y_{it}(1) &amp;= Y_{it}(0) - 6.
+\end{aligned}
+\]</span></p>
+<p>Which terms generate persistent differences and which change each year?</p>
+<ul>
+<li><strong>Service switch <span class="math inline">\(D_{it} = G_i P_t\)</span>:</strong> Equals <span class="math inline">\(1\)</span> (express bus running) strictly when a county belongs to the priority group (<span class="math inline">\(G_i = 1\)</span>) <em>and</em> the calendar is in Years 5–8 (<span class="math inline">\(P_t = \mathbb{1}(t \ge 5) = 1\)</span>).</li>
+<li><strong>Persistent shock <span class="math inline">\(e_{it} = 0.5\,e_{i,t-1} + 2\,w_{it}\)</span> (why it is included):</strong> Half (<span class="math inline">\(0.5\)</span>) of last year’s traffic shock carries directly into this year plus a fresh random shock <span class="math inline">\(2\,w_{it}\)</span> (SD = 2 minutes). This builds realistic <strong>serial correlation</strong> so we can verify why clustered standard errors are mandatory.</li>
+<li><strong>Commute time without express service <span class="math inline">\(Y_{it}(0) = 24 + 16\,G_i + 3\,a_i - 2\,P_t + e_{it}\)</span>.</strong> Comparison counties start at 24 minutes. Priority counties start 16 minutes higher. County fixed effects absorb this gap and the unobserved county characteristics <span class="math inline">\(3\,a_i\)</span>. Year fixed effects absorb the two-minute decline shared by all counties from Year 5 onward. The local shock <span class="math inline">\(e_{it}\)</span> varies by county and year.</li>
+<li><strong>Treated commute <span class="math inline">\(Y_{it}(1) = Y_{it}(0) - 6\)</span>:</strong> Fixes the true express-bus saving at exactly <strong>−6.0 minutes</strong> for every county and year.</li>
+</ul>
+<p>Check the numbers without noise (<span class="math inline">\(a_i = e_{it} = 0\)</span>): priority counties move from 40 to 38 minutes untreated (and 32 treated), while comparison counties move from 24 to 22 minutes—reproducing <a href="#tbl-fe-bus" class="quarto-xref">Table&nbsp;<span>8.1</span></a> at scale! Let us run all five panel estimators and check both their slopes and their standard errors (<a href="#tbl-fe-models" class="quarto-xref">Table&nbsp;<span>8.3</span></a>, <a href="#fig-fe-models" class="quarto-xref">Figure&nbsp;<span>8.4</span></a>, <a href="#tbl-fe-se" class="quarto-xref">Table&nbsp;<span>8.4</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="dv">80</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>Tn <span class="ot">&lt;-</span> <span class="dv">8</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> .<span class="dv">5</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span>N, <span class="at">year =</span> <span class="dv">1</span><span class="sc">:</span>Tn) <span class="sc">|&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">g    =</span> <span class="fu">as.integer</span>(id <span class="sc">&lt;=</span> N <span class="sc">/</span> <span class="dv">2</span>),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">post =</span> <span class="fu">as.integer</span>(year <span class="sc">&gt;=</span> <span class="dv">5</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">d    =</span> g <span class="sc">*</span> post,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">a    =</span> <span class="fu">rep</span>(<span class="fu">rnorm</span>(N), <span class="at">each =</span> Tn)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id) <span class="sc">|&gt;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">e =</span> <span class="fu">as.numeric</span>(stats<span class="sc">::</span><span class="fu">filter</span>(<span class="dv">2</span> <span class="sc">*</span> <span class="fu">rnorm</span>(Tn), rho, <span class="at">method =</span> <span class="st">"recursive"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">y0 =</span> <span class="dv">24</span> <span class="sc">+</span> <span class="dv">16</span> <span class="sc">*</span> g <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> a <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> post <span class="sc">+</span> e,</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">y1 =</span> y0 <span class="sc">-</span> <span class="dv">6</span>,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">y  =</span> <span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, y1, y0),</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">rd =</span> <span class="fu">dd</span>(d, id, year),</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">ry =</span> <span class="fu">dd</span>(y, id, year)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>true_ate <span class="ot">&lt;-</span> <span class="fu">mean</span>(p<span class="sc">$</span>y1 <span class="sc">-</span> p<span class="sc">$</span>y0)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>avg <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span> <span class="fu">group_by</span>(id) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">y =</span> <span class="fu">mean</span>(y), <span class="at">d =</span> <span class="fu">mean</span>(d), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>re  <span class="ot">&lt;-</span> plm<span class="sc">::</span><span class="fu">plm</span>(y <span class="sc">~</span> d, <span class="at">data =</span> <span class="fu">as.data.frame</span>(p), <span class="at">index =</span> <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"year"</span>), <span class="at">model =</span> <span class="st">"random"</span>)</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>tw  <span class="ot">&lt;-</span> fixest<span class="sc">::</span><span class="fu">feols</span>(y <span class="sc">~</span> d <span class="sc">|</span> id <span class="sc">+</span> year, p, <span class="at">vcov =</span> <span class="sc">~</span>id)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>slope <span class="ot">&lt;-</span> <span class="cf">function</span>(model) <span class="fu">unname</span>(<span class="fu">coef</span>(model)[<span class="st">"d"</span>])</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slope</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d, p)),</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slope</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d, avg)),</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slope</span>(re),</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slope</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> <span class="fu">factor</span>(id), p)),</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slope</span>(tw)</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(b[<span class="dv">5</span>] <span class="sc">-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(ry <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> rd, p))[<span class="dv">1</span>]) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>models <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"Pooled OLS"</span>, <span class="st">"Between"</span>, <span class="st">"Random Effects (RE)"</span>, <span class="st">"County FE only"</span>, <span class="st">"TWFE (County + Year FE)"</span>),</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimate =</span> b</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(models <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">estimate =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, estimate)),</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>      <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>), <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Estimator"</span>, <span class="st">"Slope (minutes)"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-fe-models" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fe-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.3: Panel estimator comparison on 80 counties x 8 years (640 county-years; true express-bus effect = −6.00 minutes). Between uses 80 county means.
+</figcaption>
+<div aria-describedby="tbl-fe-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Estimator</th>
+<th style="text-align: right;">Slope (minutes)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pooled OLS</td>
+<td style="text-align: right;">+3.18</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Between</td>
+<td style="text-align: right;">+26.57</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Random Effects (RE)</td>
+<td style="text-align: right;">-7.30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">County FE only</td>
+<td style="text-align: right;">-8.52</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">TWFE (County + Year FE)</td>
+<td style="text-align: right;">-6.25</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>m_plot <span class="ot">&lt;-</span> models <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="fu">factor</span>(method, <span class="at">levels =</span> <span class="fu">rev</span>(method)),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">kind   =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"Biased (uses levels)"</span>, <span class="st">"Biased (uses levels)"</span>, <span class="st">"Biased (uses levels)"</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"Missing year FE"</span>, <span class="st">"Unbiased TWFE"</span>),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Biased (uses levels)"</span>, <span class="st">"Missing year FE"</span>, <span class="st">"Unbiased TWFE"</span>))</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>p_est <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(m_plot, <span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">y =</span> method, <span class="at">color =</span> kind, <span class="at">shape =</span> kind)) <span class="sc">+</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> true_ate, <span class="at">color =</span> col_indigo, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#BDB5AA"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">0</span>, <span class="at">xend =</span> estimate, <span class="at">yend =</span> method), <span class="at">linewidth =</span> <span class="fl">1.0</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.8</span>) <span class="sc">+</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, estimate)),</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>            <span class="at">nudge_x =</span> <span class="fu">ifelse</span>(m_plot<span class="sc">$</span>estimate <span class="sc">&gt;=</span> <span class="dv">0</span>, <span class="fl">1.3</span>, <span class="sc">-</span><span class="fl">1.3</span>),</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>            <span class="at">hjust =</span> <span class="fu">ifelse</span>(m_plot<span class="sc">$</span>estimate <span class="sc">&gt;=</span> <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.0</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> true_ate <span class="sc">-</span> <span class="fl">0.8</span>, <span class="at">y =</span> <span class="fl">0.58</span>, <span class="at">label =</span> <span class="st">"Truth = -6.0"</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Biased (uses levels)"</span> <span class="ot">=</span> col_vermilion,</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"Missing year FE"</span> <span class="ot">=</span> col_gold,</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"Unbiased TWFE"</span> <span class="ot">=</span> col_jade)) <span class="sc">+</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Biased (uses levels)"</span> <span class="ot">=</span> <span class="dv">15</span>,</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"Missing year FE"</span> <span class="ot">=</span> <span class="dv">17</span>,</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"Unbiased TWFE"</span> <span class="ot">=</span> <span class="dv">16</span>)) <span class="sc">+</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">14</span>, <span class="dv">38</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">10</span>, <span class="dv">35</span>, <span class="dv">10</span>)) <span class="sc">+</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"A. Five Panel Estimators on the Same Data"</span>,</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Only TWFE removes both county levels and common trend"</span>,</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Estimated express-bus effect (minutes)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>samp_e <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(id <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">41</span>, <span class="dv">42</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cname =</span> <span class="fu">factor</span>(<span class="fu">paste0</span>(<span class="st">"County "</span>, id)))</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>p_ser <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(samp_e, <span class="fu">aes</span>(year, e, <span class="at">group =</span> cname, <span class="at">color =</span> cname, <span class="at">linetype =</span> cname)) <span class="sc">+</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#8A8279"</span>, <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.95</span>) <span class="sc">+</span></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.3</span>) <span class="sc">+</span></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(col_indigo, col_vermilion, col_jade, col_gold)) <span class="sc">+</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>) <span class="sc">+</span></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"B. Persistent Shocks Within Counties (rho = 0.5)"</span>,</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Adjacent years stay correlated: 8 rows != 8 independent draws"</span>,</span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"County traffic shock e_it (minutes)"</span>) <span class="sc">+</span></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>p_est <span class="sc">+</span> p_ser <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="fl">1.15</span>, <span class="fl">0.95</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fe-models" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fe-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08_panel_and_fixed_effects_files/figure-html/fig-fe-models-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;8.4: Panel estimator comparison and serial-correlation visualization (80 counties x 8 years; true effect = −6.0 minutes). Panel A shows how Pooled and Between get the wrong positive sign, County FE absorbs the −2-minute common trend, RE sits in between by partially keeping cross-county differences, and TWFE lands close to −6.0 minutes. Panel B plots the simulated error trajectories e_it for four sample counties, illustrating why shocks persist across adjacent years and require county-level clustering."><img src="08_panel_and_fixed_effects_files/figure-html/fig-fe-models-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fe-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.4: Panel estimator comparison and serial-correlation visualization (80 counties x 8 years; true effect = −6.0 minutes). Panel A shows how Pooled and Between get the wrong positive sign, County FE absorbs the −2-minute common trend, RE sits in between by partially keeping cross-county differences, and TWFE lands close to −6.0 minutes. Panel B plots the simulated error trajectories e_it for four sample counties, illustrating why shocks persist across adjacent years and require county-level clustering.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In panel A of <a href="#fig-fe-models" class="quarto-xref">Figure&nbsp;<span>8.4</span></a>, pooled OLS (+3.18 minutes) and the between estimate (+26.57 minutes) are positive because counties with longer commutes got priority. RE (-7.30 minutes) retains some of this difference.</p>
+<p>RE happens to come closer to the truth than county FE because two errors partly offset each other. Priority for longer commutes pushes the estimate up, while the common decline pushes it down.</p>
+<p>County FE alone gives -8.52 minutes, including the two minutes saved everywhere. Adding year effects gives -6.25 minutes, a distance of 0.25 minutes from the true −6. This estimate matches the slope from the double-demeaned residuals.</p>
+<section id="why-cluster-standard-errors-by-county" class="level3" data-number="8.4.1">
+<h3 data-number="8.4.1" class="anchored" data-anchor-id="why-cluster-standard-errors-by-county"><span class="header-section-number">8.4.1</span> Why cluster standard errors by county?</h3>
+<p>In panel B of <a href="#fig-fe-models" class="quarto-xref">Figure&nbsp;<span>8.4</span></a>, a delay in one county often persists into the next year. Treating all 640 observations as independent can understate uncertainty. We allow errors within each county to be correlated by clustering standard errors at the county level (<a href="#tbl-fe-se" class="quarto-xref">Table&nbsp;<span>8.4</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>se_pair <span class="ot">&lt;-</span> <span class="fu">c</span>(fixest<span class="sc">::</span><span class="fu">se</span>(tw, <span class="at">vcov =</span> <span class="st">"iid"</span>)[<span class="dv">1</span>], fixest<span class="sc">::</span><span class="fu">se</span>(tw, <span class="at">vcov =</span> <span class="sc">~</span>id)[<span class="dv">1</span>])</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(<span class="fu">tibble</span>(<span class="at">model =</span> <span class="fu">c</span>(<span class="st">"Naive IID (treats 640 rows as independent)"</span>, <span class="st">"County-clustered (80 independent counties)"</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">se =</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="fu">unname</span>(se_pair))),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>), <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Error assumption"</span>, <span class="st">"Standard Error (min)"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-fe-se" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fe-se-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.4: IID vs.&nbsp;county-clustered standard errors for the exact same TWFE slope (minutes).
+</figcaption>
+<div aria-describedby="tbl-fe-se-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Error assumption</th>
+<th style="text-align: right;">Standard Error (min)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Naive IID (treats 640 rows as independent)</td>
+<td style="text-align: right;">0.317</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">County-clustered (80 independent counties)</td>
+<td style="text-align: right;">0.459</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Note that clustering changes <em>only</em> uncertainty (standard errors and confidence intervals), never the TWFE slope itself—and if policy choices and economic shocks were shared across entire states, you would cluster at the state level rather than the county level.</p>
+</section>
+</section>
+<section id="when-fixed-effects-still-fail-strict-exogeneity-violations" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="when-fixed-effects-still-fail-strict-exogeneity-violations"><span class="header-section-number">8.5</span> When Fixed Effects Still Fail: Strict Exogeneity Violations</h2>
+<p>Even within one county, road conditions change. What happens when the timing of service depends on local traffic shocks?</p>
+<p>One condition that ensures an unbiased static TWFE estimate is <strong>strict exogeneity</strong>. After accounting for county and year effects, knowing a county’s entire service history, including future launches, should tell us nothing about the expected traffic shock <span class="math inline">\(e_{it}\)</span> in any year. A temporary traffic jam that prompts a launch the next year or a local bridge repair that coincides with the launch can violate this condition.</p>
+<p>Let us simulate both failure modes while keeping the true express-bus saving fixed at <strong>−6.0 minutes</strong> (<a href="#fig-fe-shocks" class="quarto-xref">Figure&nbsp;<span>8.5</span></a>):</p>
+<ol type="1">
+<li><strong>Coinciding bridge repairs:</strong> A local bridge repair adds <span class="math inline">\(q = +4\)</span> minutes specifically in priority counties during express-bus years (<span class="math inline">\(+4\,D_{it}\)</span>).</li>
+<li><strong>Reverse causality (response to Year-4 delay spike):</strong> Drop the original priority rule and instead assign express buses in Years 5–8 to whichever counties suffered above-median traffic shocks in Year 4 (<span class="math inline">\(e_{i4} &gt; \operatorname{median}(e_4)\)</span>).</li>
+</ol>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="dv">4</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>late <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span> <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">4</span>) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">high =</span> e <span class="sc">&gt;</span> <span class="fu">median</span>(e))</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>react <span class="ot">&lt;-</span> p<span class="sc">$</span>post <span class="sc">*</span> late<span class="sc">$</span>high[<span class="fu">match</span>(p<span class="sc">$</span>id, late<span class="sc">$</span>id)]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>tw_slope <span class="ot">&lt;-</span> <span class="cf">function</span>(d_vec, y_vec) {</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">dd</span>(d_vec, p<span class="sc">$</span>id, p<span class="sc">$</span>year)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(x <span class="sc">*</span> <span class="fu">dd</span>(y_vec, p<span class="sc">$</span>id, p<span class="sc">$</span>year)) <span class="sc">/</span> <span class="fu">sum</span>(x<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>cases <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">rule =</span> <span class="fu">c</span>(<span class="st">"Original schedule</span><span class="sc">\n</span><span class="st">(strict exogeneity holds)"</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>           <span class="fu">sprintf</span>(<span class="st">"Bridge repairs coincide</span><span class="sc">\n</span><span class="st">(%+.0f min from repairs)"</span>, q),</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>           <span class="st">"Selection after Year-4 spike</span><span class="sc">\n</span><span class="st">(reverse causality / reversion)"</span>),</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">minutes =</span> <span class="fu">c</span>(b[<span class="dv">5</span>],</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>              <span class="fu">tw_slope</span>(p<span class="sc">$</span>d, p<span class="sc">$</span>y <span class="sc">+</span> q <span class="sc">*</span> p<span class="sc">$</span>d),</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>              <span class="fu">tw_slope</span>(react, p<span class="sc">$</span>y0 <span class="sc">-</span> <span class="dv">6</span> <span class="sc">*</span> react))</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">diff</span>(cases<span class="sc">$</span>minutes[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]) <span class="sc">-</span> q) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>cases_p <span class="ot">&lt;-</span> cases <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">rule =</span> <span class="fu">factor</span>(rule, <span class="at">levels =</span> <span class="fu">rev</span>(rule)))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>p_sh <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(cases_p, <span class="fu">aes</span>(<span class="at">x =</span> minutes, <span class="at">y =</span> rule, <span class="at">color =</span> rule, <span class="at">shape =</span> rule)) <span class="sc">+</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="sc">-</span><span class="dv">6</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="sc">-</span><span class="dv">6</span>, <span class="at">xend =</span> minutes, <span class="at">yend =</span> rule), <span class="at">linewidth =</span> <span class="fl">1.1</span>, <span class="at">alpha =</span> <span class="fl">0.55</span>) <span class="sc">+</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">4.0</span>) <span class="sc">+</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f min"</span>, minutes)),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">nudge_x =</span> <span class="fu">ifelse</span>(cases_p<span class="sc">$</span>minutes <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">6</span>, <span class="fl">0.35</span>, <span class="sc">-</span><span class="fl">0.35</span>),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">hjust =</span> <span class="fu">ifelse</span>(cases_p<span class="sc">$</span>minutes <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">6</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.1</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">5.85</span>, <span class="at">y =</span> <span class="fl">0.56</span>, <span class="at">label =</span> <span class="st">"Truth = -6.00"</span>,</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">setNames</span>(<span class="fu">c</span>(col_jade, col_vermilion, col_gold), cases<span class="sc">$</span>rule)) <span class="sc">+</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">setNames</span>(<span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>, <span class="dv">15</span>), cases<span class="sc">$</span>rule)) <span class="sc">+</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="fu">min</span>(<span class="sc">-</span><span class="fl">10.2</span>, cases<span class="sc">$</span>minutes <span class="sc">-</span> <span class="fl">2.3</span>), <span class="fu">max</span>(<span class="fl">0.5</span>, cases<span class="sc">$</span>minutes <span class="sc">+</span> <span class="fl">2.3</span>))) <span class="sc">+</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"A. TWFE Estimates Under Three Assignment Rules"</span>,</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Both local shocks and reactive targeting bias TWFE"</span>,</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"TWFE estimate (minutes)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>rev_df <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(late, id, high), <span class="at">by =</span> <span class="st">"id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">grp =</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(high, <span class="st">"Year-4 spike (selected)"</span>, <span class="st">"Calmer Year-4 counties"</span>),</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>                      <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Year-4 spike (selected)"</span>, <span class="st">"Calmer Year-4 counties"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(grp, year) <span class="sc">|&gt;</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_e =</span> <span class="fu">mean</span>(e), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>p_rev <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(rev_df, <span class="fu">aes</span>(year, mean_e, <span class="at">color =</span> grp, <span class="at">shape =</span> grp, <span class="at">linetype =</span> grp)) <span class="sc">+</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">4.5</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#8A8279"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#D0C8BE"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.0</span>) <span class="sc">+</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.8</span>) <span class="sc">+</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">4.78</span>, <span class="at">y =</span> <span class="fl">1.75</span>,</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Mean reversion</span><span class="sc">\n</span><span class="st">without bus service"</span>,</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_gold,</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#FBF3E2"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.08</span>) <span class="sc">+</span></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Year-4 spike (selected)"</span> <span class="ot">=</span> col_gold,</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"Calmer Year-4 counties"</span> <span class="ot">=</span> col_indigo)) <span class="sc">+</span></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>) <span class="sc">+</span></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"B. Anatomy of Mean Reversion (Untreated e_it)"</span>,</span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Selecting on a Year-4 spike mistakes rebound for policy"</span>,</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Mean untreated shock e_it (minutes)"</span>) <span class="sc">+</span></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>p_sh <span class="sc">+</span> p_rev <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="fl">1.12</span>, <span class="fl">0.98</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fe-shocks" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fe-shocks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08_panel_and_fixed_effects_files/figure-html/fig-fe-shocks-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;8.5: Express service saves 6 minutes in every scenario (dashed line). In A, repairs shift the estimate up by the length of the delay. In B, counties with a congestion spike in year 4 see delays fall even without express service."><img src="08_panel_and_fixed_effects_files/figure-html/fig-fe-shocks-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fe-shocks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.5: Express service saves 6 minutes in every scenario (dashed line). In A, repairs shift the estimate up by the length of the delay. In B, counties with a congestion spike in year 4 see delays fall even without express service.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In panel B of <a href="#fig-fe-shocks" class="quarto-xref">Figure&nbsp;<span>8.5</span></a>, counties selected after unusually severe congestion in year 4 tend to see delays ease even without new buses. The estimate of -6.87 minutes includes that recovery. Bridge repairs work in the opposite direction, raising the original estimate by 4 minutes to -2.25.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key Point: Why did service start here and now?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>County effects remove stable influences such as terrain. Year effects remove common changes. Local shocks can remain, so check route selection rules alongside commuting records from the years before launch.</p>
+</div>
+</div>
+<section id="applied-reference-r-and-stata-equivalents-for-panel-models" class="level3" data-number="8.5.1">
+<h3 data-number="8.5.1" class="anchored" data-anchor-id="applied-reference-r-and-stata-equivalents-for-panel-models"><span class="header-section-number">8.5.1</span> Applied Reference: R and Stata Equivalents for Panel Models</h3>
+<div id="tbl-r-stata-ch8" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-r-stata-ch8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.5: Quick reference mapping panel data estimators between R and Stata.
+</figcaption>
+<div aria-describedby="tbl-r-stata-ch8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Panel Model</th>
+<th style="text-align: left;">R (<code>plm</code> / <code>fixest</code>)</th>
+<th style="text-align: left;">Stata (<code>xtset id year</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pooled OLS + clustered SE</td>
+<td style="text-align: left;"><code>fixest::feols(y ~ d, data = p, vcov = ~id)</code></td>
+<td style="text-align: left;"><code>reg y d, vce(cluster id)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Random Effects (RE)</td>
+<td style="text-align: left;"><code>plm::plm(y ~ d, p, index = c("id","year"), model = "random")</code></td>
+<td style="text-align: left;"><code>xtreg y d, re</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">One-Way Unit FE</td>
+<td style="text-align: left;"><code>fixest::feols(y ~ d | id, data = p, vcov = ~id)</code></td>
+<td style="text-align: left;"><code>xtreg y d, fe vce(cluster id)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Two-Way FE (Unit + Year)</td>
+<td style="text-align: left;"><code>fixest::feols(y ~ d | id + year, data = p, vcov = ~id)</code></td>
+<td style="text-align: left;"><code>xtreg y d i.year, fe vce(cluster id)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Both TWFE models weight county-years equally. The fixed-effects models cluster standard errors by county. The random-effects commands use each program’s default standard errors. Their estimates of variance components can differ.</p>
+</section>
+</section>
+<section id="chapter-summary" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="chapter-summary"><span class="header-section-number">8.6</span> Chapter Summary</h2>
+<ul>
+<li>Comparing across different counties (<strong>Pooled</strong> and <strong>Between</strong>) mixes express-bus effects with priority targeting and can even flip the sign (<strong>Simpson’s reversal</strong>).</li>
+<li><strong>County fixed effects</strong> remove persistent county differences by subtracting each county’s mean. <strong>Random effects</strong> subtract a fraction <span class="math inline">\(\theta\)</span> of that mean and assume that <span class="math inline">\(\alpha_i\)</span> is unrelated to service status.</li>
+<li><strong>Two-way fixed effects (TWFE)</strong> account for stable county differences and common annual changes. We <strong>cluster standard errors</strong> by county because errors within a county can be correlated across years.</li>
+<li>Time-varying confounding and reverse causality can still bias TWFE. Chapter 9 asks when the change in districts without a policy can tell us how adopting districts would have changed without it.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Practice Exercises (Try This in R)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Invariance to time-invariant selection:</strong> In <code>sim-fe-panel</code>, cut the baseline commute gap in <code>y0</code> from <code>16*g</code> down to <code>8*g</code>. Before running R, predict which estimators in <code>b</code> (Pooled, Between, RE, County FE, TWFE) will change and which will stay identical, then verify.</li>
+<li><strong>Isolating common year shocks:</strong> Restore <code>16*g</code>, then strengthen the common Year-5 improvement from <code>- 2*post</code> to <code>- 5*post</code>. Predict how <code>b[4]</code> (County FE only) and <code>b[5]</code> (TWFE) respond, then rerun <code>sim-fe-panel</code>.</li>
+<li><strong>Flipping the sign with a coinciding shock:</strong> Restore the original data, then change <code>q</code> from <code>4</code> to <code>8</code> in <code>sim-fe-shocks</code>. Predict the sign and exact value of the bridge-repair TWFE estimate and redraw <code>fig-fe-shocks</code>.</li>
+<li><strong>Effect of stronger serial correlation on clustered SEs:</strong> In <code>sim-fe-panel</code>, raise shock persistence from <code>rho &lt;- .5</code> to <code>rho &lt;- .85</code> and compare the gap between IID and county-clustered standard errors in <code>tbl-fe-se</code>.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check your reasoning
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Reducing the baseline gap lowers the pooled and between estimates. RE can change too. County FE and TWFE remove the time-invariant shift, so both estimates stay fixed.</li>
+<li>County FE (<code>b[4]</code>) shifts downward by 3 minutes (from roughly −8 to −11) because it absorbs the common −5-minute shift into the bus effect. TWFE (<code>b[5]</code>) does not budge because year fixed effects absorb the entire <code>- 5*post</code> term.</li>
+<li>Adding <code>q = 8</code> shifts the original TWFE estimate (near −6) upward by exactly <code>+8</code> to roughly <code>+2</code> minutes—making a route that truly saves 6 minutes appear to slow traffic down!</li>
+<li>Raising <code>rho</code> from <code>0.5</code> to <code>0.85</code> makes consecutive annual shocks within a county much more redundant, so the county-clustered SE widens substantially relative to the naive IID SE.</li>
+</ol>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  var path = window.location.pathname;
+
+  // Translated heading slugs differ. Only carry stable figure/table anchors.
+
+  var hash = /^#(fig|tbl)-/.test(location.hash) ? location.hash : "";
+
+  var isKo = /\/ko(\/|$)/.test(path);
+
+
+
+  var enHref, koHref;
+
+  if (isKo) {
+
+    enHref = path.replace(/\/ko(\/|$)/, "/");
+
+    koHref = path;
+
+  } else {
+
+    var baseMatch = path.match(/^(.*\/(?:practical-causal-inference-r|_book))\//);
+
+    if (baseMatch) {
+
+      var base = baseMatch[1];
+
+      var rest = path.slice(base.length);
+
+      koHref = base + "/ko" + rest;
+
+    } else {
+
+      koHref = "/ko" + (path.startsWith("/") ? path : "/" + path);
+
+    }
+
+    enHref = path;
+
+  }
+
+
+
+  var nav = document.createElement("div");
+
+  nav.className = "lang-switch-bar";
+
+  nav.setAttribute("role", "navigation");
+
+  nav.setAttribute("aria-label", "Language switch");
+
+  nav.innerHTML =
+
+    '<a class="lang-btn' + (isKo ? "" : " active") + '" href="' + enHref + hash + '">English</a>' +
+
+    '<a class="lang-btn' + (isKo ? " active" : "") + '" href="' + koHref + hash + '">한글</a>';
+
+
+
+  nav.querySelector(".active").setAttribute("aria-current", "page");
+
+  document.body.appendChild(nav);
+
+
+
+  // Keep a short chapter label beside the menu at narrow widths.
+
+  const crumbs = document.querySelector(".quarto-secondary-nav .quarto-page-breadcrumbs");
+
+  if (crumbs) {
+
+    const number = document.querySelector("main h1 .chapter-number")?.textContent.trim();
+
+    const shortTitle = document.createElement("span");
+
+    shortTitle.className = "compact-chapter";
+
+    shortTitle.textContent = number
+
+      ? (isKo ? "제" + number + "장" : "Chapter " + number)
+
+      : /\/copyright\.html$/.test(path)
+
+        ? (isKo ? "저작권" : "Copyright")
+
+        : (isKo ? "머리말" : "Preface");
+
+    crumbs.append(shortTitle);
+
+  }
+
+
+
+  // Keep overflow local to wide tables, including those generated by kable.
+
+  document.querySelectorAll("main table.table").forEach(function (table) {
+
+    const frame = document.createElement("div");
+
+    frame.className = "table-scroll";
+
+    table.before(frame);
+
+    frame.append(table);
+
+    const update = function () {
+
+      const wide = frame.scrollWidth > frame.clientWidth + 1;
+
+      frame.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        frame.tabIndex = 0;
+
+        frame.setAttribute("role", "region");
+
+        frame.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 표" : "Horizontally scrollable table");
+
+      } else {
+
+        frame.removeAttribute("tabindex");
+
+        frame.removeAttribute("role");
+
+        frame.removeAttribute("aria-label");
+
+      }
+
+    };
+
+    const resize = new ResizeObserver(update);
+
+    resize.observe(frame);
+
+    resize.observe(table);
+
+  });
+
+
+
+  // Enable horizontal scrolling on math only when an expression actually overflows horizontally.
+
+  var mathRaf = 0;
+
+  var updateWideMath = function () {
+
+    mathRaf = 0;
+
+    document.querySelectorAll("main.content .math.display").forEach(function (el) {
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var available = el.clientWidth;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        el.tabIndex = 0;
+
+        el.setAttribute("role", "region");
+
+        el.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 수식" : "Horizontally scrollable equation");
+
+      } else {
+
+        el.removeAttribute("tabindex");
+
+        el.removeAttribute("role");
+
+        el.removeAttribute("aria-label");
+
+      }
+
+    });
+
+
+
+    document.querySelectorAll("main.content .math.inline").forEach(function (el) {
+
+      if (el.closest("table")) {
+
+        el.classList.remove("is-wide");
+
+        return;
+
+      }
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var host = el.closest("p, li, .callout-body, figcaption") || el.parentElement;
+
+      if (!host) return;
+
+      var style = window.getComputedStyle(host);
+
+      var pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+
+      var available = host.clientWidth - pad;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+    });
+
+  };
+
+
+
+  var scheduleMathUpdate = function () {
+
+    if (!mathRaf) mathRaf = window.requestAnimationFrame(updateWideMath);
+
+  };
+
+
+
+  var mainEl = document.querySelector("main.content");
+
+  if (mainEl) {
+
+    new ResizeObserver(scheduleMathUpdate).observe(mainEl);
+
+    new MutationObserver(function (mutations) {
+
+      for (var i = 0; i < mutations.length; i++) {
+
+        if (mutations[i].addedNodes.length) {
+
+          scheduleMathUpdate();
+
+          break;
+
+        }
+
+      }
+
+    }).observe(mainEl, { childList: true, subtree: true });
+
+  }
+
+  if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+
+    window.MathJax.startup.promise.then(scheduleMathUpdate);
+
+  }
+
+  if (document.fonts && document.fonts.ready) {
+
+    document.fonts.ready.then(scheduleMathUpdate);
+
+  }
+
+  window.addEventListener("load", scheduleMathUpdate);
+
+  scheduleMathUpdate();
+
+});
+
+</script>
+
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/idlhy0218\.github\.io\/practical-causal-inference-r\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/07_instrumental_variables.html" class="pagination-link" aria-label="Instrumental Variables and Local Average Treatment Effects">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Instrumental Variables and Local Average Treatment Effects</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/09_difference_in_differences.html" class="pagination-link" aria-label="Difference-in-Differences and Event Studies">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Difference-in-Differences and Event Studies</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Heeyoung Lee · <a href="../copyright.html">Copyright and terms of use</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

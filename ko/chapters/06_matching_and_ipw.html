@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; 매칭, 성향점수, 그리고 역확률 가중치 – 지하철에서 읽는 인과추론</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/07_instrumental_variables.html" rel="next">
+<link href="../chapters/05_regression_and_ovb.html" rel="prev">
+<link href="../assets/logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b52ab07651434f4a620d4e18a8481c78.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="사이드바 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/04_randomized_experiments.html">제2부. 실험과 관측변수 통제 전략</a></li><li class="breadcrumb-item"><a href="../chapters/06_matching_and_ipw.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">매칭, 성향점수, 그리고 역확률 가중치</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="사이드바 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="검색" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/logo.png" alt="지하철에서 읽는 인과추론 — 전동차 아래 펼친 책 위로 두 화살표가 갈라지는 로고" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo.png" alt="지하철에서 읽는 인과추론 — 전동차 아래 펼친 책 위로 두 화살표가 갈라지는 로고" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">지하철에서 읽는 인과추론</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="검색"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">머리말</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">제1부. 인과추론의 기초와 언어</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="토글 섹션">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01_causal_questions_and_selection_bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">인과적 질문과 선택편향</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02_potential_outcomes_and_estimands.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">잠재적 결과와 인과 모수</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03_causal_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">인과그래프(DAG)와 나쁜 통제</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">제2부. 실험과 관측변수 통제 전략</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="토글 섹션">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04_randomized_experiments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">무작위 대조 실험(RCT)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05_regression_and_ovb.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">회귀분석, 누락변수 편향, 그리고 FWL 정리</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06_matching_and_ipw.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">매칭, 성향점수, 그리고 역확률 가중치</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">제3부. 준실험 설계</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="토글 섹션">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07_instrumental_variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">도구변수(IV)와 국소평균처치효과(LATE)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08_panel_and_fixed_effects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">패널 데이터와 고정효과</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09_difference_in_differences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">이중차분법(DiD)과 사건연구</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10_staggered_did.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">시차 도입 DiD와 현대적 추정량</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11_synthetic_control.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">통제집단 합성법(SCM)과 합성 이중차분법</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12_regression_discontinuity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">회귀단절설계(RDD)</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../copyright.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">저작권 및 이용 안내</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">이 페이지 목차</h2>
+   
+  <ul>
+  <li><a href="#정확-매칭-거리-매칭-그리고-차원의-저주" id="toc-정확-매칭-거리-매칭-그리고-차원의-저주" class="nav-link active" data-scroll-target="#정확-매칭-거리-매칭-그리고-차원의-저주"><span class="header-section-number">6.1</span> 정확 매칭, 거리 매칭, 그리고 차원의 저주</a>
+  <ul class="collapse">
+  <li><a href="#진학자-세-명의-짝-찾기" id="toc-진학자-세-명의-짝-찾기" class="nav-link" data-scroll-target="#진학자-세-명의-짝-찾기"><span class="header-section-number">6.1.1</span> 진학자 세 명의 짝 찾기</a></li>
+  <li><a href="#정확-매칭의-한계-차원의-저주" id="toc-정확-매칭의-한계-차원의-저주" class="nav-link" data-scroll-target="#정확-매칭의-한계-차원의-저주"><span class="header-section-number">6.1.2</span> 정확 매칭의 한계: 차원의 저주</a></li>
+  </ul></li>
+  <li><a href="#성향점수와-양성성공통-지지-조건" id="toc-성향점수와-양성성공통-지지-조건" class="nav-link" data-scroll-target="#성향점수와-양성성공통-지지-조건"><span class="header-section-number">6.2</span> 성향점수와 양성성(공통 지지) 조건</a>
+  <ul class="collapse">
+  <li><a href="#양성성공통-지지-겹침-가정-존재하지-않는-짝은-비교할-수-없다" id="toc-양성성공통-지지-겹침-가정-존재하지-않는-짝은-비교할-수-없다" class="nav-link" data-scroll-target="#양성성공통-지지-겹침-가정-존재하지-않는-짝은-비교할-수-없다"><span class="header-section-number">6.2.1</span> 양성성(공통 지지 / 겹침) 가정: 존재하지 않는 짝은 비교할 수 없다</a></li>
+  </ul></li>
+  <li><a href="#역확률-가중치ipw와-공변량-균형-진단" id="toc-역확률-가중치ipw와-공변량-균형-진단" class="nav-link" data-scroll-target="#역확률-가중치ipw와-공변량-균형-진단"><span class="header-section-number">6.3</span> 역확률 가중치(IPW)와 공변량 균형 진단</a>
+  <ul class="collapse">
+  <li><a href="#년의-격차가-3년으로-줄어드는-과정" id="toc-년의-격차가-3년으로-줄어드는-과정" class="nav-link" data-scroll-target="#년의-격차가-3년으로-줄어드는-과정"><span class="header-section-number">6.3.1</span> 7.8년의 격차가 3년으로 줄어드는 과정</a></li>
+  <li><a href="#조정-후-균형-확인하기" id="toc-조정-후-균형-확인하기" class="nav-link" data-scroll-target="#조정-후-균형-확인하기"><span class="header-section-number">6.3.2</span> 조정 후 균형 확인하기</a></li>
+  </ul></li>
+  <li><a href="#이중-강건-추정aipw" id="toc-이중-강건-추정aipw" class="nav-link" data-scroll-target="#이중-강건-추정aipw"><span class="header-section-number">6.4</span> 이중 강건 추정(AIPW)</a>
+  <ul class="collapse">
+  <li><a href="#두-모형-중-하나가-틀리면-어떻게-될까" id="toc-두-모형-중-하나가-틀리면-어떻게-될까" class="nav-link" data-scroll-target="#두-모형-중-하나가-틀리면-어떻게-될까"><span class="header-section-number">6.4.1</span> 두 모형 중 하나가 틀리면 어떻게 될까?</a></li>
+  <li><a href="#실전-참고-매칭가중치의-r과-stata-명령어-대조" id="toc-실전-참고-매칭가중치의-r과-stata-명령어-대조" class="nav-link" data-scroll-target="#실전-참고-매칭가중치의-r과-stata-명령어-대조"><span class="header-section-number">6.4.2</span> 실전 참고: 매칭·가중치의 R과 Stata 명령어 대조</a></li>
+  </ul></li>
+  <li><a href="#측정하지-못한-교란변수가-있다면" id="toc-측정하지-못한-교란변수가-있다면" class="nav-link" data-scroll-target="#측정하지-못한-교란변수가-있다면"><span class="header-section-number">6.5</span> 측정하지 못한 교란변수가 있다면?</a></li>
+  <li><a href="#이-장의-요약" id="toc-이-장의-요약" class="nav-link" data-scroll-target="#이-장의-요약"><span class="header-section-number">6.6</span> 이 장의 요약</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/04_randomized_experiments.html">제2부. 실험과 관측변수 통제 전략</a></li><li class="breadcrumb-item"><a href="../chapters/06_matching_and_ipw.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">매칭, 성향점수, 그리고 역확률 가중치</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">매칭, 성향점수, 그리고 역확률 가중치</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> 코드</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">전체 코드 표시</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">전체 코드 숨기기</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>저소득 가정 출신 진학자의 수명을 누구와 비교하면 좋을까요? 자료에 있는 비진학자가 모두 부유한 가정 출신이라면 회귀식에 곡선을 넣어도 비교할 사람이 생기지는 않습니다.</p>
+<p>5장의 대학 진학과 수명이라는 질문을 이어가되 실습에 맞게 새 표본을 만듭니다. 먼저 진학자 한 명마다 비슷한 비진학자를 찾고, 이어서 가중치로 두 집단의 구성을 맞춰 봅시다. 마지막에는 가중치와 수명 예측 모형을 함께 씁니다.</p>
+<p>실습은 기본 패키지로 진행합니다. 장 끝의 명령어 대조표에서는 <code>MatchIt</code>, <code>WeightIt</code>, <code>cobalt</code>, <code>AIPW</code>도 소개합니다.</p>
+<section id="정확-매칭-거리-매칭-그리고-차원의-저주" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="정확-매칭-거리-매칭-그리고-차원의-저주"><span class="header-section-number">6.1</span> 정확 매칭, 거리 매칭, 그리고 차원의 저주</h2>
+<p><strong>매칭</strong>의 출발점은 직관적입니다. 대학에 진학한 사람이 대학 덕분에 수명이 몇 년 늘었는지 알고 싶다면, 성인이 되기 전 배경 <span class="math inline">\(X_i\)</span>가 똑같은 비진학자 짝을 찾아 두 사람의 수명을 직접 비교하면 됩니다.</p>
+<p>대학 진학자 집단의 평균 효과인 <strong>ATT</strong>를 추정한다고 해 봅시다. 매칭은 각 대학 진학자 <span class="math inline">\(i\)</span>(<span class="math inline">\(D_i = 1\)</span>)의 미관찰 반사실 수명 <span class="math inline">\(\hat{Y}_i(0)\)</span>을, 공변량 공간에서 거리가 가장 가까운 비진학자 <span class="math inline">\(j(i)\)</span>(<span class="math inline">\(D_j = 0\)</span>)의 관찰 수명으로 대체합니다.</p>
+<p><span class="math display">\[\widehat{\text{ATT}}_{\text{match}} = \frac{1}{N_1} \sum_{i: D_i = 1} \Bigl(Y_i - Y_{j(i)}\Bigr)\]</span></p>
+<p>각 항이 대학 진학–수명 코호트에서 뜻하는 바는 분명합니다.</p>
+<ul>
+<li><strong><span class="math inline">\(Y_i\)</span> (진학자의 관찰 수명):</strong> 대학에 진학한 개인 <span class="math inline">\(i\)</span>의 실제 수명입니다.</li>
+<li><strong><span class="math inline">\(Y_{j(i)}\)</span> (매칭된 비진학자 짝의 수명):</strong> 가정 SES와 유년기 건강이 개인 <span class="math inline">\(i\)</span>와 가장 비슷한 비진학자 <span class="math inline">\(j(i)\)</span>의 수명으로, 진학자 <span class="math inline">\(i\)</span>의 미관찰 반사실 수명 <span class="math inline">\(\hat{Y}_i(0)\)</span>을 대신합니다.</li>
+<li><strong><span class="math inline">\(N_1\)</span>명의 진학자에 대한 평균:</strong> 처치집단 각 개인에게 통제 짝을 붙이면 ATT를 추정하게 되며, 반대로 통제집단 각 개인에게도 진학자 짝을 붙여 전체 평균을 내면 ATE를 추정할 수 있습니다.</li>
+</ul>
+<section id="진학자-세-명의-짝-찾기" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="진학자-세-명의-짝-찾기"><span class="header-section-number">6.1.1</span> 진학자 세 명의 짝 찾기</h3>
+<p>진학자 T1, T2, T3의 배경 지수는 차례로 −0.4, 0.6, 1.4입니다. 비진학자 C1부터 C5까지의 값은 순서대로 −1.6, −0.5, 0.1, 0.5, 1.5입니다. 지수가 높을수록 가정 형편과 건강이 좋습니다. 각 진학자와 거리 <span class="math inline">\(|X_i-X_j|\)</span>가 가장 작은 비진학자를 찾아봅시다. T2와 가장 가까운 사람은 누구인가요? <a href="#tbl-hand-calc-ch6" class="quarto-xref">표&nbsp;<span>6.1</span></a> 에서 확인해 보세요.</p>
+<div id="tbl-hand-calc-ch6" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hand-calc-ch6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;6.1: 가장 가까운 짝과의 비교. 음영은 짝의 관찰 수명을 진학자의 반사실 수명 추정치로 사용한 칸이다.
+</figcaption>
+<div aria-describedby="tbl-hand-calc-ch6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">진학자</th>
+<th style="text-align: center;"><span class="math inline">\(X_i\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(Y_i\)</span></th>
+<th style="text-align: center;">짝</th>
+<th style="text-align: center;"><span class="math inline">\(X_{j(i)}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\hat Y_i(0)\)</span></th>
+<th style="text-align: center;">차이(년)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">T1</td>
+<td style="text-align: center;">-0.4</td>
+<td style="text-align: center;">77.0</td>
+<td style="text-align: center;">C2</td>
+<td style="text-align: center;">-0.5</td>
+<td style="text-align: center;"><span class="cf-cell">74.0</span></td>
+<td style="text-align: center;">+3.0년</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">T2</td>
+<td style="text-align: center;">+0.6</td>
+<td style="text-align: center;">81.5</td>
+<td style="text-align: center;">C4</td>
+<td style="text-align: center;">+0.5</td>
+<td style="text-align: center;"><span class="cf-cell">78.0</span></td>
+<td style="text-align: center;">+3.5년</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">T3</td>
+<td style="text-align: center;">+1.4</td>
+<td style="text-align: center;">84.5</td>
+<td style="text-align: center;">C5</td>
+<td style="text-align: center;">+1.5</td>
+<td style="text-align: center;"><span class="cf-cell">82.0</span></td>
+<td style="text-align: center;">+2.5년</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>세 쌍의 수명 차이를 평균 내면 <span class="math inline">\(\widehat{\text{ATT}}_{\text{match}} = (3.0 + 3.5 + 2.5)/3 = \mathbf{+3.0}\)</span>년입니다. C1(<span class="math inline">\(X=-1.6\)</span>)과 C3(<span class="math inline">\(X=0.1\)</span>)은 어느 진학자에게도 가장 가까운 짝이 아니어서 비교에서 빠집니다.</p>
+</section>
+<section id="정확-매칭의-한계-차원의-저주" class="level3" data-number="6.1.2">
+<h3 data-number="6.1.2" class="anchored" data-anchor-id="정확-매칭의-한계-차원의-저주"><span class="header-section-number">6.1.2</span> 정확 매칭의 한계: 차원의 저주</h3>
+<p><a href="#fig-matching-visual" class="quarto-xref">그림&nbsp;<span>6.1</span></a> 패널 A에서는 가정의 사회경제적 지위와 유년기 건강이 비슷한 두 사람을 선으로 연결했습니다. 여기에 부모의 학력과 건강, 거주 지역, 출생 연도까지 맞추면 비교할 사람을 찾기가 얼마나 어려워질까요?</p>
+<p>공변량 <span class="math inline">\(k\)</span>개를 각각 세 범주로 나누면 가능한 조합은 <span class="math inline">\(3^k\)</span>개입니다. 두 개면 9가지지만 열 개면 59,049가지입니다. 2,000명이 여러 조합에 흩어져 있다면 같은 조합에서 진학자와 비진학자를 모두 찾기 어렵습니다. 이를 <strong>차원의 저주(curse of dimensionality)</strong>라고 합니다(<a href="#fig-matching-visual" class="quarto-xref">그림&nbsp;<span>6.1</span></a>, 패널 B).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 패널 A: 2차원 최근접 이웃 매칭 시각화 (45명 소표본)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>mini_m <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">id   =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">45</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">ses  =</span> <span class="fu">rnorm</span>(<span class="dv">45</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">hlth =</span> <span class="fu">rnorm</span>(<span class="dv">45</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">d    =</span> <span class="fu">rbinom</span>(<span class="dv">45</span>, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fl">0.7</span> <span class="sc">*</span> ses <span class="sc">+</span> <span class="fl">0.7</span> <span class="sc">*</span> hlth))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>tr_pts <span class="ot">&lt;-</span> <span class="fu">filter</span>(mini_m, d <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>ct_pts <span class="ot">&lt;-</span> <span class="fu">filter</span>(mini_m, d <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>pairs_df <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(tr_pts)), <span class="cf">function</span>(i) {</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  dists <span class="ot">&lt;-</span> <span class="fu">sqrt</span>((ct_pts<span class="sc">$</span>ses <span class="sc">-</span> tr_pts<span class="sc">$</span>ses[i])<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> (ct_pts<span class="sc">$</span>hlth <span class="sc">-</span> tr_pts<span class="sc">$</span>hlth[i])<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  j <span class="ot">&lt;-</span> <span class="fu">which.min</span>(dists)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">x =</span> tr_pts<span class="sc">$</span>ses[i], <span class="at">y =</span> tr_pts<span class="sc">$</span>hlth[i], <span class="at">xend =</span> ct_pts<span class="sc">$</span>ses[j], <span class="at">yend =</span> ct_pts<span class="sc">$</span>hlth[j])</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>mini_plot <span class="ot">&lt;-</span> mini_m <span class="sc">|&gt;</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Group =</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, <span class="st">"대학 진학 (D = 1)"</span>, <span class="st">"비진학 (D = 0)"</span>),</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>                        <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"비진학 (D = 0)"</span>, <span class="st">"대학 진학 (D = 1)"</span>)))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>p_nn <span class="ot">&lt;-</span> <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="at">data =</span> pairs_df, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> y, <span class="at">xend =</span> xend, <span class="at">yend =</span> yend),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>               <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> mini_plot, <span class="fu">aes</span>(<span class="at">x =</span> ses, <span class="at">y =</span> hlth, <span class="at">color =</span> Group, <span class="at">shape =</span> Group), <span class="at">size =</span> <span class="fl">3.1</span>) <span class="sc">+</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"비진학 (D = 0)"</span> <span class="ot">=</span> col_indigo, <span class="st">"대학 진학 (D = 1)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"비진학 (D = 0)"</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">"대학 진학 (D = 1)"</span> <span class="ot">=</span> <span class="dv">17</span>)) <span class="sc">+</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. 2차원 최근접 이웃 매칭"</span>,</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"양록색 선분이 각 진학자와 가장 닮은 비진학자를 연결"</span>,</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"가정 SES (표준화)"</span>,</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"유년기 건강 (표준화)"</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="co"># 패널 B: 차원의 저주 시뮬레이션 (N = 2,000명, 3범주 공변량 k = 1..10)</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>n_cd <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>cov_mat <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">10</span>, <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"L"</span>, <span class="st">"M"</span>, <span class="st">"H"</span>), n_cd, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>d_cd    <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_cd, <span class="dv">1</span>, <span class="fl">0.5</span>)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>cd_df <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="cf">function</span>(k) {</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>  keys <span class="ot">&lt;-</span> <span class="fu">apply</span>(cov_mat[, <span class="dv">1</span><span class="sc">:</span>k, <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="dv">1</span>, paste, <span class="at">collapse =</span> <span class="st">"_"</span>)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  ctrl_keys <span class="ot">&lt;-</span> <span class="fu">unique</span>(keys[d_cd <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>  match_rate <span class="ot">&lt;-</span> <span class="fu">mean</span>(keys[d_cd <span class="sc">==</span> <span class="dv">1</span>] <span class="sc">%in%</span> ctrl_keys)</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">k =</span> k, <span class="at">match_rate =</span> match_rate)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>p_curse <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(cd_df, <span class="fu">aes</span>(<span class="at">x =</span> k, <span class="at">y =</span> match_rate)) <span class="sc">+</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> col_vermilion, <span class="at">linewidth =</span> <span class="fl">1.15</span>) <span class="sc">+</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> col_vermilion, <span class="at">size =</span> <span class="fl">3.1</span>) <span class="sc">+</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.4</span>, <span class="at">y =</span> <span class="fl">0.30</span>,</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"3^k개의 조합 셀:</span><span class="sc">\n</span><span class="st">k = 3 -&gt; 27칸</span><span class="sc">\n</span><span class="st">k = 8 -&gt; 6,561칸"</span>,</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>,</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.15</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">+</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="dv">1</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">1.05</span>)) <span class="sc">+</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. 차원의 저주 (N = 2,000명)"</span>,</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"공변량이 늘어나면 정확 매칭 가능 비율이 급락"</span>,</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"3범주 사전 공변량 개수 (k)"</span>,</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"정확 매칭에 성공한 진학자 비율"</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>p_nn <span class="sc">+</span> p_curse</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-matching-visual" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-matching-visual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="06_matching_and_ipw_files/figure-html/fig-matching-visual-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="그림&nbsp;6.1: 최근접 이웃 매칭의 직관과 차원의 저주. 패널 A는 45명 소표본에서 가정 SES와 유년기 건강 두 차원을 기준으로 각 대학 진학자(주홍색 삼각형)를 가장 가까운 비진학자(군청색 원)와 양록색 선분으로 연결한 1:1 매칭을 보여 준다. 패널 B는 N = 2,000명 코호트에서 3단계 사전 공변량이 1개에서 10개로 늘어날수록 정확 매칭에 성공하는 진학자 비율이 100%에서 0% 가까이 추락함을 보여 준다."><img src="06_matching_and_ipw_files/figure-html/fig-matching-visual-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-matching-visual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.1: 최근접 이웃 매칭의 직관과 차원의 저주. 패널 A는 45명 소표본에서 가정 SES와 유년기 건강 두 차원을 기준으로 각 대학 진학자(주홍색 삼각형)를 가장 가까운 비진학자(군청색 원)와 양록색 선분으로 연결한 1:1 매칭을 보여 준다. 패널 B는 N = 2,000명 코호트에서 3단계 사전 공변량이 1개에서 10개로 늘어날수록 정확 매칭에 성공하는 진학자 비율이 100%에서 0% 가까이 추락함을 보여 준다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="성향점수와-양성성공통-지지-조건" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="성향점수와-양성성공통-지지-조건"><span class="header-section-number">6.2</span> 성향점수와 양성성(공통 지지) 조건</h2>
+<p>차원의 저주에 빠지지 않고 10개 이상의 사전 변수를 한꺼번에 균형 잡는 방법은 무엇일까요? 폴 로젠바움과 도널드 루빈(Rosenbaum &amp; Rubin, 1983)은 모든 관찰 공변량 <span class="math inline">\(X_i\)</span>가 주어졌을 때 개인이 대학에 진학할 조건부 확률인 <strong>성향점수(propensity score)</strong>를 매우 실용적인 해법으로 제시했습니다.</p>
+<p><span class="math display">\[e(X_i) = P(D_i = 1 \mid X_i)\]</span></p>
+<p>성향점수 <span class="math inline">\(e(X_i)\)</span>는 <strong>대학 진학 확률에 대한 일기예보</strong>와 비슷합니다. 가정 소득, 유년기 건강, 부모의 건강, 고교 성적, 거주 지역처럼 대학 입학 전에 관찰된 수많은 배경 정보를 한데 모아 0과 1 사이의 단 하나의 확률 숫자로 요약한 것입니다. 예컨대 <span class="math inline">\(e(X_i) = 0.80\)</span>이면 비슷한 배경을 가진 또래 중 80%가 대학에 진학한다는 뜻이고, <span class="math inline">\(e(X_i) = 0.20\)</span>이면 같은 배경에서 20%만 진학한다는 뜻입니다.</p>
+<p>로젠바움과 루빈의 <strong>성향점수 균형 정리</strong>는 전체 공변량 벡터 <span class="math inline">\(X_i\)</span>에 대해 조건부 독립성이 성립한다면, 이를 단 하나의 숫자 <span class="math inline">\(e(X_i)\)</span>로 압축해 조건을 걸어도 독립성이 그대로 유지됨을 증명합니다.</p>
+<p><span class="math display">\[(Y_i(1), Y_i(0)) \perp\!\!\!\perp D_i \mid X_i \quad \Longrightarrow \quad (Y_i(1), Y_i(0)) \perp\!\!\!\perp D_i \mid e(X_i)\]</span></p>
+<p>처음 이 정리를 접하면 누구나 이런 의문이 듭니다. <em>“서로 배경이 완전히 다른 두 사람도 우연히 진학 확률이 똑같이 60%가 될 수 있는데, 고작 숫자 하나만 맞추면 어떻게 10개 배경 변수가 한꺼번에 균형을 이루지?”</em></p>
+<p>진학 예측 확률이 똑같이 <span class="math inline">\(e(X_i) = 0.60\)</span>인 두 학생을 떠올려 봅시다.</p>
+<ul>
+<li><strong>지민이</strong>는 가정 형편(SES)은 넉넉하지만 유년기 건강이 평범해 대학 진학 확률이 60%입니다.</li>
+<li><strong>현우</strong>는 가정 형편은 어렵지만 유년기 건강이 매우 좋고 고교 성적이 뛰어나 역시 대학 진학 확률이 60%입니다.</li>
+</ul>
+<p>개인 단위로 보면 지민이와 현우는 결코 닮은꼴이 아닙니다. 하지만 시야를 넓혀 성향점수가 <span class="math inline">\(e(X_i) = 0.60\)</span>인 청소년 1,000명(지민이 유형 500명, 현우 유형 500명)을 모아 놓고 살펴봅시다. 이 구간에 속한 사람은 누구나 똑같이 60% 확률로 대학에 가므로, 지민이 유형 500명 중 약 60%(300명)가 진학하고 40%(200명)가 비진학하며, 현우 유형 500명 중에서도 똑같이 약 60%(300명)가 진학하고 40%(200명)가 비진학합니다. 이제 <span class="math inline">\(e(X) = 0.60\)</span> 구간의 집단 구성을 비교해 보세요.</p>
+<ul>
+<li><strong>대학 진학자(600명):</strong> 지민이 유형 300명(50%)과 현우 유형 300명(50%).</li>
+<li><strong>비진학자(400명):</strong> 지민이 유형 200명(50%)과 현우 유형 200명(50%).</li>
+</ul>
+<p>참 성향점수가 0.60인 집단에서는 진학자와 비진학자의 배경 구성이 평균적으로 같습니다. 이는 집단 수준의 성질입니다. 실제 표본에서는 성향점수도 추정해야 하므로 공변량별로 균형을 확인해야 합니다.</p>
+<section id="양성성공통-지지-겹침-가정-존재하지-않는-짝은-비교할-수-없다" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="양성성공통-지지-겹침-가정-존재하지-않는-짝은-비교할-수-없다"><span class="header-section-number">6.2.1</span> 양성성(공통 지지 / 겹침) 가정: 존재하지 않는 짝은 비교할 수 없다</h3>
+<p>성향점수는 여러 특성을 요약해 줍니다. 그렇지만 비교할 사람이 있어야 합니다. ATE를 구하기 위한 <strong>양성성</strong>은 대상 모집단의 어느 배경 집단에서든 진학과 비진학이 모두 가능하다는 조건입니다.</p>
+<p><span class="math display">\[0 &lt; P(D_i = 1 \mid X_i) &lt; 1 \quad (\text{모든 } X_i)\]</span></p>
+<p>쉽게 말해 어떤 가정 배경과 건강 프로필을 가진 집단에서든 대학에 가는 사람과 가지 않는 사람이 <strong>둘 다 관찰될 가능성이 0보다 커야</strong> 합니다. 만약 최상위 부유층이면서 유년기 건강도 최상인 청소년 100명 중 99명이 대학에 가고 단 1명만 비진학했다면(<span class="math inline">\(e(X_i) = 0.99\)</span>), 99명 진학자의 “대학에 안 갔더라면 살았을 수명”을 알아내기 위해 그 비진학자 혼자서 99명 전체를 대변해야 합니다. 이때 그 한 사람에게 주어지는 가중치는 <span class="math inline">\(1 / (1 - 0.99) = 100\)</span>배에 달합니다. 만약 그 유일한 비진학자가 우연히 95세까지 장수하거나 반대로 뜻밖의 사고로 58세에 일찍 세상을 떠났다면, 전체 인과 효과 추정치가 몇 년씩 크게 출렁이게 됩니다. 이처럼 한쪽 집단이 거의 존재하지 않는 구간에서는 어떤 통계 기법도 반사실 수명을 안정적으로 추정할 수 없습니다(<a href="#fig-pscore-overlap" class="quarto-xref">그림&nbsp;<span>6.2</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>n_ov <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>x1_ov <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_ov); x2_ov <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_ov)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>ps_good <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fl">0.7</span> <span class="sc">*</span> x1_ov <span class="sc">+</span> <span class="fl">0.6</span> <span class="sc">*</span> x2_ov)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>d_good  <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_ov, <span class="dv">1</span>, ps_good)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>ps_bad  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fl">2.4</span> <span class="sc">*</span> x1_ov <span class="sc">+</span> <span class="fl">2.2</span> <span class="sc">*</span> x2_ov)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>d_bad   <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_ov, <span class="dv">1</span>, ps_bad)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>make_mirror_df <span class="ot">&lt;-</span> <span class="cf">function</span>(ps, d, panel_name) {</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  bins <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.05</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  h1 <span class="ot">&lt;-</span> <span class="fu">hist</span>(ps[d <span class="sc">==</span> <span class="dv">1</span>], <span class="at">breaks =</span> bins, <span class="at">plot =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  h0 <span class="ot">&lt;-</span> <span class="fu">hist</span>(ps[d <span class="sc">==</span> <span class="dv">0</span>], <span class="at">breaks =</span> bins, <span class="at">plot =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tibble</span>(<span class="at">mid =</span> h1<span class="sc">$</span>mids, <span class="at">count =</span>  h1<span class="sc">$</span>counts, <span class="at">Group =</span> <span class="st">"대학 진학 (D = 1)"</span>, <span class="at">Panel =</span> panel_name),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tibble</span>(<span class="at">mid =</span> h0<span class="sc">$</span>mids, <span class="at">count =</span> <span class="sc">-</span>h0<span class="sc">$</span>counts, <span class="at">Group =</span> <span class="st">"비진학 (D = 0)"</span>,    <span class="at">Panel =</span> panel_name)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>mirror_all <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">make_mirror_df</span>(ps_good, d_good, <span class="st">"A. 양호한 공통 지지 (충분한 겹침)"</span>),</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">make_mirror_df</span>(ps_bad,  d_bad,  <span class="st">"B. 심각한 겹침 부족 (극단적 자기선택)"</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Panel =</span> <span class="fu">factor</span>(Panel, <span class="at">levels =</span> <span class="fu">c</span>(</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"A. 양호한 공통 지지 (충분한 겹침)"</span>,</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"B. 심각한 겹침 부족 (극단적 자기선택)"</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  )))</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mirror_all, <span class="fu">aes</span>(<span class="at">x =</span> mid, <span class="at">y =</span> count, <span class="at">fill =</span> Group)) <span class="sc">+</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="dv">0</span>, <span class="at">xmax =</span> <span class="fl">0.05</span>, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>, <span class="at">fill =</span> <span class="st">"#FBF3E2"</span>, <span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="fl">0.95</span>, <span class="at">xmax =</span> <span class="fl">1.0</span>, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>, <span class="at">fill =</span> <span class="st">"#FBF3E2"</span>, <span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.044</span>, <span class="at">color =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.25</span>) <span class="sc">+</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> Panel) <span class="sc">+</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> abs) <span class="sc">+</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"대학 진학 (D = 1)"</span> <span class="ot">=</span> col_vermilion, <span class="st">"비진학 (D = 0)"</span> <span class="ot">=</span> col_indigo)) <span class="sc">+</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"성향점수 공통 지지(겹침) 진단 — 대칭 히스토그램"</span>,</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"음영은 성향점수가 0.05보다 낮거나 0.95보다 높은 구간"</span>,</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"시뮬레이션에서 설정한 성향점수 e(X)"</span>,</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"표본 수 (명)"</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>  theme_book</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-pscore-overlap" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pscore-overlap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="06_matching_and_ipw_files/figure-html/fig-pscore-overlap-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="그림&nbsp;6.2: 가로축 위는 진학자 수, 아래는 비진학자 수다. 오른쪽 패널의 양 끝에서는 한쪽 집단의 관측치가 매우 적다. 표본은 각각 2,000명이다."><img src="06_matching_and_ipw_files/figure-html/fig-pscore-overlap-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pscore-overlap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.2: 가로축 위는 진학자 수, 아래는 비진학자 수다. 오른쪽 패널의 양 끝에서는 한쪽 집단의 관측치가 매우 적다. 표본은 각각 2,000명이다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>핵심: 효과를 추정하기 전에 겹침부터 확인한다
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>오른쪽 패널에서도 모든 사람의 진학 확률은 0과 1 사이입니다. 그래도 일부 구간에서는 한쪽 집단이 거의 없습니다. 0.05 같은 경계는 진단을 위해 정한 값입니다. 양 끝을 제외하면 효과를 추정하는 대상도 달라집니다.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="역확률-가중치ipw와-공변량-균형-진단" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="역확률-가중치ipw와-공변량-균형-진단"><span class="header-section-number">6.3</span> 역확률 가중치(IPW)와 공변량 균형 진단</h2>
+<p>매칭은 비슷한 짝을 골라 묶는 과정에서 짝을 찾지 못한 표본을 비교에서 제외할 수 있습니다. 반면 <strong>역확률 가중치(Inverse Probability Weighting, IPW)</strong>는 전체 코호트를 한 명도 버리지 않고 그대로 활용하면서, 각 개인에게 본인이 <em>실제로 경험한 처치 상태</em>에 배정될 확률의 역수를 가중치로 부여합니다.</p>
+<p><span class="math display">\[
+w_i^{\text{ATE}} =
+\begin{cases}
+\dfrac{1}{e(X_i)} &amp; (D_i = 1,\ \text{대학 진학자}) \\[8pt]
+\dfrac{1}{1 - e(X_i)} &amp; (D_i = 0,\ \text{비진학자})
+\end{cases}
+\]</span></p>
+<p>진학 확률이 다른 두 집단에서 진학자 한 명이 각각 몇 명을 대표하는지 계산해 봅시다.</p>
+<ul>
+<li><strong>진학률이 20%인 집단</strong>. 저소득층 100명 중 20명이 진학했습니다. 진학자 한 명의 가중치는 <span class="math inline">\(1/0.20=5\)</span>이고, 20명의 가중치 합은 <span class="math inline">\(20\times5=100\)</span>입니다.</li>
+<li><strong>진학률이 80%인 집단</strong>. 고소득층 100명 중 80명이 진학했습니다. 진학자 한 명의 가중치는 <span class="math inline">\(1/0.80=1.25\)</span>로 더 작지만 가중치 합은 <span class="math inline">\(80\times1.25=100\)</span>으로 같습니다.</li>
+</ul>
+<p>올바른 가중치를 쓰면 두 집단의 관찰된 배경 특성은 평균적으로 균형을 이룹니다. 실제 표본에서 얼마나 비슷해졌는지는 따로 확인합니다.</p>
+<section id="년의-격차가-3년으로-줄어드는-과정" class="level3" data-number="6.3.1">
+<h3 data-number="6.3.1" class="anchored" data-anchor-id="년의-격차가-3년으로-줄어드는-과정"><span class="header-section-number">6.3.1</span> 7.8년의 격차가 3년으로 줄어드는 과정</h3>
+<p>저소득층 100명과 고소득층 100명으로 이루어진 200명 코호트에서 IPW가 선택편향을 어떻게 없애는지 수명 계산까지 끝까지 따라가 봅시다(<a href="#tbl-hand-calc-ipw" class="quarto-xref">표&nbsp;<span>6.2</span></a>). 두 계층 모두에서 <strong>대학 진학의 참 효과는 +3.0년</strong>이라고 가정합니다. 저소득층은 비진학 시 평균 74세, 진학 시 77세까지 살고, 고소득층은 비진학 시 82세, 진학 시 85세까지 삽니다.</p>
+<div id="tbl-hand-calc-ipw" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hand-calc-ipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;6.2: 200명 코호트에서 역확률 가중치(IPW)의 단계별 계산 예시(참 ATE = +3.0년). 가중치를 적용하면 20 대 80 불균형이 두 집단 모두 50 대 50으로 균형을 이루면서, 편향된 원자료 차이 +7.8년이 참 효과 +3.0년으로 정확히 교정된다.
+</figcaption>
+<div aria-describedby="tbl-hand-calc-ipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">SES 계층</th>
+<th style="text-align: center;">원자료 진학 (<span class="math inline">\(D = 1\)</span>)</th>
+<th style="text-align: center;">원자료 비진학 (<span class="math inline">\(D = 0\)</span>)</th>
+<th style="text-align: center;">성향점수 <span class="math inline">\(e(X)\)</span></th>
+<th style="text-align: center;">IPW 가중치 (<span class="math inline">\(D = 1\)</span> / <span class="math inline">\(D = 0\)</span>)</th>
+<th style="text-align: center;">가중치 합 (<span class="math inline">\(D = 1\)</span> / <span class="math inline">\(D = 0\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">저소득층 (<span class="math inline">\(N = 100\)</span>)</td>
+<td style="text-align: center;">20명 (평균 77세)</td>
+<td style="text-align: center;">80명 (평균 74세)</td>
+<td style="text-align: center;">0.20</td>
+<td style="text-align: center;">5.00 / 1.25</td>
+<td style="text-align: center;">100 / 100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">고소득층 (<span class="math inline">\(N = 100\)</span>)</td>
+<td style="text-align: center;">80명 (평균 85세)</td>
+<td style="text-align: center;">20명 (평균 82세)</td>
+<td style="text-align: center;">0.80</td>
+<td style="text-align: center;">1.25 / 5.00</td>
+<td style="text-align: center;">100 / 100</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">합계 / 평균 수명</td>
+<td style="text-align: center;">100명 (원평균 83.4세)</td>
+<td style="text-align: center;">100명 (원평균 75.6세)</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">200 (81.0세) / 200 (78.0세)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><a href="#tbl-hand-calc-ipw" class="quarto-xref">표&nbsp;<span>6.2</span></a> 의 숫자를 세 단계로 직접 검산해 봅시다.</p>
+<ol type="1">
+<li><strong>가중치 적용 전 단순 평균 비교(심각한 상향 편향):</strong> 대학 진학자 100명(저소득층 20명, 고소득층 80명)의 원자료 평균 수명은 <span class="math inline">\((20 \times 77 + 80 \times 85) / 100 = 8{,}340 / 100 =\)</span> 83.4세입니다. 반면 비진학자 100명(저소득층 80명, 고소득층 20명)의 평균 수명은 <span class="math inline">\((80 \times 74 + 20 \times 82) / 100 = 7{,}560 / 100 =\)</span> 75.6세입니다. 단순 차이는 <span class="math inline">\(83.4 - 75.6 =\)</span> +7.8년으로, 진학 집단에 원래 장수하는 고소득층이 80%나 몰려 있는 바람에 참 효과(+3.0년)보다 +4.8년이나 부풀려집니다.</li>
+<li><strong>가중치 합 비교하기.</strong> 진학 집단에서 저소득층의 가중치 합은 <span class="math inline">\(20 \times 5 = 100\)</span>, 고소득층은 <span class="math inline">\(80 \times 1.25 = 100\)</span>입니다. 비진학 집단에서도 각각 <span class="math inline">\(80 \times 1.25 = 100\)</span>, <span class="math inline">\(20 \times 5 = 100\)</span>입니다. 두 집단 모두 가중치 합은 200이고, 저소득층과 고소득층이 절반씩을 차지합니다.</li>
+<li><strong>가중 평균 수명 비교(참값 복원):</strong> 이제 재가중된 균형 집단의 평균 수명을 계산합니다. 진학 집단의 가중 평균 수명은 <span class="math inline">\((100 \times 77 + 100 \times 85) / 200 =\)</span> 81.0세, 비진학 집단의 가중 평균 수명은 <span class="math inline">\((100 \times 74 + 100 \times 82) / 200 =\)</span> 78.0세입니다. 두 가중 평균의 차이는 <span class="math inline">\(81.0 - 78.0 =\)</span> +3.0년으로 참 ATE가 소수점까지 정확히 복원됩니다. 양쪽 가중치의 합이 각각 200이어도 실제로 조사한 사람은 총 200명입니다.</li>
+</ol>
+<p>실제 데이터에서는 참 성향점수 <span class="math inline">\(e(X_i)\)</span>를 모르므로 로지스틱 회귀 등으로 추정한 <span class="math inline">\(\hat{e}(X_i)\)</span>를 대신 넣습니다. 방금 3단계에서 손으로 계산한 식을 일반 기호로 옮겨 적으면 표준 정규화(<strong>Hájek</strong>) IPW 추정량이 됩니다.</p>
+<p><span class="math display">\[\hat{\tau}_{\text{IPW}} = \frac{\sum_{i=1}^{N} \dfrac{D_i Y_i}{\hat{e}(X_i)}}{\sum_{i=1}^{N} \dfrac{D_i}{\hat{e}(X_i)}} - \frac{\sum_{i=1}^{N} \dfrac{(1 - D_i) Y_i}{1 - \hat{e}(X_i)}}{\sum_{i=1}^{N} \dfrac{1 - D_i}{1 - \hat{e}(X_i)}}\]</span></p>
+<p>겉보기에 분수가 겹쳐 복잡해 보이지만 실제로는 방금 3단계에서 손으로 계산한 두 가중 평균을 뺀 식에 지나지 않습니다.</p>
+<ul>
+<li><strong>앞 분수 (진학자의 가중 평균 수명, 위 예시의 81.0세):</strong> 대학 진학자(<span class="math inline">\(D_i = 1\)</span>)들의 수명 <span class="math inline">\(Y_i\)</span>에 각자의 가중치 <span class="math inline">\(1/\hat{e}(X_i)\)</span>를 곱해 더한 값(<span class="math inline">\(100 \times 77 + 100 \times 85 = 16{,}200\)</span>)을 진학자 가중치 총합(<span class="math inline">\(100 + 100 = 200\)</span>)으로 나눈 평균입니다.</li>
+<li><strong>뒤 분수 (비진학자의 가중 평균 수명, 위 예시의 78.0세):</strong> 비진학자(<span class="math inline">\(D_i = 0\)</span>)들의 수명 <span class="math inline">\(Y_i\)</span>에 각자의 가중치 <span class="math inline">\(1/(1 - \hat{e}(X_i))\)</span>를 곱해 더한 값(<span class="math inline">\(100 \times 74 + 100 \times 82 = 15{,}600\)</span>)을 비진학자 가중치 총합(<span class="math inline">\(100 + 100 = 200\)</span>)으로 나눈 평균입니다.</li>
+</ul>
+<p>각 집단의 가중치 합으로 나누면 수명의 가중평균이 됩니다. 이때에도 소수의 관측치에 큰 가중치가 몰리면 평균이 크게 달라질 수 있습니다.</p>
+</section>
+<section id="조정-후-균형-확인하기" class="level3" data-number="6.3.2">
+<h3 data-number="6.3.2" class="anchored" data-anchor-id="조정-후-균형-확인하기"><span class="header-section-number">6.3.2</span> 조정 후 균형 확인하기</h3>
+<p>새로 뽑은 2,000명의 진학 확률은 가정 SES, 유년기 건강, 입학 전에 조사한 부모의 건강에 따라 달라집니다. 비진학 시 수명은 앞의 두 변수와 비선형 관계를 갖고 진학 효과는 3년입니다. ATE를 구하기 위해 양방향으로 짝을 찾고 같은 사람을 여러 번 짝으로 쓸 수 있게 합니다. 균형을 확인할 때도 양방향의 짝을 모두 포함합니다(<a href="#fig-love-plot-ipw" class="quarto-xref">그림&nbsp;<span>6.3</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>n_ipw <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>ipw_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">id   =</span> <span class="dv">1</span><span class="sc">:</span>n_ipw,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">ses  =</span> <span class="fu">rnorm</span>(n_ipw),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">hlth =</span> <span class="fu">rnorm</span>(n_ipw),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">parent_health =</span> <span class="fu">rnorm</span>(n_ipw)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_true =</span> <span class="fu">plogis</span>(<span class="fl">0.75</span> <span class="sc">*</span> ses <span class="sc">+</span> <span class="fl">0.65</span> <span class="sc">*</span> hlth <span class="sc">+</span> <span class="fl">0.45</span> <span class="sc">*</span> parent_health),</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">d      =</span> <span class="fu">rbinom</span>(n_ipw, <span class="dv">1</span>, p_true),</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">y0     =</span> <span class="dv">78</span> <span class="sc">+</span> <span class="fl">1.4</span> <span class="sc">*</span> ses <span class="sc">-</span> <span class="fl">1.8</span> <span class="sc">*</span> <span class="fu">pmax</span>(<span class="sc">-</span>ses, <span class="dv">0</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>             <span class="fl">2.2</span> <span class="sc">*</span> hlth <span class="sc">-</span> <span class="fl">1.2</span> <span class="sc">*</span> <span class="fu">pmax</span>(<span class="sc">-</span>hlth, <span class="dv">0</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fl">1.8</span> <span class="sc">*</span> parent_health <span class="sc">+</span> <span class="fu">rnorm</span>(n_ipw, <span class="dv">0</span>, <span class="fl">5.0</span>),</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">y1     =</span> y0 <span class="sc">+</span> <span class="fl">3.0</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">y      =</span> <span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, y1, y0)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co"># 로지스틱 회귀로 성향점수 추정</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>ps_fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(d <span class="sc">~</span> ses <span class="sc">+</span> hlth <span class="sc">+</span> parent_health, <span class="at">family =</span> binomial, <span class="at">data =</span> ipw_df)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>ipw_df <span class="ot">&lt;-</span> ipw_df <span class="sc">|&gt;</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">e_hat =</span> <span class="fu">predict</span>(ps_fit, <span class="at">type =</span> <span class="st">"response"</span>),</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">w_ate =</span> <span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, <span class="dv">1</span> <span class="sc">/</span> e_hat, <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> e_hat))</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="co"># 양방향 1:1 성향점수 매칭 (ATE)</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>tr_idx <span class="ot">&lt;-</span> <span class="fu">which</span>(ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>ct_idx <span class="ot">&lt;-</span> <span class="fu">which</span>(ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>matched_ct_for_tr <span class="ot">&lt;-</span> <span class="fu">sapply</span>(tr_idx, <span class="cf">function</span>(i) ct_idx[<span class="fu">which.min</span>(<span class="fu">abs</span>(ipw_df<span class="sc">$</span>e_hat[ct_idx] <span class="sc">-</span> ipw_df<span class="sc">$</span>e_hat[i]))])</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>matched_tr_for_ct <span class="ot">&lt;-</span> <span class="fu">sapply</span>(ct_idx, <span class="cf">function</span>(j) tr_idx[<span class="fu">which.min</span>(<span class="fu">abs</span>(ipw_df<span class="sc">$</span>e_hat[tr_idx] <span class="sc">-</span> ipw_df<span class="sc">$</span>e_hat[j]))])</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>est_match_ate <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">c</span>(</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  ipw_df<span class="sc">$</span>y[tr_idx] <span class="sc">-</span> ipw_df<span class="sc">$</span>y[matched_ct_for_tr],</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>  ipw_df<span class="sc">$</span>y[matched_tr_for_ct] <span class="sc">-</span> ipw_df<span class="sc">$</span>y[ct_idx]</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Hájek IPW 추정치</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>est_ipw <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(ipw_df<span class="sc">$</span>y[ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>], ipw_df<span class="sc">$</span>w_ate[ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>           <span class="fu">weighted.mean</span>(ipw_df<span class="sc">$</span>y[ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>], ipw_df<span class="sc">$</span>w_ate[ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>w_smd <span class="ot">&lt;-</span> <span class="cf">function</span>(x, d, <span class="at">w =</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">length</span>(x))) {</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>  m1 <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(x[d <span class="sc">==</span> <span class="dv">1</span>], w[d <span class="sc">==</span> <span class="dv">1</span>]); m0 <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(x[d <span class="sc">==</span> <span class="dv">0</span>], w[d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>  s1 <span class="ot">&lt;-</span> <span class="fu">sd</span>(x[d <span class="sc">==</span> <span class="dv">1</span>]); s0 <span class="ot">&lt;-</span> <span class="fu">sd</span>(x[d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>  (m1 <span class="sc">-</span> m0) <span class="sc">/</span> <span class="fu">sqrt</span>((s1<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> s0<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>covs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">ses =</span> <span class="st">"가정 SES"</span>, <span class="at">hlth =</span> <span class="st">"유년기 건강"</span>, <span class="at">parent_health =</span> <span class="st">"부모의 건강"</span>, <span class="at">ses2 =</span> <span class="st">"SES 제곱 (비선형)"</span>)</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>ipw_df <span class="ot">&lt;-</span> ipw_df <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">ses2 =</span> ses<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>m_samp <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>  ipw_df[tr_idx, ], ipw_df[matched_ct_for_tr, ],</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>  ipw_df[ct_idx, ], ipw_df[matched_tr_for_ct, ]</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(est_match_ate,</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(m_samp, <span class="fu">mean</span>(y[d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(y[d <span class="sc">==</span> <span class="dv">0</span>])))))</span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>bal_comp <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>  공변량       <span class="ot">=</span> <span class="fu">unname</span>(covs),</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">조정 전</span><span class="st">`</span>    <span class="ot">=</span> <span class="fu">sapply</span>(<span class="fu">names</span>(covs), \(v) <span class="fu">w_smd</span>(ipw_df[[v]], ipw_df<span class="sc">$</span>d)),</span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">성향점수 매칭</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sapply</span>(<span class="fu">names</span>(covs), \(v) {</span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>    s_raw <span class="ot">&lt;-</span> <span class="fu">sqrt</span>((<span class="fu">var</span>(ipw_df[[v]][ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">+</span> <span class="fu">var</span>(ipw_df[[v]][ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>])) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>    (<span class="fu">mean</span>(m_samp[[v]][m_samp<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(m_samp[[v]][m_samp<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>])) <span class="sc">/</span> s_raw</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>  }),</span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a>  <span class="at">IPW          =</span> <span class="fu">sapply</span>(<span class="fu">names</span>(covs), \(v) <span class="fu">w_smd</span>(ipw_df[[v]], ipw_df<span class="sc">$</span>d, ipw_df<span class="sc">$</span>w_ate))</span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>  bal_comp <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="sc">-</span>공변량, <span class="sc">~</span> <span class="fu">sprintf</span>(<span class="st">"%+.3f"</span>, .x))),</span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">"비선형 대학 진학–수명 코호트(N = 2,000명)에서 조정 전, 성향점수 매칭, IPW의 공변량 균형(SMD) 비교."</span></span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>비선형 대학 진학–수명 코호트(N = 2,000명)에서 조정 전, 성향점수 매칭, IPW의 공변량 균형(SMD) 비교.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">공변량</th>
+<th style="text-align: right;">조정 전</th>
+<th style="text-align: right;">성향점수 매칭</th>
+<th style="text-align: right;">IPW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">가정 SES</td>
+<td style="text-align: right;">+0.577</td>
+<td style="text-align: right;">-0.018</td>
+<td style="text-align: right;">+0.007</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">유년기 건강</td>
+<td style="text-align: right;">+0.466</td>
+<td style="text-align: right;">-0.026</td>
+<td style="text-align: right;">-0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">부모의 건강</td>
+<td style="text-align: right;">+0.340</td>
+<td style="text-align: right;">+0.072</td>
+<td style="text-align: right;">+0.019</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SES 제곱 (비선형)</td>
+<td style="text-align: right;">+0.010</td>
+<td style="text-align: right;">-0.040</td>
+<td style="text-align: right;">+0.010</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>bal_long <span class="ot">&lt;-</span> bal_comp <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>공변량, <span class="at">names_to =</span> <span class="st">"방법"</span>, <span class="at">values_to =</span> <span class="st">"SMD"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    공변량 <span class="ot">=</span> <span class="fu">factor</span>(공변량, <span class="at">levels =</span> <span class="fu">rev</span>(<span class="fu">unname</span>(covs))),</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    방법   <span class="ot">=</span> <span class="fu">factor</span>(방법, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"조정 전"</span>, <span class="st">"성향점수 매칭"</span>, <span class="st">"IPW"</span>))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>p_love_ch6 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(bal_long, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">abs</span>(SMD), <span class="at">y =</span> 공변량, <span class="at">color =</span> 방법, <span class="at">shape =</span> 방법)) <span class="sc">+</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="dv">0</span>, <span class="at">xmax =</span> <span class="fl">0.10</span>, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>, <span class="at">fill =</span> <span class="st">"#EBF5F1"</span>, <span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">0.10</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.1</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> .<span class="dv">52</span>, <span class="at">orientation =</span> <span class="st">"y"</span>)) <span class="sc">+</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.115</span>, <span class="at">y =</span> <span class="fl">0.65</span>, <span class="at">label =</span> <span class="st">"목표: |SMD| &lt; 0.10"</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"조정 전"</span> <span class="ot">=</span> col_vermilion, <span class="st">"성향점수 매칭"</span> <span class="ot">=</span> col_gold, <span class="st">"IPW"</span> <span class="ot">=</span> col_jade)) <span class="sc">+</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"조정 전"</span> <span class="ot">=</span> <span class="dv">17</span>, <span class="st">"성향점수 매칭"</span> <span class="ot">=</span> <span class="dv">15</span>, <span class="st">"IPW"</span> <span class="ot">=</span> <span class="dv">16</span>)) <span class="sc">+</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.70</span>)) <span class="sc">+</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. 공변량 균형 러브 플롯"</span>,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"각 기호가 기준선 0.10 안에 있는지 확인"</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"절대 표준화 평균 차이 |SMD|"</span>,</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="cn">NULL</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>w_plot_df <span class="ot">&lt;-</span> ipw_df <span class="sc">|&gt;</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Group =</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, <span class="st">"대학 진학: 1 / e(X)"</span>, <span class="st">"비진학: 1 / (1 - e(X))"</span>),</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>                        <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"비진학: 1 / (1 - e(X))"</span>, <span class="st">"대학 진학: 1 / e(X)"</span>)))</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>p_weights <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(w_plot_df, <span class="fu">aes</span>(<span class="at">x =</span> e_hat, <span class="at">y =</span> w_ate, <span class="at">color =</span> Group, <span class="at">shape =</span> Group)) <span class="sc">+</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.35</span>, <span class="at">size =</span> <span class="fl">1.6</span>) <span class="sc">+</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.50</span>, <span class="at">y =</span> <span class="fl">14.5</span>,</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"0 또는 1 근처에서</span><span class="sc">\n</span><span class="st">가중치가 급격히 상승"</span>,</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion,</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#FCEEEB"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.1</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"비진학: 1 / (1 - e(X))"</span> <span class="ot">=</span> col_indigo, <span class="st">"대학 진학: 1 / e(X)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"비진학: 1 / (1 - e(X))"</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">"대학 진학: 1 / e(X)"</span> <span class="ot">=</span> <span class="dv">17</span>)) <span class="sc">+</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">18</span>)) <span class="sc">+</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. 성향점수별 개별 IPW 가중치"</span>,</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"진학 확률이 낮은 진학자와 높은 비진학자에게 큰 가중치"</span>,</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"추정된 성향점수 e(X)"</span>,</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"개인별 IPW 가중치 (w)"</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>p_love_ch6 <span class="sc">+</span> p_weights</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-love-plot-ipw" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-love-plot-ipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="06_matching_and_ipw_files/figure-html/fig-love-plot-ipw-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="그림&nbsp;6.3: 러브 플롯은 조정 전, 양방향 매칭 후, IPW 적용 후의 절대 표준화 평균 차이를 비교한다. 오른쪽은 자신과 비슷한 사람에게 드문 선택을 한 경우 가중치가 커지는 이유를 보여 준다."><img src="06_matching_and_ipw_files/figure-html/fig-love-plot-ipw-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-love-plot-ipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.3: 러브 플롯은 조정 전, 양방향 매칭 후, IPW 적용 후의 절대 표준화 평균 차이를 비교한다. 오른쪽은 자신과 비슷한 사람에게 드문 선택을 한 경우 가중치가 커지는 이유를 보여 준다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>매칭 추정치는 2.93년, IPW 추정치는 3.01년입니다. 여기서는 설정한 효과 3년과 비교할 수 있습니다. 실제 연구에서는 참값을 알 수 없으므로 배경 특성의 균형과 큰 가중치를 받은 사람을 살펴봐야 합니다.</p>
+</section>
+</section>
+<section id="이중-강건-추정aipw" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="이중-강건-추정aipw"><span class="header-section-number">6.4</span> 이중 강건 추정(AIPW)</h2>
+<p>결과 모형으로 각 사람이 대학에 갔을 때와 가지 않았을 때의 수명을 예측해 봅시다. 두 예측값의 차이를 평균하면 진학 효과를 추정할 수 있습니다. 그런데 모형이 저소득층 진학자의 수명을 평균 2년씩 길게 예측했다면 어떻게 고칠 수 있을까요?</p>
+<p><strong>이중 강건 추정량(AIPW)</strong>은 실제 수명에서 예측 수명을 뺀 잔차를 이용합니다. 저소득층의 진학률이 20%라면 진학자 한 명에게 가중치 <span class="math inline">\(1/0.20=5\)</span>를 줍니다. 이렇게 하면 진학자 20명에게서 확인한 오차를 저소득층 100명의 예측을 보정하는 데 쓸 수 있습니다.</p>
+<p>진학자와 비진학자의 잔차를 각각 어떻게 반영하는지 식으로 살펴봅시다.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\hat{\tau}_{\text{AIPW}} &amp;= \frac{1}{N}\sum_{i=1}^{N} (g_i + r_i) \\
+g_i &amp;= \hat{\mu}_1(X_i)-\hat{\mu}_0(X_i) \\
+r_i &amp;= \frac{D_i(Y_i-\hat{\mu}_1(X_i))}{\hat{e}(X_i)}
+       - \frac{(1-D_i)(Y_i-\hat{\mu}_0(X_i))}{1-\hat{e}(X_i)}
+\end{aligned}
+\]</span></p>
+<p>첫 줄은 <span class="math inline">\(N\)</span>명 전체의 평균입니다. 각 사람의 예측 효과 <span class="math inline">\(g_i\)</span>에 보정량 <span class="math inline">\(r_i\)</span>를 더한 뒤 평균을 구합니다.</p>
+<ul>
+<li><span class="math inline">\(g_i\)</span>는 진학할 때의 예측 수명 <span class="math inline">\(\hat\mu_1(X_i)\)</span>에서 진학하지 않을 때의 예측 수명 <span class="math inline">\(\hat\mu_0(X_i)\)</span>을 뺀 값입니다. 진학 집단과 비진학 집단에서 각각 회귀식을 추정해 구합니다.</li>
+<li><span class="math inline">\(r_i\)</span>는 개인 <span class="math inline">\(i\)</span>가 실제로 경험한 집단에서 관찰 수명과 예측 수명의 차이(잔차)를 채점합니다. 진학자(<span class="math inline">\(D_i = 1\)</span>)는 앞쪽 분수만 작동해 잔차에 가중치 <span class="math inline">\(1/\hat e(X_i)\)</span>를 곱해 더하고, 비진학자(<span class="math inline">\(D_i = 0\)</span>)는 뒤쪽 분수만 작동해 잔차에 가중치 <span class="math inline">\(1/(1-\hat e(X_i))\)</span>를 곱해 뺍니다. 비진학 시 수명을 실제보다 낮게 예측했다면(<span class="math inline">\(Y_i - \hat\mu_0(X_i) &gt; 0\)</span>) <span class="math inline">\(g_i\)</span>가 진학 효과를 그만큼 높게 잡았으므로 보정 항을 빼서 추정치를 낮춰야 합니다.</li>
+</ul>
+<section id="두-모형-중-하나가-틀리면-어떻게-될까" class="level3" data-number="6.4.1">
+<h3 data-number="6.4.1" class="anchored" data-anchor-id="두-모형-중-하나가-틀리면-어떻게-될까"><span class="header-section-number">6.4.1</span> 두 모형 중 하나가 틀리면 어떻게 될까?</h3>
+<p><a href="#tbl-hand-calc-ipw" class="quarto-xref">표&nbsp;<span>6.2</span></a> 의 200명(저소득층 100명: 비진학 74세 vs.&nbsp;진학 77세, 고소득층 100명: 비진학 82세 vs.&nbsp;진학 85세, 두 계층 모두 효과 +3.0년)으로 돌아가 두 가지 정반대 오류 상황을 검산해 봅시다(<a href="#tbl-hand-calc-aipw" class="quarto-xref">표&nbsp;<span>6.3</span></a>).</p>
+<ol type="1">
+<li><strong>시나리오 A (수명 모형 오류, 성향점수 정확):</strong> 수명 회귀 모형이 저소득층 진학자의 평균 수명만 실제 77세 대신 79세로 잘못 예측하고, 나머지 세 칸(74세, 85세, 82세)은 맞혔다고 합시다. 1단계 예측 효과 <span class="math inline">\(g_i\)</span>는 저소득층 100명에게 +5년, 고소득층 100명에게 +3년이 되어 전체 평균이 <span class="math inline">\((100 \times 5 + 100 \times 3)/200 = +4.0\)</span>년으로 1년 높게 나옵니다. 이제 2단계 잔차 보정 <span class="math inline">\(r_i\)</span>가 작동합니다. 나머지 세 칸은 평균 잔차가 0이지만, 실제 관찰된 저소득층 진학자 20명의 평균 잔차는 <span class="math inline">\(77 - 79 = -2\)</span>년입니다. 여기에 올바른 IPW 가중치 <span class="math inline">\(1/0.20 = 5\)</span>를 곱하면 20명의 오차가 저소득층 100명 전체 규모로 확대되어 보정량이 <span class="math inline">\(20 \times (-2) \times 5 / 200 = -1.0\)</span>년이 됩니다. 두 항을 합하면 추정치가 <span class="math inline">\(+4.0\)</span>년에서 <span class="math inline">\(+3.0\)</span>년으로 되돌아옵니다.</li>
+<li><strong>시나리오 B (수명 모형 정확, 성향점수 오류):</strong> 이번에는 반대로 성향점수 모형이 SES를 놓쳐 모든 사람에게 일괄적으로 <span class="math inline">\(\hat{e}(X_i) = 0.50\)</span>(가중치 2)을 부여했지만, 수명 회귀 모형이 네 집단 평균(77세, 74세, 85세, 82세)을 모두 맞혔다고 합시다. 그러면 <span class="math inline">\(g_i\)</span>의 평균이 이미 <span class="math inline">\(+3.0\)</span>년이며, 네 집단 어디서나 평균 잔차 <span class="math inline">\(Y_i - \hat\mu_d(X_i)\)</span>가 0입니다. 평균 잔차가 0이므로 틀린 가중치 2를 곱해도 보정량이 <span class="math inline">\(0.0\)</span>년이 되어 최종 AIPW 추정치는 <span class="math inline">\(+3.0\)</span>년으로 유지됩니다.</li>
+</ol>
+<div id="tbl-hand-calc-aipw" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hand-calc-aipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;6.3: 같은 200명에게 두 모형을 적용한 계산 결과. 이 예에서는 집단 평균을 알기 때문에 평균 잔차 보정량을 직접 검산할 수 있다.
+</figcaption>
+<div aria-describedby="tbl-hand-calc-aipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">경우</th>
+<th style="text-align: left;">모형 오류</th>
+<th style="text-align: center;">1단계 예측 (<span class="math inline">\(\bar{g}\)</span>)</th>
+<th style="text-align: center;">2단계 잔차 보정 (<span class="math inline">\(\bar{r}\)</span>)</th>
+<th style="text-align: center;">최종 AIPW (<span class="math inline">\(\bar{g} + \bar{r}\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">시나리오 A (수명 모형 오류, PS 정확)</td>
+<td style="text-align: left;">저소득 진학 수명을 79세로 오예측 (실제 77세)</td>
+<td style="text-align: center;"><span class="math inline">\(+4.0\)</span>년</td>
+<td style="text-align: center;"><span class="math inline">\(20 \times (-2) \times 5 / 200 = -1.0\)</span>년</td>
+<td style="text-align: center;"><span class="math inline">\(+3.0\)</span>년</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">시나리오 B (수명 모형 정확, PS 오류)</td>
+<td style="text-align: left;">SES 누락, 모두에게 <span class="math inline">\(\hat{e} = 0.50\)</span> 부여</td>
+<td style="text-align: center;"><span class="math inline">\(+3.0\)</span>년</td>
+<td style="text-align: center;"><span class="math inline">\(0.0\)</span>년 (집단별 평균 잔차 0)</td>
+<td style="text-align: center;"><span class="math inline">\(+3.0\)</span>년</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>조건부 독립성과 충분한 겹침 등 식별 및 추정에 필요한 조건 아래에서 성향점수 모형이나 두 집단의 수명 모형 중 한쪽이 올바르면 AIPW는 <strong>일치성</strong>을 갖습니다. 표본이 커질수록 목표에 가까워진다는 뜻입니다. 한 표본에서 오차가 남을 수 있습니다. 새 시뮬레이션에서 SES 제곱항을 빠뜨리면 어떤 추정치가 움직일지 먼저 예상해 보세요(<a href="#fig-dr-monte-carlo" class="quarto-xref">그림&nbsp;<span>6.4</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 새로운 비선형 모형(안정적 공통 지지를 위해 x1은 [-2, 2]; 성향점수와 수명 모두 x1^2 포함)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>run_dr_world <span class="ot">&lt;-</span> <span class="cf">function</span>(world_label, <span class="at">n_sim =</span> <span class="dv">1200</span>, <span class="at">outcome_right =</span> <span class="cn">FALSE</span>, <span class="at">ps_right =</span> <span class="cn">TRUE</span>) {</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  x1 <span class="ot">&lt;-</span> <span class="fu">runif</span>(n_sim, <span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  x2 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_sim, <span class="dv">0</span>, <span class="fl">0.8</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  d  <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">0.9</span> <span class="sc">+</span> <span class="fl">0.45</span> <span class="sc">*</span> x1 <span class="sc">+</span> <span class="fl">0.65</span> <span class="sc">*</span> x1<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.4</span> <span class="sc">*</span> x2))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  y0 <span class="ot">&lt;-</span> <span class="dv">74</span> <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> x1 <span class="sc">+</span> <span class="fl">2.2</span> <span class="sc">*</span> x1<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fl">2.0</span> <span class="sc">*</span> x2 <span class="sc">+</span> <span class="fu">rnorm</span>(n_sim, <span class="dv">0</span>, <span class="fl">3.8</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  y  <span class="ot">&lt;-</span> y0 <span class="sc">+</span> <span class="fl">3.0</span> <span class="sc">*</span> d</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x1 =</span> x1, <span class="at">x2 =</span> x2, <span class="at">x1_sq =</span> x1<span class="sc">^</span><span class="dv">2</span>, <span class="at">d =</span> d, <span class="at">y =</span> y)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  fml_y  <span class="ot">&lt;-</span> <span class="cf">if</span> (outcome_right) y <span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x1_sq <span class="cf">else</span> y <span class="sc">~</span> x1 <span class="sc">+</span> x2</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  fml_ps <span class="ot">&lt;-</span> <span class="cf">if</span> (ps_right)      d <span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x1_sq <span class="cf">else</span> d <span class="sc">~</span> x1 <span class="sc">+</span> x2</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  mu1_hat <span class="ot">&lt;-</span> <span class="fu">predict</span>(<span class="fu">lm</span>(fml_y, <span class="at">data =</span> <span class="fu">filter</span>(df, d <span class="sc">==</span> <span class="dv">1</span>)), <span class="at">newdata =</span> df)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  mu0_hat <span class="ot">&lt;-</span> <span class="fu">predict</span>(<span class="fu">lm</span>(fml_y, <span class="at">data =</span> <span class="fu">filter</span>(df, d <span class="sc">==</span> <span class="dv">0</span>)), <span class="at">newdata =</span> df)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  est_reg <span class="ot">&lt;-</span> <span class="fu">mean</span>(mu1_hat <span class="sc">-</span> mu0_hat)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  e_hat <span class="ot">&lt;-</span> <span class="fu">pmin</span>(<span class="fu">pmax</span>(<span class="fu">predict</span>(<span class="fu">glm</span>(fml_ps, <span class="at">family =</span> binomial, <span class="at">data =</span> df), <span class="at">type =</span> <span class="st">"response"</span>), <span class="fl">0.02</span>), <span class="fl">0.98</span>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  w1 <span class="ot">&lt;-</span> df<span class="sc">$</span>d <span class="sc">/</span> e_hat</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  w0 <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> df<span class="sc">$</span>d) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> e_hat)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  est_ipw <span class="ot">&lt;-</span> <span class="fu">sum</span>(w1 <span class="sc">*</span> df<span class="sc">$</span>y) <span class="sc">/</span> <span class="fu">sum</span>(w1) <span class="sc">-</span> <span class="fu">sum</span>(w0 <span class="sc">*</span> df<span class="sc">$</span>y) <span class="sc">/</span> <span class="fu">sum</span>(w0)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  psi_aipw <span class="ot">&lt;-</span> (mu1_hat <span class="sc">-</span> mu0_hat) <span class="sc">+</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>              (df<span class="sc">$</span>d <span class="sc">*</span> (df<span class="sc">$</span>y <span class="sc">-</span> mu1_hat) <span class="sc">/</span> e_hat) <span class="sc">-</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>              ((<span class="dv">1</span> <span class="sc">-</span> df<span class="sc">$</span>d) <span class="sc">*</span> (df<span class="sc">$</span>y <span class="sc">-</span> mu0_hat) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> e_hat))</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  est_aipw <span class="ot">&lt;-</span> <span class="fu">mean</span>(psi_aipw)</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    시나리오 <span class="ot">=</span> world_label,</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    추정량   <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"결과 회귀 모형"</span>, <span class="st">"순수 IPW"</span>, <span class="st">"AIPW (이중 강건)"</span>),</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    추정치   <span class="ot">=</span> <span class="fu">c</span>(est_reg, est_ipw, est_aipw)</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>mc_dr <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, \(.) <span class="fu">run_dr_world</span>(<span class="st">"1. 결과 모형 오류, PS 정확"</span>, <span class="at">outcome_right =</span> <span class="cn">FALSE</span>, <span class="at">ps_right =</span> <span class="cn">TRUE</span>))),</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, \(.) <span class="fu">run_dr_world</span>(<span class="st">"2. 결과 모형 정확, PS 오류"</span>, <span class="at">outcome_right =</span> <span class="cn">TRUE</span>,  <span class="at">ps_right =</span> <span class="cn">FALSE</span>))),</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, \(.) <span class="fu">run_dr_world</span>(<span class="st">"3. 두 모형 모두 정확"</span>,       <span class="at">outcome_right =</span> <span class="cn">TRUE</span>,  <span class="at">ps_right =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    시나리오 <span class="ot">=</span> <span class="fu">factor</span>(시나리오, <span class="at">levels =</span> <span class="fu">unique</span>(시나리오)),</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    추정량   <span class="ot">=</span> <span class="fu">factor</span>(추정량, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"AIPW (이중 강건)"</span>, <span class="st">"순수 IPW"</span>, <span class="st">"결과 회귀 모형"</span>))</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>dr_tbl <span class="ot">&lt;-</span> mc_dr <span class="sc">|&gt;</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(시나리오, 추정량) <span class="sc">|&gt;</span></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">평균 추정치</span><span class="st">`</span>   <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(추정치), <span class="dv">2</span>),</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">몬테카를로 SD</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sd</span>(추정치), <span class="dv">2</span>),</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>    편향            <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(추정치) <span class="sc">-</span> <span class="fl">3.0</span>, <span class="dv">2</span>),</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups         =</span> <span class="st">"drop"</span></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(dr_tbl, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"세 가지 모형 지정 시나리오에서의 500회 몬테카를로 이중 강건성 검증 (참 ATE = +3.00년)."</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>세 가지 모형 지정 시나리오에서의 500회 몬테카를로 이중 강건성 검증 (참 ATE = +3.00년).</caption>
+<colgroup>
+<col style="width: 35%">
+<col style="width: 22%">
+<col style="width: 15%">
+<col style="width: 18%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">시나리오</th>
+<th style="text-align: left;">추정량</th>
+<th style="text-align: right;">평균 추정치</th>
+<th style="text-align: right;">몬테카를로 SD</th>
+<th style="text-align: right;">편향</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. 결과 모형 오류, PS 정확</td>
+<td style="text-align: left;">AIPW (이중 강건)</td>
+<td style="text-align: right;">3.01</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1. 결과 모형 오류, PS 정확</td>
+<td style="text-align: left;">순수 IPW</td>
+<td style="text-align: right;">3.01</td>
+<td style="text-align: right;">0.29</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1. 결과 모형 오류, PS 정확</td>
+<td style="text-align: left;">결과 회귀 모형</td>
+<td style="text-align: right;">4.87</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">1.87</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. 결과 모형 정확, PS 오류</td>
+<td style="text-align: left;">AIPW (이중 강건)</td>
+<td style="text-align: right;">2.99</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">-0.01</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2. 결과 모형 정확, PS 오류</td>
+<td style="text-align: left;">순수 IPW</td>
+<td style="text-align: right;">4.84</td>
+<td style="text-align: right;">0.27</td>
+<td style="text-align: right;">1.84</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. 결과 모형 정확, PS 오류</td>
+<td style="text-align: left;">결과 회귀 모형</td>
+<td style="text-align: right;">2.99</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">-0.01</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. 두 모형 모두 정확</td>
+<td style="text-align: left;">AIPW (이중 강건)</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3. 두 모형 모두 정확</td>
+<td style="text-align: left;">순수 IPW</td>
+<td style="text-align: right;">3.01</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. 두 모형 모두 정확</td>
+<td style="text-align: left;">결과 회귀 모형</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>dr_range <span class="ot">&lt;-</span> mc_dr <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(시나리오, 추정량) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mid =</span> <span class="fu">mean</span>(추정치), <span class="at">lo =</span> <span class="fu">quantile</span>(추정치, .<span class="dv">05</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">hi =</span> <span class="fu">quantile</span>(추정치, .<span class="dv">95</span>), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(dr_range, <span class="fu">aes</span>(<span class="at">x =</span> mid, <span class="at">y =</span> 추정량, <span class="at">color =</span> 추정량, <span class="at">shape =</span> 추정량)) <span class="sc">+</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">3</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> .<span class="dv">75</span>) <span class="sc">+</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> lo, <span class="at">xend =</span> hi, <span class="at">yend =</span> 추정량), <span class="at">linewidth =</span> <span class="dv">2</span>, <span class="at">alpha =</span> .<span class="dv">52</span>, <span class="at">lineend =</span> <span class="st">"round"</span>) <span class="sc">+</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_label</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, mid)), <span class="at">nudge_y =</span> .<span class="dv">26</span>, <span class="at">size =</span> <span class="fl">3.1</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>             <span class="at">label.padding =</span> grid<span class="sc">::</span><span class="fu">unit</span>(.<span class="dv">08</span>, <span class="st">"lines"</span>), <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="dv">0</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>            <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> 시나리오, <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(col_jade, col_gold, col_vermilion)) <span class="sc">+</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">15</span>, <span class="dv">17</span>)) <span class="sc">+</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">1.6</span>, <span class="fl">5.6</span>)) <span class="sc">+</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"어느 추정치가 3년 가까이에 머무를까?"</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"점은 평균, 선은 500개 추정치의 가운데 90% 범위다. 신뢰구간과 구분해 읽는다."</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"진학 효과 추정치(년)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-dr-monte-carlo" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dr-monte-carlo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="06_matching_and_ipw_files/figure-html/fig-dr-monte-carlo-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="그림&nbsp;6.4: 패널마다 1,200명씩 500번 표본을 뽑았다. 점은 추정치 평균, 선은 5~95백분위 범위다. 각 점과 3년 기준선 사이의 거리를 비교해 보자."><img src="06_matching_and_ipw_files/figure-html/fig-dr-monte-carlo-1.png" class="img-fluid figure-img" width="3240"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dr-monte-carlo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.4: 패널마다 1,200명씩 500번 표본을 뽑았다. 점은 추정치 평균, 선은 5~95백분위 범위다. 각 점과 3년 기준선 사이의 거리를 비교해 보자.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-dr-monte-carlo" class="quarto-xref">그림&nbsp;<span>6.4</span></a> 의 세 패널에서 AIPW 추정치의 분포는 모두 3년 근처에 있습니다. 두 모형에서 동시에 SES 제곱항을 빼도 그럴까요? 연습문제 3번에서 확인해 보세요.</p>
+</section>
+<section id="실전-참고-매칭가중치의-r과-stata-명령어-대조" class="level3" data-number="6.4.2">
+<h3 data-number="6.4.2" class="anchored" data-anchor-id="실전-참고-매칭가중치의-r과-stata-명령어-대조"><span class="header-section-number">6.4.2</span> 실전 참고: 매칭·가중치의 R과 Stata 명령어 대조</h3>
+<div id="tbl-r-stata-ch6" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-r-stata-ch6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;6.4: 매칭, 성향점수 가중치, 이중 강건 추정의 R과 Stata 명령어 대조표.
+</figcaption>
+<div aria-describedby="tbl-r-stata-ch6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">분석 기법</th>
+<th style="text-align: left;">R (<code>MatchIt</code> / <code>WeightIt</code> / <code>cobalt</code>)</th>
+<th style="text-align: left;">Stata (<code>teffects</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">최근접 이웃 매칭(ATT)</td>
+<td style="text-align: left;"><code>m_out &lt;- MatchIt::matchit(d ~ x1 + x2, data = df, method = "nearest", estimand = "ATT", replace = TRUE)</code></td>
+<td style="text-align: left;"><code>teffects psmatch (y) (d x1 x2), atet</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">공변량 균형 러브 플롯</td>
+<td style="text-align: left;"><code>cobalt::love.plot(m_out, thresholds = 0.1)</code></td>
+<td style="text-align: left;"><code>tebalance summarize</code> / <code>tebalance density</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">역확률 가중치 (IPW)</td>
+<td style="text-align: left;"><code>WeightIt::weightit(d ~ x1 + x2, data = df, estimand = "ATE")</code></td>
+<td style="text-align: left;"><code>teffects ipw (y) (d x1 x2)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">이중 강건 추정 (AIPW)</td>
+<td style="text-align: left;"><code>AIPW</code> 패키지 또는 위 본문 수식 직접 계산</td>
+<td style="text-align: left;"><code>teffects aipw (y x1 x2) (d x1 x2)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>첫 행은 복원추출로 ATT를 구하는 예입니다. <code>matchit()</code>의 기본값은 비복원 ATT 매칭이며, 매칭 후 가중치를 사용해 효과를 별도로 추정해야 합니다. Stata의 기본 목표는 ATE이므로 <code>atet</code>을 명시했습니다. 거리가 같은 짝을 처리하는 방식은 다를 수 있습니다. IPW 행에서 R은 가중치만 계산하므로 두 집단의 가중평균 차이를 별도로 구합니다. Stata는 효과까지 추정합니다.</p>
+</section>
+</section>
+<section id="측정하지-못한-교란변수가-있다면" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="측정하지-못한-교란변수가-있다면"><span class="header-section-number">6.5</span> 측정하지 못한 교란변수가 있다면?</h2>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>핵심: 관찰한 배경이 비슷해도 교란이 남을 수 있다
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>매칭과 가중치를 쓰면 수명에 대한 선형 모형에 덜 의존할 수 있습니다. 겹침이 부족하면 짝이 멀리 떨어지거나 가중치가 커집니다. 관찰하지 못한 위험 회피 성향이 진학과 수명에 모두 영향을 준다면 관찰변수의 균형을 맞춰도 이 경로는 열려 있습니다. 7장에서는 추첨이 만든 진학률 차이를 활용하는 방법을 배웁니다.</p>
+</div>
+</div>
+</section>
+<section id="이-장의-요약" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="이-장의-요약"><span class="header-section-number">6.6</span> 이 장의 요약</h2>
+<ul>
+<li><strong>매칭</strong>은 진학자와 사전 특성이 비슷한 비진학자를 찾아 비교합니다. 특성이 많아질수록 모든 조건이 일치하는 짝을 찾기 어려워집니다.</li>
+<li><strong>성향점수</strong> <span class="math inline">\(e(X)=P(D=1\mid X)\)</span>는 관찰한 특성 <span class="math inline">\(X\)</span>를 가진 사람이 처치를 받을 확률입니다. ATE를 추정하려면 대상 집단에서 같은 특성을 가진 사람에게 처치와 비처치의 가능성이 모두 있어야 합니다.</li>
+<li><strong>역확률 가중치(IPW)</strong>는 진학자에게 <span class="math inline">\(1/e(X)\)</span>, 비진학자에게 <span class="math inline">\(1/(1-e(X))\)</span>를 부여합니다. 가중치를 준 뒤 두 집단의 특성이 비슷해졌는지, 일부 학생의 가중치가 지나치게 크지는 않은지 확인합니다.</li>
+<li><strong>AIPW</strong>는 수명 예측치에 가중 잔차를 반영합니다. 식별 가정과 충분한 겹침이 있을 때 성향점수 모형이나 두 집단의 결과 모형 중 한쪽이 올바르면 ATE를 일치 추정할 수 있습니다.</li>
+<li>7장에서는 장학금 추첨으로 돌아갑니다. 당첨자 일부만 장학금을 받아 진학해도 추첨을 활용할 수 있을까요?</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>연습문제 (R로 직접 실습해 보기)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>IPW로 ATT 추정하기:</strong> <code>sim-ipw-balance</code> 코드에서 ATE 가중치 대신 ATT 가중치(<code>ipw_df &lt;- mutate(ipw_df, w_att = ifelse(d == 1, 1, e_hat / (1 - e_hat)))</code>)를 만들어 <code>with(ipw_df, weighted.mean(y[d==1], w_att[d==1]) - weighted.mean(y[d==0], w_att[d==0]))</code>를 계산해 보세요. 균일 효과(+3.0년) 아래에서 ATE 추정치와 비슷하게 나오는지 확인해 보세요.</li>
+<li><strong>극단 성향점수 제외하기.</strong> <code>fig-pscore-overlap</code>에서 <code>y &lt;- 76 + 3*d_bad + 2.5*x1_ov + 2.5*x2_ov + rnorm(n_ov, 0, 5)</code>로 수명을 만드세요. <code>ps_bad</code>로 IPW를 구한 뒤 <code>ps_bad &gt;= 0.05 &amp; ps_bad &lt;= 0.95</code>인 사람만 남기고 다시 구해 보세요. 최대 가중치와 남은 사람 수를 비교해 보세요.</li>
+<li><strong>두 모형에서 같은 변수를 빠뜨리면 어떻게 될까요?</strong> <code>sim-dr-monte-carlo</code>에서 <code>outcome_right = FALSE</code>와 <code>ps_right = FALSE</code>를 동시에 설정해 네 번째 시나리오를 추가해 보세요. 두 모형 모두 <code>x1_sq</code>를 빠뜨리면 AIPW의 평균 편향은 얼마나 되나요?</li>
+<li><strong>미관찰 교란.</strong> <code>sim-ipw-balance</code>에서 자료를 만들기 전에 <code>u &lt;- rnorm(n_ipw)</code>를 생성하세요. <code>plogis()</code> 안에는 <code>0.9*u</code>를, <code>y0</code>에는 <code>3*u</code>를 더합니다. <code>ps_fit</code>에 <code>u</code>를 넣지 않으면 매칭과 IPW의 추정치는 3년에서 얼마나 벗어나나요?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>풀이 확인
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>1번에서 진학자의 가중치는 모두 1이고, 비진학자는 진학 확률이 높을수록 가중치가 커집니다. 여기서는 누구나 진학하면 수명이 3년 늘어나므로 ATT와 ATE의 참값은 같습니다. 두 추정값은 표본에서 조금 다를 수 있습니다. 3번에서는 두 모형 모두 같은 제곱항을 빠뜨립니다. 처음 두 시나리오와 평균 편향을 비교해 보세요.</p>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  var path = window.location.pathname;
+
+  // Translated heading slugs differ. Only carry stable figure/table anchors.
+
+  var hash = /^#(fig|tbl)-/.test(location.hash) ? location.hash : "";
+
+  var isKo = /\/ko(\/|$)/.test(path);
+
+
+
+  var enHref, koHref;
+
+  if (isKo) {
+
+    enHref = path.replace(/\/ko(\/|$)/, "/");
+
+    koHref = path;
+
+  } else {
+
+    var baseMatch = path.match(/^(.*\/(?:practical-causal-inference-r|_book))\//);
+
+    if (baseMatch) {
+
+      var base = baseMatch[1];
+
+      var rest = path.slice(base.length);
+
+      koHref = base + "/ko" + rest;
+
+    } else {
+
+      koHref = "/ko" + (path.startsWith("/") ? path : "/" + path);
+
+    }
+
+    enHref = path;
+
+  }
+
+
+
+  var nav = document.createElement("div");
+
+  nav.className = "lang-switch-bar";
+
+  nav.setAttribute("role", "navigation");
+
+  nav.setAttribute("aria-label", "Language switch");
+
+  nav.innerHTML =
+
+    '<a class="lang-btn' + (isKo ? "" : " active") + '" href="' + enHref + hash + '">English</a>' +
+
+    '<a class="lang-btn' + (isKo ? " active" : "") + '" href="' + koHref + hash + '">한글</a>';
+
+
+
+  nav.querySelector(".active").setAttribute("aria-current", "page");
+
+  document.body.appendChild(nav);
+
+
+
+  // Keep a short chapter label beside the menu at narrow widths.
+
+  const crumbs = document.querySelector(".quarto-secondary-nav .quarto-page-breadcrumbs");
+
+  if (crumbs) {
+
+    const number = document.querySelector("main h1 .chapter-number")?.textContent.trim();
+
+    const shortTitle = document.createElement("span");
+
+    shortTitle.className = "compact-chapter";
+
+    shortTitle.textContent = number
+
+      ? (isKo ? "제" + number + "장" : "Chapter " + number)
+
+      : /\/copyright\.html$/.test(path)
+
+        ? (isKo ? "저작권" : "Copyright")
+
+        : (isKo ? "머리말" : "Preface");
+
+    crumbs.append(shortTitle);
+
+  }
+
+
+
+  // Keep overflow local to wide tables, including those generated by kable.
+
+  document.querySelectorAll("main table.table").forEach(function (table) {
+
+    const frame = document.createElement("div");
+
+    frame.className = "table-scroll";
+
+    table.before(frame);
+
+    frame.append(table);
+
+    const update = function () {
+
+      const wide = frame.scrollWidth > frame.clientWidth + 1;
+
+      frame.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        frame.tabIndex = 0;
+
+        frame.setAttribute("role", "region");
+
+        frame.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 표" : "Horizontally scrollable table");
+
+      } else {
+
+        frame.removeAttribute("tabindex");
+
+        frame.removeAttribute("role");
+
+        frame.removeAttribute("aria-label");
+
+      }
+
+    };
+
+    const resize = new ResizeObserver(update);
+
+    resize.observe(frame);
+
+    resize.observe(table);
+
+  });
+
+
+
+  // Enable horizontal scrolling on math only when an expression actually overflows horizontally.
+
+  var mathRaf = 0;
+
+  var updateWideMath = function () {
+
+    mathRaf = 0;
+
+    document.querySelectorAll("main.content .math.display").forEach(function (el) {
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var available = el.clientWidth;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        el.tabIndex = 0;
+
+        el.setAttribute("role", "region");
+
+        el.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 수식" : "Horizontally scrollable equation");
+
+      } else {
+
+        el.removeAttribute("tabindex");
+
+        el.removeAttribute("role");
+
+        el.removeAttribute("aria-label");
+
+      }
+
+    });
+
+
+
+    document.querySelectorAll("main.content .math.inline").forEach(function (el) {
+
+      if (el.closest("table")) {
+
+        el.classList.remove("is-wide");
+
+        return;
+
+      }
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var host = el.closest("p, li, .callout-body, figcaption") || el.parentElement;
+
+      if (!host) return;
+
+      var style = window.getComputedStyle(host);
+
+      var pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+
+      var available = host.clientWidth - pad;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+    });
+
+  };
+
+
+
+  var scheduleMathUpdate = function () {
+
+    if (!mathRaf) mathRaf = window.requestAnimationFrame(updateWideMath);
+
+  };
+
+
+
+  var mainEl = document.querySelector("main.content");
+
+  if (mainEl) {
+
+    new ResizeObserver(scheduleMathUpdate).observe(mainEl);
+
+    new MutationObserver(function (mutations) {
+
+      for (var i = 0; i < mutations.length; i++) {
+
+        if (mutations[i].addedNodes.length) {
+
+          scheduleMathUpdate();
+
+          break;
+
+        }
+
+      }
+
+    }).observe(mainEl, { childList: true, subtree: true });
+
+  }
+
+  if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+
+    window.MathJax.startup.promise.then(scheduleMathUpdate);
+
+  }
+
+  if (document.fonts && document.fonts.ready) {
+
+    document.fonts.ready.then(scheduleMathUpdate);
+
+  }
+
+  window.addEventListener("load", scheduleMathUpdate);
+
+  scheduleMathUpdate();
+
+});
+
+</script>
+
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/idlhy0218\.github\.io\/practical-causal-inference-r\/ko\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/05_regression_and_ovb.html" class="pagination-link" aria-label="회귀분석, 누락변수 편향, 그리고 FWL 정리">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">회귀분석, 누락변수 편향, 그리고 FWL 정리</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/07_instrumental_variables.html" class="pagination-link" aria-label="도구변수(IV)와 국소평균처치효과(LATE)">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">도구변수(IV)와 국소평균처치효과(LATE)</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 이희영 · <a href="../copyright.html">저작권 및 이용 안내</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

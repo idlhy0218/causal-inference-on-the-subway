@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; Potential Outcomes and Causal Estimands – Causal Inference on the Subway</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/03_causal_dags.html" rel="next">
+<link href="../chapters/01_causal_questions_and_selection_bias.html" rel="prev">
+<link href="../assets/logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b52ab07651434f4a620d4e18a8481c78.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01_causal_questions_and_selection_bias.html">Part I. Foundations of Causal Inference</a></li><li class="breadcrumb-item"><a href="../chapters/02_potential_outcomes_and_estimands.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Potential Outcomes and Causal Estimands</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/logo.png" alt="Causal Inference on the Subway — a subway train above an open book with two diverging arrows" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo.png" alt="Causal Inference on the Subway — a subway train above an open book with two diverging arrows" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Causal Inference on the Subway</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I. Foundations of Causal Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01_causal_questions_and_selection_bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Causal Questions and Selection Bias</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02_potential_outcomes_and_estimands.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Potential Outcomes and Causal Estimands</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03_causal_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Causal Diagrams (DAGs) and Bad Controls</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II. Experiments and Conditioning on Observables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04_randomized_experiments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Randomized Controlled Trials</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05_regression_and_ovb.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regression, Omitted Variable Bias, and the FWL Theorem</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06_matching_and_ipw.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Matching, Propensity Scores, and Weighting</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III. Quasi-Experimental Designs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07_instrumental_variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Instrumental Variables and Local Average Treatment Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08_panel_and_fixed_effects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Panel Data and Fixed Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09_difference_in_differences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Difference-in-Differences and Event Studies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10_staggered_did.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Staggered Difference-in-Differences and Modern Estimators</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11_synthetic_control.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Synthetic Control Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12_regression_discontinuity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regression Discontinuity Designs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../copyright.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Copyright and terms of use</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#beyond-constant-effects-ate-att-atu-and-cate" id="toc-beyond-constant-effects-ate-att-atu-and-cate" class="nav-link active" data-scroll-target="#beyond-constant-effects-ate-att-atu-and-cate"><span class="header-section-number">2.1</span> Beyond Constant Effects: ATE, ATT, ATU, and CATE</a>
+  <ul class="collapse">
+  <li><a href="#visualizing-who-gets-averaged-in-each-estimand" id="toc-visualizing-who-gets-averaged-in-each-estimand" class="nav-link" data-scroll-target="#visualizing-who-gets-averaged-in-each-estimand"><span class="header-section-number">2.1.1</span> Visualizing Who Gets Averaged in Each Estimand</a></li>
+  </ul></li>
+  <li><a href="#the-complete-three-term-naive-decomposition" id="toc-the-complete-three-term-naive-decomposition" class="nav-link" data-scroll-target="#the-complete-three-term-naive-decomposition"><span class="header-section-number">2.2</span> The Complete Three-Term Naive Decomposition</a>
+  <ul class="collapse">
+  <li><a href="#step-by-step-numeric-walkthrough-zero-baseline-bias-pure-sorting-on-gains" id="toc-step-by-step-numeric-walkthrough-zero-baseline-bias-pure-sorting-on-gains" class="nav-link" data-scroll-target="#step-by-step-numeric-walkthrough-zero-baseline-bias-pure-sorting-on-gains"><span class="header-section-number">2.2.1</span> Step-by-Step Numeric Walkthrough: Zero Baseline Bias, Pure Sorting on Gains</a></li>
+  </ul></li>
+  <li><a href="#watching-heterogeneity-and-sorting-work-in-r" id="toc-watching-heterogeneity-and-sorting-work-in-r" class="nav-link" data-scroll-target="#watching-heterogeneity-and-sorting-work-in-r"><span class="header-section-number">2.3</span> Watching Heterogeneity and Sorting Work in R</a></li>
+  <li><a href="#two-quiet-assumptions-behind-y_i1-and-y_i0-sutva" id="toc-two-quiet-assumptions-behind-y_i1-and-y_i0-sutva" class="nav-link" data-scroll-target="#two-quiet-assumptions-behind-y_i1-and-y_i0-sutva"><span class="header-section-number">2.4</span> Two Quiet Assumptions Behind <span class="math inline">\(Y_i(1)\)</span> and <span class="math inline">\(Y_i(0)\)</span>: SUTVA</a></li>
+  <li><a href="#identification-vs.-estimation-and-internal-vs.-external-validity" id="toc-identification-vs.-estimation-and-internal-vs.-external-validity" class="nav-link" data-scroll-target="#identification-vs.-estimation-and-internal-vs.-external-validity"><span class="header-section-number">2.5</span> Identification vs.&nbsp;Estimation, and Internal vs.&nbsp;External Validity</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary"><span class="header-section-number">2.6</span> Chapter Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01_causal_questions_and_selection_bias.html">Part I. Foundations of Causal Inference</a></li><li class="breadcrumb-item"><a href="../chapters/02_potential_outcomes_and_estimands.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Potential Outcomes and Causal Estimands</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Potential Outcomes and Causal Estimands</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>A dean wants to offer tutoring to everyone. Last term’s volunteers gained 11 points on average. Is 11 points a reasonable forecast for the students who stayed home?</p>
+<p>In Chapter 1 everyone gained eight points. Now let the gain depend on each student’s preparation and on how well one-to-one tutoring suits them. The answer depends on whose gains we average.</p>
+<section id="beyond-constant-effects-ate-att-atu-and-cate" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="beyond-constant-effects-ate-att-atu-and-cate"><span class="header-section-number">2.1</span> Beyond Constant Effects: ATE, ATT, ATU, and CATE</h2>
+<p>Recall our statistics course from Chapter 1: <span class="math inline">\(D_i = 1\)</span> if student <span class="math inline">\(i\)</span> attends tutoring (<span class="math inline">\(D_i = 0\)</span> otherwise), and <span class="math inline">\(Y_i\)</span> is student <span class="math inline">\(i\)</span>’s final exam score. Every student has an individual causal effect:</p>
+<p><span class="math display">\[\tau_i = Y_i(1) - Y_i(0)\]</span></p>
+<p>Notice the little subscript <span class="math inline">\(i\)</span> attached to <span class="math inline">\(\tau_i\)</span>. In Chapter 1, <span class="math inline">\(\tau_i\)</span> was the same constant (+8) for everyone, so the subscript hardly mattered. Now the subscript <span class="math inline">\(i\)</span> does real work: for a struggling student who jumps from 60 to 72 with tutoring, <span class="math inline">\(\tau_i = 72 - 60 = +12\)</span> points; for an already-prepared student who moves from 86 to 88, <span class="math inline">\(\tau_i = 88 - 86 = +2\)</span> points.</p>
+<p>When <span class="math inline">\(\tau_i\)</span> varies across students, we say that <strong>treatment effects are heterogeneous</strong>. An estimand is the precise quantity we want to learn. Here the choice depends on which students the policy would reach.</p>
+<div id="tbl-estimands" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-estimands-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.1: The four primary causal estimands illustrated with the university tutoring program.
+</figcaption>
+<div aria-describedby="tbl-estimands-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Estimand</th>
+<th style="text-align: left;">Formula</th>
+<th style="text-align: left;">Who gets averaged?</th>
+<th style="text-align: left;">Tutoring policy question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ATE (Average Treatment Effect)</td>
+<td style="text-align: left;"><span class="math inline">\(E[Y_i(1) - Y_i(0)]\)</span></td>
+<td style="text-align: left;">All students in the course.</td>
+<td style="text-align: left;">What happens if the university makes tutoring mandatory for everyone?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ATT (Average Treatment Effect on the Treated)</td>
+<td style="text-align: left;"><span class="math inline">\(E[Y_i(1) - Y_i(0) \mid D_i = 1]\)</span></td>
+<td style="text-align: left;">Only tutored students (<span class="math inline">\(D_i = 1\)</span>).</td>
+<td style="text-align: left;">How much did tutoring actually help the students who chose to enroll?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ATU (Average Treatment Effect on the Untreated)</td>
+<td style="text-align: left;"><span class="math inline">\(E[Y_i(1) - Y_i(0) \mid D_i = 0]\)</span></td>
+<td style="text-align: left;">Only untutored students (<span class="math inline">\(D_i = 0\)</span>).</td>
+<td style="text-align: left;">How much would non-attendees gain if we persuaded them to join?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CATE(<span class="math inline">\(x\)</span>) (Conditional Average Treatment Effect)</td>
+<td style="text-align: left;"><span class="math inline">\(E[Y_i(1) - Y_i(0) \mid X_i = x]\)</span></td>
+<td style="text-align: left;">Students in a specific subgroup (<span class="math inline">\(X_i = x\)</span>).</td>
+<td style="text-align: left;">Does tutoring help low-preparation students more than high-preparation students?</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<section id="visualizing-who-gets-averaged-in-each-estimand" class="level3" data-number="2.1.1">
+<h3 data-number="2.1.1" class="anchored" data-anchor-id="visualizing-who-gets-averaged-in-each-estimand"><span class="header-section-number">2.1.1</span> Visualizing Who Gets Averaged in Each Estimand</h3>
+<p>The easiest way to remember ATE, ATT, ATU, and CATE is to look at a small class of 12 students whose individual tutoring gains <span class="math inline">\(\tau_i\)</span> are known (<a href="#fig-estimands-diagram" class="quarto-xref">Figure&nbsp;<span>2.1</span></a>). Students <code>S01</code> to <code>S06</code> started with <strong>low prior preparation</strong> (and gain +10 to +14 points from tutoring), whereas students <code>S07</code> to <code>S12</code> started with high prior preparation (and gain only +2 to +6 points). Suppose struggling students sign up at higher rates: five low-preparation students (<code>S01</code>–<code>S05</code>) and one high-preparation student (<code>S07</code>) attend tutoring (<span class="math inline">\(D_i = 1\)</span>), while the other six students do not (<span class="math inline">\(D_i = 0\)</span>).</p>
+<p>Each panel in <a href="#fig-estimands-diagram" class="quarto-xref">Figure&nbsp;<span>2.1</span></a> highlights exactly which students are included in the average for that estimand, all other students are dimmed in light gray.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>class12 <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">student =</span> <span class="fu">factor</span>(<span class="fu">sprintf</span>(<span class="st">"S%02d"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>), <span class="at">levels =</span> <span class="fu">sprintf</span>(<span class="st">"S%02d"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">prep    =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="st">"Low prep"</span>, <span class="dv">6</span>), <span class="fu">rep</span>(<span class="st">"High prep"</span>, <span class="dv">6</span>)),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">treated =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>,  <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">tau     =</span> <span class="fu">c</span>(<span class="dv">14</span>, <span class="dv">13</span>, <span class="dv">12</span>, <span class="dv">11</span>, <span class="dv">10</span>, <span class="dv">12</span>,  <span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">x_pos =</span> <span class="fu">row_number</span>())</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Only filled dots enter the mean. Keep every student in the same position.</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>make_estimand_panel <span class="ot">&lt;-</span> <span class="cf">function</span>(title, include, palette, <span class="at">by_prep =</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  students <span class="ot">&lt;-</span> class12 <span class="sc">|&gt;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">in_mean =</span> include, <span class="at">group =</span> <span class="cf">if</span> (by_prep) prep <span class="cf">else</span> <span class="st">"all"</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">ink =</span> <span class="fu">ifelse</span>(in_mean, <span class="fu">unname</span>(palette[group]), <span class="st">"#C6BEB5"</span>))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  averages <span class="ot">&lt;-</span> students <span class="sc">|&gt;</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(in_mean) <span class="sc">|&gt;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(group) <span class="sc">|&gt;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">avg =</span> <span class="fu">mean</span>(tau), <span class="at">total =</span> <span class="fu">sum</span>(tau), <span class="at">count =</span> <span class="fu">n</span>(),</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>              <span class="at">x1 =</span> <span class="cf">if</span> (by_prep) <span class="fu">min</span>(x_pos) <span class="sc">-</span> .<span class="dv">45</span> <span class="cf">else</span> .<span class="dv">55</span>,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>              <span class="at">x2 =</span> <span class="cf">if</span> (by_prep) <span class="fu">max</span>(x_pos) <span class="sc">+</span> .<span class="dv">45</span> <span class="cf">else</span> <span class="fl">12.45</span>,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>              <span class="at">ink =</span> <span class="fu">first</span>(ink), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(x1)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  detail <span class="ot">&lt;-</span> <span class="cf">if</span> (by_prep) {</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="fu">sprintf</span>(<span class="st">"%s  +%g points"</span>, averages<span class="sc">$</span>group, averages<span class="sc">$</span>avg), <span class="at">collapse =</span> <span class="st">"      /      "</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">with</span>(averages, <span class="fu">sprintf</span>(<span class="st">"%g points across %d students   /   Mean +%g points"</span>, total, count, avg))</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(students, <span class="fu">aes</span>(x_pos, tau)) <span class="sc">+</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_segment</span>(<span class="at">data =</span> averages, <span class="fu">aes</span>(<span class="at">x =</span> x1, <span class="at">xend =</span> x2, <span class="at">y =</span> avg, <span class="at">yend =</span> avg, <span class="at">color =</span> ink),</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>                 <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>, <span class="at">linewidth =</span> .<span class="dv">7</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">xend =</span> x_pos, <span class="at">yend =</span> <span class="dv">0</span>, <span class="at">color =</span> ink), <span class="at">linewidth =</span> .<span class="dv">48</span>, <span class="at">alpha =</span> .<span class="dv">55</span>) <span class="sc">+</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">data =</span> <span class="fu">filter</span>(students, <span class="sc">!</span>in_mean), <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="fl">2.8</span>,</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>               <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">color =</span> <span class="st">"#BEB6AC"</span>, <span class="at">stroke =</span> .<span class="dv">65</span>) <span class="sc">+</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">data =</span> <span class="fu">filter</span>(students, in_mean), <span class="fu">aes</span>(<span class="at">fill =</span> ink), <span class="at">shape =</span> <span class="dv">21</span>,</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>               <span class="at">size =</span> <span class="fl">4.2</span>, <span class="at">stroke =</span> .<span class="dv">55</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_label</span>(<span class="at">data =</span> <span class="fu">filter</span>(students, in_mean), <span class="fu">aes</span>(<span class="at">label =</span> tau),</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>               <span class="at">nudge_y =</span> <span class="fl">1.35</span>, <span class="at">size =</span> <span class="fl">3.1</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>,</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>               <span class="at">label.padding =</span> grid<span class="sc">::</span><span class="fu">unit</span>(.<span class="dv">08</span>, <span class="st">"lines"</span>), <span class="at">linewidth =</span> <span class="dv">0</span>,</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>               <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">fill =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_color_identity</span>() <span class="sc">+</span> <span class="fu">scale_fill_identity</span>() <span class="sc">+</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">labels =</span> class12<span class="sc">$</span>student, <span class="at">limits =</span> <span class="fu">c</span>(.<span class="dv">45</span>, <span class="fl">12.55</span>),</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>                       <span class="at">expand =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>)) <span class="sc">+</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">16</span>, <span class="dv">4</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">17</span>),</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>                       <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(.<span class="dv">015</span>, <span class="dv">0</span>))) <span class="sc">+</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> title, <span class="at">subtitle =</span> detail, <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Gain (points)"</span>) <span class="sc">+</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    theme_book <span class="sc">+</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">panel.grid.major.x =</span> <span class="fu">element_blank</span>(), <span class="at">panel.border =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>          <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="fl">8.5</span>),</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>          <span class="at">axis.line.x =</span> <span class="fu">element_line</span>(<span class="at">color =</span> <span class="st">"#C7BDB1"</span>, <span class="at">linewidth =</span> .<span class="dv">4</span>))</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>p_ate <span class="ot">&lt;-</span> <span class="fu">make_estimand_panel</span>(<span class="st">"A. ATE   All students"</span>, <span class="cn">TRUE</span>, <span class="fu">c</span>(<span class="at">all =</span> col_jade))</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>p_att <span class="ot">&lt;-</span> <span class="fu">make_estimand_panel</span>(<span class="st">"B. ATT   Participants"</span>, class12<span class="sc">$</span>treated <span class="sc">==</span> <span class="dv">1</span>, <span class="fu">c</span>(<span class="at">all =</span> col_vermilion))</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>p_atu <span class="ot">&lt;-</span> <span class="fu">make_estimand_panel</span>(<span class="st">"C. ATU   Nonparticipants"</span>, class12<span class="sc">$</span>treated <span class="sc">==</span> <span class="dv">0</span>, <span class="fu">c</span>(<span class="at">all =</span> col_indigo))</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>p_cate <span class="ot">&lt;-</span> <span class="fu">make_estimand_panel</span>(<span class="st">"D. CATE   By prior preparation"</span>, <span class="cn">TRUE</span>,</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>                              <span class="fu">c</span>(<span class="st">"Low prep"</span> <span class="ot">=</span> col_gold, <span class="st">"High prep"</span> <span class="ot">=</span> col_indigo),</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>                              <span class="at">by_prep =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">6.5</span>, <span class="at">color =</span> <span class="st">"#B8AFA4"</span>, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">linewidth =</span> .<span class="dv">55</span>)</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>(p_ate <span class="sc">+</span> p_att) <span class="sc">/</span> (p_atu <span class="sc">+</span> p_cate)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-estimands-diagram" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-estimands-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-estimands-diagram-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;2.1: The same 12 students appear in each panel. Filled dots count toward the dashed mean. Follow S06 and S07 from ATT to ATU, then compare the two preparation groups in panel D."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-estimands-diagram-1.png" class="img-fluid figure-img" width="3060"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-estimands-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.1: The same 12 students appear in each panel. Filled dots count toward the dashed mean. Follow S06 and S07 from ATT to ATU, then compare the two preparation groups in panel D.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Notice how the four numbers connect. Because every student in the class belongs either to the tutored group (share <span class="math inline">\(\pi\)</span>) or to the untutored group (share <span class="math inline">\(1 - \pi\)</span>), the overall <strong>ATE</strong> is always a weighted average of ATT and ATU:</p>
+<p><span class="math display">\[\text{ATE} = \pi \cdot \text{ATT} + (1 - \pi) \cdot \text{ATU}\]</span></p>
+<p>Each chunk in this weighted-average formula captures one group’s contribution to the class-wide average:</p>
+<ul>
+<li><strong><span class="math inline">\(\pi \cdot \text{ATT}\)</span> (the enrollees’ share):</strong> The fraction of students who attended tutoring (<span class="math inline">\(\pi = P(D_i = 1)\)</span>) weighted by their average gain (ATT).</li>
+<li><span class="math inline">\((1 - \pi) \cdot \text{ATU}\)</span> (the non-enrollees’ share): The remaining untutored fraction (<span class="math inline">\(1 - \pi = P(D_i = 0)\)</span>) weighted by what they <em>would</em> gain if tutored (ATU).</li>
+</ul>
+<p>In <a href="#fig-estimands-diagram" class="quarto-xref">Figure&nbsp;<span>2.1</span></a>, the six participants gain 66 points in total and the other six would gain 30. The weighted average is <span class="math inline">\(0.5(11)+0.5(5)=8\)</span> points. Suppose S06 joins. Before calculating, predict which averages will change.</p>
+<p>S06 gains 12 points. The ATT becomes <span class="math inline">\(78/7 \approx 11.14\)</span> and the ATU becomes <span class="math inline">\(18/5 = 3.6\)</span>. The same twelve students still have the same potential outcomes. Their <strong>ATE stays at 8 points</strong>, since <span class="math inline">\((78+18)/12=8\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key Intuition: Why Naming Your Estimand Matters
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Return to the original six volunteers. The dean needs the ATU of 5 points to forecast gains for the six new participants. Using the volunteers’ ATT of 11 would overstate their expected gain by 6 points.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="the-complete-three-term-naive-decomposition" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="the-complete-three-term-naive-decomposition"><span class="header-section-number">2.2</span> The Complete Three-Term Naive Decomposition</h2>
+<p>Different gains across students need not imply different group averages. For instance, a lottery can spread large and small gains evenly across both groups. If the group averages do differ, we need to account for that difference as well as baseline selection.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>From ATT to ATE, step by step
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>To see how <span class="math inline">\(\text{ATT}\)</span> relates to <span class="math inline">\(\text{ATE}\)</span>, rewrite the enrolled share <span class="math inline">\(\pi\)</span> as <span class="math inline">\(1 - (1 - \pi)\)</span> inside <span class="math inline">\(\text{ATE} = \pi \cdot \text{ATT} + (1 - \pi) \cdot \text{ATU}\)</span>, collect the <span class="math inline">\((1 - \pi)\)</span> terms, and isolate <span class="math inline">\(\text{ATT}\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\text{ATE} &amp;= \bigl[1 - (1 - \pi)\bigr]\cdot \text{ATT} + (1 - \pi)\cdot \text{ATU} \\
+           &amp;= \text{ATT} - (1 - \pi)(\text{ATT} - \text{ATU}) \\
+\Longrightarrow \quad \text{ATT} &amp;= \text{ATE} + (1 - \pi)(\text{ATT} - \text{ATU})
+\end{aligned}
+\]</span></p>
+<p>Look closely at the adjustment chunk <span class="math inline">\((1 - \pi)(\text{ATT} - \text{ATU})\)</span>, which measures how far participants’ average gain (ATT) pulls away from the whole-class average (ATE):</p>
+<ul>
+<li><span class="math inline">\(\text{ATT} - \text{ATU}\)</span> (the effect gap between groups): Measures how much more tutoring helps enrollees than non-enrollees. When tutoring helps everyone equally, this gap disappears and ATT equals ATE.</li>
+<li><strong><span class="math inline">\((1 - \pi)\)</span> (the share left out of tutoring):</strong> Measures the weight of the untutored portion of the class. When nearly everyone enrolls (<span class="math inline">\(\pi\)</span> close to 1), enrollees <em>are</em> virtually the entire class, so ATT and ATE barely differ even when individual gains vary widely.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>For the original twelve students, the ATT exceeds the ATE by <span class="math inline">\((1-0.5)(11-5)=3\)</span> points. Substitute <span class="math inline">\(\text{ATT}=\text{ATE}+(1-\pi)(\text{ATT}-\text{ATU})\)</span> into the population gap from Chapter 1.</p>
+<p><span class="math display">\[
+\begin{aligned}
+E[Y_i \mid D_i = 1] - E[Y_i \mid D_i = 0]
+&amp;= \underbrace{E[Y_i(1) - Y_i(0)]}_{\text{True ATE}} \\
+&amp;\quad + \underbrace{E[Y_i(0) \mid D_i = 1] - E[Y_i(0) \mid D_i = 0]}_{\text{Baseline selection bias}} \\
+&amp;\quad + \underbrace{(1 - \pi)(\text{ATT} - \text{ATU})}_{\text{Heterogeneous treatment effect bias (sorting on gains)}}
+\end{aligned}
+\]</span></p>
+<p>Where:</p>
+<ul>
+<li><strong>True ATE</strong> is the average tutoring gain across the whole class.</li>
+<li><strong>Baseline selection bias</strong> is the gap in what tutored and untutored students <em>would have scored without tutoring</em> (<span class="math inline">\(Y_i(0)\)</span>).</li>
+<li>The <strong>difference in average gains</strong> contributes <span class="math inline">\((1-\pi)(\text{ATT}-\text{ATU})\)</span>. This term is positive when participants gain more on average, negative when they gain less and zero when the two averages coincide.</li>
+</ul>
+<p>In <a href="#fig-two-biases-diagram" class="quarto-xref">Figure&nbsp;<span>2.2</span></a>, which comparison changes when only the baseline scores differ? Which changes when only the gains differ?</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Panel A: Baseline selection bias (different starting lines, identical +8 gain)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>p_bias_base <span class="ot">&lt;-</span> <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">1.04</span>, <span class="at">xend =</span> <span class="fl">1.56</span>, <span class="at">y =</span> <span class="dv">67</span>, <span class="at">yend =</span> <span class="dv">67</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> col_gold, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">1.54</span>, <span class="at">xend =</span> <span class="fl">1.96</span>, <span class="at">y =</span> <span class="dv">85</span>, <span class="at">yend =</span> <span class="dv">85</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> col_gold, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">1.55</span>, <span class="at">xend =</span> <span class="fl">1.55</span>, <span class="at">y =</span> <span class="fl">84.3</span>, <span class="at">yend =</span> <span class="fl">67.7</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_gold, <span class="at">linewidth =</span> <span class="fl">1.25</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">ends =</span> <span class="st">"both"</span>, <span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.18</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>)) <span class="sc">+</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.55</span>, <span class="at">y =</span> <span class="fl">76.0</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Baseline selection bias</span><span class="sc">\n</span><span class="st">67 - 85 = -18 pts"</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#8A5A00"</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#FBF3E2"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Tutored (x = 1): Y(0) = 67 -&gt; Y(1) = 75</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">1</span>, <span class="at">xend =</span> <span class="dv">1</span>, <span class="at">y =</span> <span class="fl">68.4</span>, <span class="at">yend =</span> <span class="fl">73.6</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">1.25</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.17</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>)) <span class="sc">+</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">1</span>, <span class="at">y =</span> <span class="dv">67</span>, <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="fl">4.2</span>, <span class="at">stroke =</span> <span class="fl">1.2</span>,</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">1</span>, <span class="at">y =</span> <span class="dv">75</span>, <span class="at">shape =</span> <span class="dv">24</span>, <span class="at">size =</span> <span class="fl">4.3</span>, <span class="at">stroke =</span> <span class="fl">0.9</span>,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_vermilion, <span class="at">fill =</span> col_vermilion) <span class="sc">+</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.91</span>, <span class="at">y =</span> <span class="fl">75.2</span>, <span class="at">label =</span> <span class="st">"Obs. Y(1) = 75"</span>, <span class="at">hjust =</span> <span class="dv">1</span>,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion) <span class="sc">+</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.91</span>, <span class="at">y =</span> <span class="fl">71.0</span>, <span class="at">label =</span> <span class="st">"ATT = +8"</span>, <span class="at">hjust =</span> <span class="dv">1</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade) <span class="sc">+</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.91</span>, <span class="at">y =</span> <span class="fl">66.8</span>, <span class="at">label =</span> <span class="st">"Unobs. Y(0) = 67"</span>, <span class="at">hjust =</span> <span class="dv">1</span>,</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">color =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Untutored (x = 2): Y(0) = 85 -&gt; Y(1) = 93</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">xend =</span> <span class="dv">2</span>, <span class="at">y =</span> <span class="fl">86.4</span>, <span class="at">yend =</span> <span class="fl">91.6</span>,</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_jade, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">1.05</span>,</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.16</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>)) <span class="sc">+</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">y =</span> <span class="dv">85</span>, <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="fl">4.3</span>, <span class="at">stroke =</span> <span class="fl">0.9</span>,</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">fill =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">y =</span> <span class="dv">93</span>, <span class="at">shape =</span> <span class="dv">24</span>, <span class="at">size =</span> <span class="fl">4.2</span>, <span class="at">stroke =</span> <span class="fl">1.2</span>,</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_vermilion, <span class="at">fill =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.09</span>, <span class="at">y =</span> <span class="fl">93.2</span>, <span class="at">label =</span> <span class="st">"Unobs. Y(1) = 93"</span>, <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">color =</span> col_vermilion) <span class="sc">+</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.09</span>, <span class="at">y =</span> <span class="fl">89.0</span>, <span class="at">label =</span> <span class="st">"ATU = +8"</span>, <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade) <span class="sc">+</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.09</span>, <span class="at">y =</span> <span class="fl">84.8</span>, <span class="at">label =</span> <span class="st">"Obs. Y(0) = 85"</span>, <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.5</span>, <span class="at">y =</span> <span class="fl">60.5</span>,</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Naive = 75 - 85 = -10  (= ATE +8 + Baseline bias -18)"</span>,</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>,</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Tutored (D = 1)"</span>, <span class="st">"Untutored (D = 0)"</span>)) <span class="sc">+</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="fl">0.28</span>, <span class="fl">2.78</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">58</span>, <span class="dv">98</span>)) <span class="sc">+</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. Baseline Selection Bias (Different Y(0))"</span>,</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Same +8 gain, but lower starting line flips naive sign"</span>,</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Exam score"</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a><span class="co"># Panel B: HTE bias (identical 70-point baseline, sorting on gains +12 vs +4)</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>p_bias_hte <span class="ot">&lt;-</span> <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">1.06</span>, <span class="at">xend =</span> <span class="fl">1.94</span>, <span class="at">y =</span> <span class="dv">70</span>, <span class="at">yend =</span> <span class="dv">70</span>,</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>           <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#8A837A"</span>, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.5</span>, <span class="at">y =</span> <span class="fl">65.8</span>,</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Same baseline: Y(0) = 70 (Baseline bias = 0)"</span>,</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.75</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>,</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#F8F3EC"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">1.06</span>, <span class="at">xend =</span> <span class="fl">2.14</span>, <span class="at">y =</span> <span class="dv">78</span>, <span class="at">yend =</span> <span class="dv">78</span>,</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>           <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.18</span>, <span class="at">y =</span> <span class="fl">78.0</span>, <span class="at">label =</span> <span class="st">"ATE level</span><span class="sc">\n</span><span class="st">(+8 -&gt; 78)"</span>, <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.75</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade, <span class="at">lineheight =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">1.06</span>, <span class="at">xend =</span> <span class="fl">1.50</span>, <span class="at">y =</span> <span class="dv">82</span>, <span class="at">yend =</span> <span class="dv">82</span>,</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>           <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">1.48</span>, <span class="at">xend =</span> <span class="fl">1.48</span>, <span class="at">y =</span> <span class="fl">78.3</span>, <span class="at">yend =</span> <span class="fl">81.7</span>,</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">1.35</span>,</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">ends =</span> <span class="st">"both"</span>, <span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.15</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>)) <span class="sc">+</span></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">1.60</span>, <span class="at">xend =</span> <span class="fl">1.51</span>, <span class="at">y =</span> <span class="fl">88.2</span>, <span class="at">yend =</span> <span class="fl">80.3</span>,</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.65</span>) <span class="sc">+</span></span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.62</span>, <span class="at">y =</span> <span class="fl">90.8</span>,</span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"HTE bias (sorting on gains) = +4 pts</span><span class="sc">\n</span><span class="st">(1 - \u03c0)(ATT - ATU) = 0.5 \u00d7 (12 - 4)"</span>,</span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo,</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#EBF2F7"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.15</span>) <span class="sc">+</span></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Tutored (x = 1): Y(0) = 70 -&gt; Y(1) = 82 (+12)</span></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">1</span>, <span class="at">xend =</span> <span class="dv">1</span>, <span class="at">y =</span> <span class="fl">71.4</span>, <span class="at">yend =</span> <span class="fl">80.6</span>,</span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">1.25</span>,</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.17</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>)) <span class="sc">+</span></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">1</span>, <span class="at">y =</span> <span class="dv">70</span>, <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="fl">4.2</span>, <span class="at">stroke =</span> <span class="fl">1.2</span>,</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">1</span>, <span class="at">y =</span> <span class="dv">82</span>, <span class="at">shape =</span> <span class="dv">24</span>, <span class="at">size =</span> <span class="fl">4.3</span>, <span class="at">stroke =</span> <span class="fl">0.9</span>,</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_vermilion, <span class="at">fill =</span> col_vermilion) <span class="sc">+</span></span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.91</span>, <span class="at">y =</span> <span class="fl">82.0</span>, <span class="at">label =</span> <span class="st">"Obs. Y(1) = 82"</span>, <span class="at">hjust =</span> <span class="dv">1</span>,</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion) <span class="sc">+</span></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.91</span>, <span class="at">y =</span> <span class="fl">76.0</span>, <span class="at">label =</span> <span class="st">"ATT = +12"</span>, <span class="at">hjust =</span> <span class="dv">1</span>,</span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade) <span class="sc">+</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.91</span>, <span class="at">y =</span> <span class="fl">70.0</span>, <span class="at">label =</span> <span class="st">"Unobs. Y(0) = 70"</span>, <span class="at">hjust =</span> <span class="dv">1</span>,</span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">color =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Untutored (x = 2): Y(0) = 70 -&gt; Y(1) = 74 (+4)</span></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">xend =</span> <span class="dv">2</span>, <span class="at">y =</span> <span class="fl">71.1</span>, <span class="at">yend =</span> <span class="fl">73.1</span>,</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_jade, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">1.05</span>,</span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.13</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>)) <span class="sc">+</span></span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">y =</span> <span class="dv">70</span>, <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="fl">4.3</span>, <span class="at">stroke =</span> <span class="fl">0.9</span>,</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">fill =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">y =</span> <span class="dv">74</span>, <span class="at">shape =</span> <span class="dv">24</span>, <span class="at">size =</span> <span class="fl">4.2</span>, <span class="at">stroke =</span> <span class="fl">1.2</span>,</span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_vermilion, <span class="at">fill =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.09</span>, <span class="at">y =</span> <span class="fl">74.2</span>, <span class="at">label =</span> <span class="st">"Unobs. Y(1) = 74 (ATU +4)"</span>, <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.7</span>, <span class="at">color =</span> col_vermilion) <span class="sc">+</span></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.09</span>, <span class="at">y =</span> <span class="fl">70.0</span>, <span class="at">label =</span> <span class="st">"Obs. Y(0) = 70"</span>, <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.5</span>, <span class="at">y =</span> <span class="fl">60.5</span>,</span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Naive = 82 - 70 = +12  (= ATE +8 + HTE bias +4)"</span>,</span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>,</span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Tutored (D = 1)"</span>, <span class="st">"Untutored (D = 0)"</span>)) <span class="sc">+</span></span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="fl">0.28</span>, <span class="fl">2.88</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">58</span>, <span class="dv">98</span>)) <span class="sc">+</span></span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. HTE Bias (Sorting on Gains)"</span>,</span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Same 70-pt baseline, but high-gain students enroll above ATE (+8)"</span>,</span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="cn">NULL</span></span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a>p_bias_base <span class="sc">+</span> p_bias_hte <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">1.04</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-two-biases-diagram" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-two-biases-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-two-biases-diagram-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2.2: Visual contrast between the two bias terms in the three-term decomposition. In Panel A (baseline selection bias), both groups share the exact same +8-point tutoring lift, but tutored students start -18 points lower in Y(0), flipping the naive comparison to -10. In Panel B (HTE bias), both groups start at the exact same 70-point baseline (zero baseline bias), yet students with larger gains (+12) enroll while smaller-gain students (+4) stay out, pulling the naive comparison (+12) +4 points above the class-wide ATE (+8)."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-two-biases-diagram-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-two-biases-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.2: Visual contrast between the two bias terms in the three-term decomposition. In Panel A (baseline selection bias), both groups share the exact same +8-point tutoring lift, but tutored students start -18 points lower in Y(0), flipping the naive comparison to -10. In Panel B (HTE bias), both groups start at the exact same 70-point baseline (zero baseline bias), yet students with larger gains (+12) enroll while smaller-gain students (+4) stay out, pulling the naive comparison (+12) +4 points above the class-wide ATE (+8).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key Intuition: Even Zero Baseline Selection Bias Does Not Guarantee ATE
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Suppose tutored and untutored students had the <em>exact same</em> average baseline score without tutoring, so population baseline selection bias is zero. If students who know that one-on-one tutoring works well for their learning style are the ones who sign up (<span class="math inline">\(\text{ATT} &gt; \text{ATU}\)</span>), the naive comparison recovers <strong>ATT</strong>, not ATE. It sits above the class-wide ATE by exactly <span class="math inline">\((1 - \pi)(\text{ATT} - \text{ATU})\)</span>.</p>
+</div>
+</div>
+<section id="step-by-step-numeric-walkthrough-zero-baseline-bias-pure-sorting-on-gains" class="level3" data-number="2.2.1">
+<h3 data-number="2.2.1" class="anchored" data-anchor-id="step-by-step-numeric-walkthrough-zero-baseline-bias-pure-sorting-on-gains"><span class="header-section-number">2.2.1</span> Step-by-Step Numeric Walkthrough: Zero Baseline Bias, Pure Sorting on Gains</h3>
+<p>Check the algebra on six students from our statistics class. Here, tutored and untutored students have the <strong>exact same</strong> average score without tutoring (70 points, so baseline selection bias is 0), yet students who gain more from tutoring chose to enroll (<a href="#tbl-hand-calc-ch2" class="quarto-xref">Table&nbsp;<span>2.2</span></a>):</p>
+<div id="tbl-hand-calc-ch2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hand-calc-ch2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.2: Potential scores for six students. The groups have the same mean score without tutoring, but the students who stand to gain more choose to attend. Shading marks the score under the option each student did not choose.
+</figcaption>
+<div aria-describedby="tbl-hand-calc-ch2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Student <span class="math inline">\(i\)</span></th>
+<th style="text-align: center;">Tutored (<span class="math inline">\(D_i\)</span>)</th>
+<th style="text-align: center;">Score without Tutoring <span class="math inline">\(Y_i(0)\)</span></th>
+<th style="text-align: center;">Score with Tutoring <span class="math inline">\(Y_i(1)\)</span></th>
+<th style="text-align: center;">Individual Gain <span class="math inline">\(\tau_i\)</span></th>
+<th style="text-align: center;">Observed Score <span class="math inline">\(Y_i\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1 (Yes)</td>
+<td style="text-align: center;"><span class="cf-cell">68</span></td>
+<td style="text-align: center;">80</td>
+<td style="text-align: center;">+12</td>
+<td style="text-align: center;">80</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1 (Yes)</td>
+<td style="text-align: center;"><span class="cf-cell">70</span></td>
+<td style="text-align: center;">80</td>
+<td style="text-align: center;">+10</td>
+<td style="text-align: center;">80</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">1 (Yes)</td>
+<td style="text-align: center;"><span class="cf-cell">72</span></td>
+<td style="text-align: center;">86</td>
+<td style="text-align: center;">+14</td>
+<td style="text-align: center;">86</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">0 (No)</td>
+<td style="text-align: center;">68</td>
+<td style="text-align: center;"><span class="cf-cell">70</span></td>
+<td style="text-align: center;">+2</td>
+<td style="text-align: center;">68</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">0 (No)</td>
+<td style="text-align: center;">70</td>
+<td style="text-align: center;"><span class="cf-cell">74</span></td>
+<td style="text-align: center;">+4</td>
+<td style="text-align: center;">70</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">0 (No)</td>
+<td style="text-align: center;">72</td>
+<td style="text-align: center;"><span class="cf-cell">78</span></td>
+<td style="text-align: center;">+6</td>
+<td style="text-align: center;">72</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Compute each piece by hand:</p>
+<ol type="1">
+<li><strong>Share tutored:</strong> <span class="math inline">\(\pi = 3/6 = 0.50\)</span>, so <span class="math inline">\(1 - \pi = 0.50\)</span>.</li>
+<li><strong>Naive difference in means:</strong> Tutored students average <span class="math inline">\((80 + 80 + 86)/3 = 82\)</span>; untutored students average <span class="math inline">\((68 + 70 + 72)/3 = 70\)</span>. Thus <span class="math inline">\(\hat{\Delta}_{\text{naive}} = 82 - 70 = +12.0\)</span> points.</li>
+<li><strong>True ATT and ATU:</strong> Tutored students gain <span class="math inline">\((12 + 10 + 14)/3 = +12.0\)</span> (<span class="math inline">\(\text{ATT} = 12.0\)</span>); untutored students would gain <span class="math inline">\((2 + 4 + 6)/3 = +4.0\)</span> (<span class="math inline">\(\text{ATU} = 4.0\)</span>).</li>
+<li><strong>True ATE:</strong> <span class="math inline">\(\text{ATE} = 0.50(12.0) + 0.50(4.0) = +8.0\)</span> points.</li>
+<li><strong>Baseline selection bias:</strong> <span class="math inline">\(E[Y(0) \mid D = 1] - E[Y(0) \mid D = 0] = 70 - 70 = 0.0\)</span> points.</li>
+<li><strong>HTE bias (sorting on gains):</strong> <span class="math inline">\((1 - \pi)(\text{ATT} - \text{ATU}) = 0.50 \times (12.0 - 4.0) = +4.0\)</span> points.</li>
+<li><strong>Exact check:</strong> <span class="math inline">\(\text{ATE} + \text{Baseline bias} + \text{HTE bias} = 8.0 + 0.0 + 4.0 = +12.0 = \hat{\Delta}_{\text{naive}}\)</span>.</li>
+</ol>
+<p>Even though both groups started at the exact same 70-point baseline, the naive comparison yields +12.0 points (the <strong>ATT</strong>), overstating the +8.0-point class-wide ATE by +4.0 points.</p>
+</section>
+</section>
+<section id="watching-heterogeneity-and-sorting-work-in-r" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="watching-heterogeneity-and-sorting-work-in-r"><span class="header-section-number">2.3</span> Watching Heterogeneity and Sorting Work in R</h2>
+<p>Let us return to Chapter 1’s simulated statistics course, now with <span class="math inline">\(N = 2{,}000\)</span> students, and change <strong>only one equation</strong> from Chapter 1: instead of a flat +8 points for everyone, tutoring now helps lower-preparation students more than higher-preparation students, plus an individual learning-style fit component <span class="math inline">\(\eta_i\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+Z_i &amp;\sim \mathcal{N}(0, 1) &amp;&amp; \text{(standardized prior preparation, same as Ch. 1)} \\
+Y_i(0) &amp;= 74 + 10\,Z_i + \varepsilon_i, \quad \varepsilon_i \sim \mathcal{N}(0, 5^2) &amp;&amp; \text{(baseline score without tutoring, same as Ch. 1)} \\
+\tau_i &amp;= 8.0 - 3.5\,Z_i + \eta_i, \quad \eta_i \sim \mathcal{N}(0, 2.5^2) &amp;&amp; \text{(heterogeneous tutoring gain; population ATE = +8.0)} \\
+Y_i(1) &amp;= Y_i(0) + \tau_i &amp;&amp; \text{(score with tutoring)}
+\end{aligned}
+\]</span></p>
+<p>Each variable and chunk in this four-line DGP plays a distinct role in our tutoring classroom:</p>
+<ul>
+<li>Prior preparation (<span class="math inline">\(Z_i \sim \mathcal{N}(0, 1)\)</span>): Identical to Chapter 1, <span class="math inline">\(Z_i\)</span> is drawn from a standard normal distribution (mean 0, standard deviation 1) representing each student’s incoming math preparation (<span class="math inline">\(Z_i = 0\)</span> is class average, <span class="math inline">\(Z_i &lt; 0\)</span> is weaker preparation, and <span class="math inline">\(Z_i &gt; 0\)</span> is stronger preparation).</li>
+<li>Baseline score without tutoring (<span class="math inline">\(Y_i(0) = 74 + 10\,Z_i + \varepsilon_i\)</span>): Also unchanged from Chapter 1—an average baseline score (<span class="math inline">\(74\)</span>), plus a preparation advantage (<span class="math inline">\(10\,Z_i\)</span>, or +10 points per standard deviation), plus exam-day variation (<span class="math inline">\(\varepsilon_i \sim \mathcal{N}(0, 5^2)\)</span>, normal with mean 0 and standard deviation 5).</li>
+<li>Heterogeneous individual gain (<span class="math inline">\(\tau_i = 8.0 - 3.5\,Z_i + \eta_i\)</span>): This new third equation replaces Chapter 1’s constant <span class="math inline">\(+8\)</span> with three distinct chunks governing how much tutoring helps student <span class="math inline">\(i\)</span>:
+<ul>
+<li><strong><span class="math inline">\(8.0\)</span> (baseline average gain):</strong> The expected score lift for a student with average prior preparation (<span class="math inline">\(Z_i = 0\)</span>) and average tutoring fit (<span class="math inline">\(\eta_i = 0\)</span>).</li>
+<li><span class="math inline">\(-3.5\,Z_i\)</span> (diminishing return by prior preparation): Links prior preparation <span class="math inline">\(Z_i\)</span> directly to the treatment gain <span class="math inline">\(\tau_i\)</span> as well as to the baseline score <span class="math inline">\(Y_i(0)\)</span>. The negative slope reflects catch-up dynamics, tutoring delivers a larger boost to struggling students (+11.5 points on average at <span class="math inline">\(Z_i = -1\)</span>) and a smaller boost to already-prepared students (+4.5 points at <span class="math inline">\(Z_i = +1\)</span>).</li>
+<li><strong>Individual fit</strong> <span class="math inline">\(\eta_i\)</span> is independent of preparation and baseline scores, with mean zero and standard deviation 2.5. A positive value represents a student who benefits more than equally prepared peers. Both <span class="math inline">\(Z_i\)</span> and <span class="math inline">\(\eta_i\)</span> average zero in the population. This gives a population ATE of 8 points. A particular class can differ.</li>
+</ul></li>
+<li>Potential score with tutoring (<span class="math inline">\(Y_i(1) = Y_i(0) + \tau_i\)</span>): Combines each student’s own untreated score <span class="math inline">\(Y_i(0)\)</span> with their personal tutoring gain <span class="math inline">\(\tau_i\)</span>.</li>
+</ul>
+<p>We now compare three enrollment regimes, governing <em>who</em> chooses tutoring, on the exact same 2,000 students:</p>
+<ol type="1">
+<li><strong>Random assignment (RCT):</strong> <span class="math inline">\(P(D_i = 1) = 0.50\)</span>. Enrollment is a fair coin flip unrelated to <span class="math inline">\(Z_i\)</span> or <span class="math inline">\(\eta_i\)</span>, so both biases are zero in the population.</li>
+<li><strong>Struggling students enroll (selection on <span class="math inline">\(Z_i\)</span>):</strong> <span class="math inline">\(P(D_i = 1 \mid Z_i) = \text{logit}^{-1}(-1.5\,Z_i)\)</span>. The term <span class="math inline">\(-1.5\,Z_i\)</span> raises enrollment among lower-preparation students. Because <span class="math inline">\(Z_i\)</span> enters <em>both</em> <span class="math inline">\(Y_i(0)\)</span> and <span class="math inline">\(\tau_i\)</span>, negative baseline selection bias and positive HTE bias act simultaneously.</li>
+<li><strong>Selection on learning-style fit (<span class="math inline">\(\eta_i\)</span>):</strong> <span class="math inline">\(P(D_i = 1 \mid \eta_i) = \text{logit}^{-1}(0.75\,\eta_i)\)</span>. The term <span class="math inline">\(0.75\,\eta_i\)</span> raises enrollment among students who know tutoring fits them well (<span class="math inline">\(\eta_i &gt; 0\)</span>). Because <span class="math inline">\(\eta_i\)</span> is independent of <span class="math inline">\(Y_i(0)\)</span> yet directly enters <span class="math inline">\(\tau_i\)</span>, population baseline selection bias is zero while pure sorting on gains (HTE bias) remains.</li>
+</ol>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>students2 <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">id         =</span> <span class="dv">1</span><span class="sc">:</span>n,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">prior_prep =</span> <span class="fu">rnorm</span>(n, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">1</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">fit_eta    =</span> <span class="fu">rnorm</span>(n, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="fl">2.5</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">tau        =</span> <span class="fl">8.0</span> <span class="sc">-</span> <span class="fl">3.5</span> <span class="sc">*</span> prior_prep <span class="sc">+</span> fit_eta,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">y0         =</span> <span class="dv">74</span> <span class="sc">+</span> <span class="dv">10</span> <span class="sc">*</span> prior_prep <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">5</span>),</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">y1         =</span> y0 <span class="sc">+</span> tau,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Three enrollment regimes</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">d_rct      =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.50</span>),</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">d_struggle =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">1.5</span> <span class="sc">*</span> prior_prep)),</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">d_fit      =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fl">0.75</span> <span class="sc">*</span> fit_eta))</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>decompose_regime <span class="ot">&lt;-</span> <span class="cf">function</span>(df, d_col, label) {</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  d  <span class="ot">&lt;-</span> df[[d_col]]</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  y  <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, df<span class="sc">$</span>y1, df<span class="sc">$</span>y0)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  pi <span class="ot">&lt;-</span> <span class="fu">mean</span>(d)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  ate <span class="ot">&lt;-</span> <span class="fu">mean</span>(df<span class="sc">$</span>tau)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  att <span class="ot">&lt;-</span> <span class="fu">mean</span>(df<span class="sc">$</span>tau[d <span class="sc">==</span> <span class="dv">1</span>])</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  atu <span class="ot">&lt;-</span> <span class="fu">mean</span>(df<span class="sc">$</span>tau[d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  sel_bias <span class="ot">&lt;-</span> <span class="fu">mean</span>(df<span class="sc">$</span>y0[d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(df<span class="sc">$</span>y0[d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  hte_bias <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> pi) <span class="sc">*</span> (att <span class="sc">-</span> atu)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  naive    <span class="ot">&lt;-</span> <span class="fu">mean</span>(y[d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(y[d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">Regime          =</span> label,</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Share Tutored</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(pi, <span class="dv">2</span>),</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">True ATE</span><span class="st">`</span>      <span class="ot">=</span> <span class="fu">round</span>(ate, <span class="dv">2</span>),</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">True ATT</span><span class="st">`</span>      <span class="ot">=</span> <span class="fu">round</span>(att, <span class="dv">2</span>),</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">True ATU</span><span class="st">`</span>      <span class="ot">=</span> <span class="fu">round</span>(atu, <span class="dv">2</span>),</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Baseline Bias</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(sel_bias, <span class="dv">2</span>),</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">HTE Bias</span><span class="st">`</span>      <span class="ot">=</span> <span class="fu">round</span>(hte_bias, <span class="dv">2</span>),</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Naive Diff</span><span class="st">`</span>    <span class="ot">=</span> <span class="fu">round</span>(naive, <span class="dv">2</span>)</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>regime_tbl <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">decompose_regime</span>(students2, <span class="st">"d_rct"</span>,      <span class="st">"1. Random assignment (RCT)"</span>),</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">decompose_regime</span>(students2, <span class="st">"d_struggle"</span>, <span class="st">"2. Struggling students enroll"</span>),</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">decompose_regime</span>(students2, <span class="st">"d_fit"</span>,      <span class="st">"3. Sorting on learning-style fit"</span>)</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(regime_tbl, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="fu">rep</span>(<span class="st">"r"</span>, <span class="dv">7</span>)),</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"Exact three-term decomposition across three enrollment regimes in the tutoring class (N = 2,000 students)."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Exact three-term decomposition across three enrollment regimes in the tutoring class (N = 2,000 students).</caption>
+<colgroup>
+<col style="width: 30%">
+<col style="width: 12%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 12%">
+<col style="width: 8%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Regime</th>
+<th style="text-align: right;">Share Tutored</th>
+<th style="text-align: right;">True ATE</th>
+<th style="text-align: right;">True ATT</th>
+<th style="text-align: right;">True ATU</th>
+<th style="text-align: right;">Baseline Bias</th>
+<th style="text-align: right;">HTE Bias</th>
+<th style="text-align: right;">Naive Diff</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. Random assignment (RCT)</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">7.96</td>
+<td style="text-align: right;">8.00</td>
+<td style="text-align: right;">7.92</td>
+<td style="text-align: right;">-0.19</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">7.81</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. Struggling students enroll</td>
+<td style="text-align: right;">0.49</td>
+<td style="text-align: right;">7.96</td>
+<td style="text-align: right;">9.74</td>
+<td style="text-align: right;">6.25</td>
+<td style="text-align: right;">-9.52</td>
+<td style="text-align: right;">1.78</td>
+<td style="text-align: right;">0.22</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. Sorting on learning-style fit</td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">7.96</td>
+<td style="text-align: right;">9.49</td>
+<td style="text-align: right;">6.40</td>
+<td style="text-align: right;">-0.62</td>
+<td style="text-align: right;">1.52</td>
+<td style="text-align: right;">8.86</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>For these 2,000 students the mean gain is 7.96 points. Each row uses the same students. Which columns change when we vary enrollment?</p>
+<p><a href="#fig-heterogeneity-tutoring" class="quarto-xref">Figure&nbsp;<span>2.3</span></a> visualizes the heterogeneous gains when struggling students enroll (Regime 2): tutored students have a higher average gain (ATT = +9.74) than untutored students (ATU = +6.25), and the CATE line slopes clearly downward as prior preparation increases.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>st_df <span class="ot">&lt;-</span> students2 <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">group =</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(d_struggle <span class="sc">==</span> <span class="dv">1</span>, <span class="st">"Tutored (D = 1)"</span>, <span class="st">"Not tutored (D = 0)"</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                        <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Not tutored (D = 0)"</span>, <span class="st">"Tutored (D = 1)"</span>)))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>ate_val <span class="ot">&lt;-</span> <span class="fu">mean</span>(st_df<span class="sc">$</span>tau)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>att_val <span class="ot">&lt;-</span> <span class="fu">mean</span>(st_df<span class="sc">$</span>tau[st_df<span class="sc">$</span>d_struggle <span class="sc">==</span> <span class="dv">1</span>])</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>atu_val <span class="ot">&lt;-</span> <span class="fu">mean</span>(st_df<span class="sc">$</span>tau[st_df<span class="sc">$</span>d_struggle <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>p_dist <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(st_df, <span class="fu">aes</span>(<span class="at">x =</span> tau, <span class="at">fill =</span> group, <span class="at">color =</span> group, <span class="at">linetype =</span> group)) <span class="sc">+</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> atu_val, <span class="at">color =</span> col_indigo,    <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> ate_val, <span class="at">color =</span> col_jade,      <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">0.95</span>) <span class="sc">+</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> att_val, <span class="at">color =</span> col_vermilion, <span class="at">linetype =</span> <span class="st">"solid"</span>,  <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> atu_val <span class="sc">-</span> <span class="fl">0.5</span>, <span class="at">y =</span> <span class="fl">0.125</span>, <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"ATU</span><span class="sc">\n</span><span class="st">%+.2f"</span>, atu_val),</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> ate_val, <span class="at">y =</span> <span class="fl">0.150</span>, <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"ATE = %+.2f"</span>, ate_val),</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> att_val <span class="sc">+</span> <span class="fl">0.5</span>, <span class="at">y =</span> <span class="fl">0.125</span>, <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"ATT</span><span class="sc">\n</span><span class="st">%+.2f"</span>, att_val),</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values     =</span> <span class="fu">c</span>(<span class="st">"Not tutored (D = 0)"</span> <span class="ot">=</span> col_indigo, <span class="st">"Tutored (D = 1)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values    =</span> <span class="fu">c</span>(<span class="st">"Not tutored (D = 0)"</span> <span class="ot">=</span> col_indigo, <span class="st">"Tutored (D = 1)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Not tutored (D = 0)"</span> <span class="ot">=</span> <span class="st">"longdash"</span>, <span class="st">"Tutored (D = 1)"</span> <span class="ot">=</span> <span class="st">"solid"</span>)) <span class="sc">+</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.168</span>)) <span class="sc">+</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. Distribution of individual gains"</span>,</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Struggling students enroll more often and gain more (ATT &gt; ATE &gt; ATU)"</span>,</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">expression</span>(<span class="st">"Individual tutoring gain "</span> <span class="sc">*</span> tau[i] <span class="sc">*</span> <span class="st">" (exam points)"</span>),</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Density"</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>p_cate <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(st_df, <span class="fu">aes</span>(<span class="at">x =</span> prior_prep, <span class="at">y =</span> tau)) <span class="sc">+</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> group, <span class="at">shape =</span> group), <span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">size =</span> <span class="fl">1.4</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">color =</span> col_jade, <span class="at">fill =</span> col_jade, <span class="at">alpha =</span> <span class="fl">0.18</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> ate_val, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.75</span>, <span class="at">y =</span> ate_val <span class="sc">+</span> <span class="fl">3.2</span>, <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"Class ATE = +%0.2f pts"</span>, ate_val),</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">3.0</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Not tutored (D = 0)"</span> <span class="ot">=</span> col_indigo, <span class="st">"Tutored (D = 1)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Not tutored (D = 0)"</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">"Tutored (D = 1)"</span> <span class="ot">=</span> <span class="dv">17</span>)) <span class="sc">+</span></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. Conditional Average Treatment Effect (CATE)"</span>,</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Expected gain falls by 3.5 points per SD of prior preparation"</span>,</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Prior preparation (standardized Z)"</span>,</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="fu">expression</span>(<span class="st">"Individual tutoring gain "</span> <span class="sc">*</span> tau[i] <span class="sc">*</span> <span class="st">" (exam points)"</span>)</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>(p_dist <span class="sc">+</span> p_cate <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">"collect"</span>)) <span class="sc">&amp;</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-heterogeneity-tutoring" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-heterogeneity-tutoring-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-heterogeneity-tutoring-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;2.3: Heterogeneous tutoring gains in the simulated statistics class (N = 2,000 students). Panel A shows that when struggling students enroll at higher rates, the distribution of individual gains among tutored students (ATT) sits well above that of untutored students (ATU), with the class-wide ATE in between. Panel B shows the Conditional Average Treatment Effect (CATE) across prior preparation: tutoring boosts lower-preparation students far more than already-prepared students."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-heterogeneity-tutoring-1.png" class="img-fluid figure-img" width="3060"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-heterogeneity-tutoring-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.3: Heterogeneous tutoring gains in the simulated statistics class (N = 2,000 students). Panel A shows that when struggling students enroll at higher rates, the distribution of individual gains among tutored students (ATT) sits well above that of untutored students (ATU), with the class-wide ATE in between. Panel B shows the Conditional Average Treatment Effect (CATE) across prior preparation: tutoring boosts lower-preparation students far more than already-prepared students.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Now compare all three enrollment regimes side by side (<a href="#fig-three-term-decomp" class="quarto-xref">Figure&nbsp;<span>2.4</span></a>):</p>
+<ul>
+<li><strong>Random assignment.</strong> The observed gap is 7.81 points. Chance imbalance can separate it from this class’s ATE.</li>
+<li><strong>Regime 2 (Struggling students enroll):</strong> Because struggling students start further behind <em>and</em> benefit more from tutoring, we get a large negative baseline selection bias (-9.52) alongside a positive HTE bias (+1.78).</li>
+<li><strong>Selection on fit.</strong> The gap is 8.86 points. It differs from the ATT by the baseline gap of -0.62 points. That baseline gap averages zero across repeated samples.</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>decomp_long <span class="ot">&lt;-</span> regime_tbl <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Regime, <span class="st">`</span><span class="at">True ATE</span><span class="st">`</span>, <span class="st">`</span><span class="at">Baseline Bias</span><span class="st">`</span>, <span class="st">`</span><span class="at">HTE Bias</span><span class="st">`</span>, <span class="st">`</span><span class="at">Naive Diff</span><span class="st">`</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>Regime, <span class="at">names_to =</span> <span class="st">"Component"</span>, <span class="at">values_to =</span> <span class="st">"Value"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">Regime    =</span> <span class="fu">factor</span>(Regime, <span class="at">levels =</span> regime_tbl<span class="sc">$</span>Regime),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Component =</span> <span class="fu">factor</span>(Component, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"True ATE"</span>, <span class="st">"Baseline Bias"</span>, <span class="st">"HTE Bias"</span>, <span class="st">"Naive Diff"</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(decomp_long, <span class="fu">aes</span>(<span class="at">x =</span> Component, <span class="at">y =</span> Value, <span class="at">fill =</span> Component)) <span class="sc">+</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">mean</span>(students2<span class="sc">$</span>tau), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.58</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">ifelse</span>(<span class="fu">abs</span>(Value) <span class="sc">&lt;</span> .<span class="dv">05</span>, <span class="st">"0.0"</span>, <span class="fu">sprintf</span>(<span class="st">"%+.1f"</span>, Value)),</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>                <span class="at">vjust =</span> <span class="fu">ifelse</span>(Value <span class="sc">&gt;=</span> <span class="dv">0</span>, <span class="sc">-</span><span class="fl">0.45</span>, <span class="fl">1.35</span>)),</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.0</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>) <span class="sc">+</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> Regime) <span class="sc">+</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"ATE"</span>, <span class="st">"Baseline</span><span class="sc">\n</span><span class="st">bias"</span>, <span class="st">"HTE</span><span class="sc">\n</span><span class="st">bias"</span>, <span class="st">"Raw</span><span class="sc">\n</span><span class="st">gap"</span>)) <span class="sc">+</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"True ATE"</span>      <span class="ot">=</span> col_jade,</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"Baseline Bias"</span> <span class="ot">=</span> col_gold,</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"HTE Bias"</span>      <span class="ot">=</span> col_indigo,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"Naive Diff"</span>    <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">14</span>, <span class="fl">14.5</span>)) <span class="sc">+</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Breaking Down the Naive Difference Across Three Enrollment Regimes"</span>,</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">sprintf</span>(<span class="st">"Dashed line: class ATE = %.2f points"</span>, <span class="fu">mean</span>(students2<span class="sc">$</span>tau)),</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Exam points"</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="fl">8.4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-three-term-decomp" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-three-term-decomp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-three-term-decomp-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;2.4: All three rules use the same students. The baseline gap and selection on gains can have opposite signs."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-three-term-decomp-1.png" class="img-fluid figure-img" width="3060"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-three-term-decomp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.4: All three rules use the same students. The baseline gap and selection on gains can have opposite signs.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Repeating the course 500 times (<span class="math inline">\(N = 1{,}000\)</span> per class) confirms that these gaps are systematic properties of each enrollment mechanism rather than single-sample luck (<a href="#fig-mc-ch2" class="quarto-xref">Figure&nbsp;<span>2.5</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>n_reps <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>mc_ch2 <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="fu">seq_len</span>(n_reps), <span class="cf">function</span>(r) {</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  n_sim <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  z   <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_sim)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  eta <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_sim, <span class="dv">0</span>, <span class="fl">2.5</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  tau <span class="ot">&lt;-</span> <span class="fl">8.0</span> <span class="sc">-</span> <span class="fl">3.5</span> <span class="sc">*</span> z <span class="sc">+</span> eta</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  y0  <span class="ot">&lt;-</span> <span class="dv">74</span> <span class="sc">+</span> <span class="dv">10</span> <span class="sc">*</span> z <span class="sc">+</span> <span class="fu">rnorm</span>(n_sim, <span class="dv">0</span>, <span class="dv">5</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  y1  <span class="ot">&lt;-</span> y0 <span class="sc">+</span> tau</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  d1 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fl">0.50</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">1.5</span> <span class="sc">*</span> z))</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  d3 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fl">0.75</span> <span class="sc">*</span> eta))</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  est1 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d1 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d1 <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d1 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d1 <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  est2 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d2 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d2 <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d2 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d2 <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  est3 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d3 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d3 <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d3 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d3 <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">Scenario =</span> <span class="fu">c</span>(</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>      <span class="st">"1. Random assignment (targets ATE)"</span>,</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>      <span class="st">"2. Struggling students enroll (baseline + HTE bias)"</span>,</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>      <span class="st">"3. Sorting on learning-style fit (converges to ATT)"</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">Estimate =</span> <span class="fu">c</span>(est1, est2, est3)</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>mc_ch2_tbl <span class="ot">&lt;-</span> mc_ch2 <span class="sc">|&gt;</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Scenario) <span class="sc">|&gt;</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Mean Estimate</span><span class="st">`</span>          <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(Estimate), <span class="dv">2</span>),</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">SD</span><span class="st">`</span>                     <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sd</span>(Estimate), <span class="dv">2</span>),</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Gap vs. True ATE (+8.0)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(Estimate) <span class="sc">-</span> <span class="fl">8.0</span>, <span class="dv">2</span>),</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(mc_ch2_tbl, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"500-study Monte Carlo comparison across enrollment mechanisms (population ATE = +8.00 points)."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>500-study Monte Carlo comparison across enrollment mechanisms (population ATE = +8.00 points).</caption>
+<colgroup>
+<col style="width: 54%">
+<col style="width: 14%">
+<col style="width: 5%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Scenario</th>
+<th style="text-align: right;">Mean Estimate</th>
+<th style="text-align: right;">SD</th>
+<th style="text-align: right;">Gap vs.&nbsp;True ATE (+8.0)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. Random assignment (targets ATE)</td>
+<td style="text-align: right;">8.00</td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. Struggling students enroll (baseline + HTE bias)</td>
+<td style="text-align: right;">-0.74</td>
+<td style="text-align: right;">0.55</td>
+<td style="text-align: right;">-8.74</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. Sorting on learning-style fit (converges to ATT)</td>
+<td style="text-align: right;">9.48</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">1.48</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>mc_ch2 <span class="ot">&lt;-</span> mc_ch2 <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Scenario =</span> <span class="fu">factor</span>(Scenario, <span class="at">levels =</span> <span class="fu">c</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. Random assignment (targets ATE)"</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. Sorting on learning-style fit (converges to ATT)"</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. Struggling students enroll (baseline + HTE bias)"</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  )))</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mc_ch2, <span class="fu">aes</span>(<span class="at">x =</span> Estimate, <span class="at">fill =</span> Scenario, <span class="at">color =</span> Scenario, <span class="at">linetype =</span> Scenario)) <span class="sc">+</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">8.0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.95</span>) <span class="sc">+</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">8.0</span>, <span class="at">y =</span> <span class="fl">0.73</span>, <span class="at">label =</span> <span class="st">"True ATE = +8.0 pts"</span>,</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. Random assignment (targets ATE)"</span>                  <span class="ot">=</span> col_jade,</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. Sorting on learning-style fit (converges to ATT)"</span> <span class="ot">=</span> col_gold,</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. Struggling students enroll (baseline + HTE bias)"</span> <span class="ot">=</span> col_vermilion</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. Random assignment (targets ATE)"</span>                  <span class="ot">=</span> col_jade,</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. Sorting on learning-style fit (converges to ATT)"</span> <span class="ot">=</span> col_gold,</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. Struggling students enroll (baseline + HTE bias)"</span> <span class="ot">=</span> col_vermilion</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. Random assignment (targets ATE)"</span>                  <span class="ot">=</span> <span class="st">"solid"</span>,</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. Sorting on learning-style fit (converges to ATT)"</span> <span class="ot">=</span> <span class="st">"longdash"</span>,</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. Struggling students enroll (baseline + HTE bias)"</span> <span class="ot">=</span> <span class="st">"dotted"</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.82</span>)) <span class="sc">+</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"How Enrollment Mechanisms Shift the Naive Estimator (500 Simulations)"</span>,</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Vertical dashed line marks the population ATE (+8.0 points)"</span>,</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Simple difference-in-means estimate (exam points)"</span>,</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Density"</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">fill =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>), <span class="at">color =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-mc-ch2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mc-ch2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-mc-ch2-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;2.5: Across 500 classes of 1,000 students, random assignment centers the gap near the population ATE. Selection on fit and selection on prior preparation shift it in opposite directions."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-mc-ch2-1.png" class="img-fluid figure-img" width="2760"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mc-ch2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.5: Across 500 classes of 1,000 students, random assignment centers the gap near the population ATE. Selection on fit and selection on prior preparation shift it in opposite directions.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="two-quiet-assumptions-behind-y_i1-and-y_i0-sutva" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="two-quiet-assumptions-behind-y_i1-and-y_i0-sutva"><span class="header-section-number">2.4</span> Two Quiet Assumptions Behind <span class="math inline">\(Y_i(1)\)</span> and <span class="math inline">\(Y_i(0)\)</span>: SUTVA</h2>
+<p>Before moving on, notice one subtle thing we took for granted just by writing student <span class="math inline">\(i\)</span>’s potential outcomes as <span class="math inline">\(Y_i(1)\)</span> and <span class="math inline">\(Y_i(0)\)</span>. Donald Rubin (1980) grouped two necessary conditions under the <strong>Stable Unit Treatment Value Assumption (SUTVA)</strong>:</p>
+<div id="tbl-sutva" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sutva-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.3: The two components of SUTVA illustrated in the statistics tutoring classroom.
+</figcaption>
+<div aria-describedby="tbl-sutva-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component of SUTVA</th>
+<th style="text-align: left;">What it requires</th>
+<th style="text-align: left;">How it can fail in our tutoring class</th>
+<th style="text-align: left;">Direction of distortion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. No hidden variations (Consistency)</td>
+<td style="text-align: left;"><span class="math inline">\(D_i = 1\)</span> means one well-defined treatment (not a mix of very different versions).</td>
+<td style="text-align: left;">Half the tutored students get weekly 1-on-1 faculty coaching; the other half only get a two-page PDF summary.</td>
+<td style="text-align: left;"><span class="math inline">\(Y_i(1)\)</span> is ambiguous. The estimate averages two completely different interventions.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. No interference between units</td>
+<td style="text-align: left;">Student <span class="math inline">\(i\)</span>’s score depends only on <span class="math inline">\(D_i\)</span>, not on classmates’ treatment status (<span class="math inline">\(Y_i(D_1, \dots, D_N) = Y_i(D_i)\)</span>).</td>
+<td style="text-align: left;"><em>Positive spillover:</em> A tutored student shares tutoring notes with an untutored roommate. <em>Negative spillover:</em> Exams are graded on a strict curve so higher tutored scores push untutored grades down.</td>
+<td style="text-align: left;">If only untreated students benefit, the gap shrinks. If only their grades fall, it widens. The direction depends on who is affected.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>To check SUTVA, ask two questions. Does <span class="math inline">\(D_i = 1\)</span> mean the same intervention for everyone? Could treating one person affect someone in the control group? When spillovers are likely within schools or cities, researchers can randomize <strong>entire clusters</strong>, as we will see in Chapter 4.</p>
+</section>
+<section id="identification-vs.-estimation-and-internal-vs.-external-validity" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="identification-vs.-estimation-and-internal-vs.-external-validity"><span class="header-section-number">2.5</span> Identification vs.&nbsp;Estimation, and Internal vs.&nbsp;External Validity</h2>
+<p>To keep causal language sharp across the rest of the book, separate two pairs of concepts that applied studies frequently blur (<a href="#tbl-validity" class="quarto-xref">Table&nbsp;<span>2.4</span></a>):</p>
+<div id="tbl-validity" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-validity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.4: Fundamental methodological distinctions in applied causal inference.
+</figcaption>
+<div aria-describedby="tbl-validity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Distinction</th>
+<th style="text-align: left;">First concept</th>
+<th style="text-align: left;">Second concept</th>
+<th style="text-align: left;">Practical takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Identification and estimation</td>
+<td style="text-align: left;">Identification asks whether the observable population distribution and the assumptions uniquely determine the target.</td>
+<td style="text-align: left;">Estimation asks how to use a sample to calculate a value and quantify its uncertainty.</td>
+<td style="text-align: left;">A larger sample cannot supply missing identifying assumptions.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Internal vs.&nbsp;External Validity</td>
+<td style="text-align: left;">Internal validity: Did our study recover the true causal effect <em>for the studied sample</em> (e.g., an unbiased ATT)?</td>
+<td style="text-align: left;">External validity: Does that causal effect generalize to <em>other students, campuses, or universal mandates</em>?</td>
+<td style="text-align: left;">An unbiased ATT for voluntary enrollees can still mislead if extrapolated to mandatory tutoring.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="chapter-summary" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="chapter-summary"><span class="header-section-number">2.6</span> Chapter Summary</h2>
+<ul>
+<li>When treatment effects vary across individuals, we must state clearly which summary we want: <strong>ATE</strong> (everyone), ATT (treated units), ATU (untreated units), or CATE(<span class="math inline">\(x\)</span>) (a defined subgroup). Always remember <span class="math inline">\(\text{ATE} = \pi \cdot \text{ATT} + (1 - \pi) \cdot \text{ATU}\)</span>.</li>
+<li>The complete decomposition of a naive difference in means is True ATE + Baseline Selection Bias + <span class="math inline">\((1 - \pi)(\text{ATT} - \text{ATU})\)</span>. Even when population baseline selection bias is zero, sorting on expected gains separates ATT from ATE.</li>
+<li>Writing potential outcomes as <span class="math inline">\(Y_i(D_i)\)</span> implicitly assumes <strong>SUTVA</strong>: a consistent, well-defined treatment and no spillovers across units.</li>
+<li><strong>Identification</strong> asks whether our assumptions link data to the target estimand in principle; estimation addresses finite-sample precision. In Chapter 3, we introduce Directed Acyclic Graphs (DAGs) to visualize causal assumptions and distinguish good controls from bad controls.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Practice Exercises (Try It Yourself in R)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Verify the weighted-average identity:</strong> Using <code>students2</code> and <code>d_struggle</code>, calculate <code>pi &lt;- mean(students2$d_struggle)</code>, <code>att</code>, and <code>atu</code>, and confirm that <code>pi * att + (1 - pi) * atu</code> equals <code>mean(students2$tau)</code>.</li>
+<li><strong>Flip sorting on gains:</strong> In <code>sim-heterogeneous-students</code>, change <code>plogis(0.75 * fit_eta)</code> to <code>plogis(-0.75 * fit_eta)</code> so that students who benefit <em>less</em> from tutoring enroll more often. How does the sign of HTE bias <code>(1 - pi) * (att - atu)</code> change?</li>
+<li><strong>Compute subgroup CATEs:</strong> Split <code>students2</code> into <code>prior_prep &lt; 0</code> (below-average preparation) and <code>prior_prep &gt;= 0</code> (above-average preparation), compute the exact true CATE in each half, and verify that under <code>d_rct</code>, separate treated-minus-control comparisons recover both subgroup CATEs.</li>
+<li><strong>Spillovers from sharing notes.</strong> How much would the randomized gap shrink if half the untutored students borrowed notes and gained 3 points? Find the untutored students with <code>idx &lt;- which(students2$d_rct == 0)</code> and select half with <code>borrow &lt;- sample(idx, length(idx) %/% 2)</code>. Copy <code>y0_spill &lt;- students2$y0</code>, update <code>y0_spill[borrow] &lt;- y0_spill[borrow] + 3</code>, and compare the gaps before and after sharing.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check your reasoning
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For exercise 1 use the unrounded group means. The weighted average must equal 7.96. In exercise 2 a negative coefficient on fit makes larger gains less common among participants, so the selection-on-gains term tends to be negative.</p>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  var path = window.location.pathname;
+
+  // Translated heading slugs differ. Only carry stable figure/table anchors.
+
+  var hash = /^#(fig|tbl)-/.test(location.hash) ? location.hash : "";
+
+  var isKo = /\/ko(\/|$)/.test(path);
+
+
+
+  var enHref, koHref;
+
+  if (isKo) {
+
+    enHref = path.replace(/\/ko(\/|$)/, "/");
+
+    koHref = path;
+
+  } else {
+
+    var baseMatch = path.match(/^(.*\/(?:practical-causal-inference-r|_book))\//);
+
+    if (baseMatch) {
+
+      var base = baseMatch[1];
+
+      var rest = path.slice(base.length);
+
+      koHref = base + "/ko" + rest;
+
+    } else {
+
+      koHref = "/ko" + (path.startsWith("/") ? path : "/" + path);
+
+    }
+
+    enHref = path;
+
+  }
+
+
+
+  var nav = document.createElement("div");
+
+  nav.className = "lang-switch-bar";
+
+  nav.setAttribute("role", "navigation");
+
+  nav.setAttribute("aria-label", "Language switch");
+
+  nav.innerHTML =
+
+    '<a class="lang-btn' + (isKo ? "" : " active") + '" href="' + enHref + hash + '">English</a>' +
+
+    '<a class="lang-btn' + (isKo ? " active" : "") + '" href="' + koHref + hash + '">한글</a>';
+
+
+
+  nav.querySelector(".active").setAttribute("aria-current", "page");
+
+  document.body.appendChild(nav);
+
+
+
+  // Keep a short chapter label beside the menu at narrow widths.
+
+  const crumbs = document.querySelector(".quarto-secondary-nav .quarto-page-breadcrumbs");
+
+  if (crumbs) {
+
+    const number = document.querySelector("main h1 .chapter-number")?.textContent.trim();
+
+    const shortTitle = document.createElement("span");
+
+    shortTitle.className = "compact-chapter";
+
+    shortTitle.textContent = number
+
+      ? (isKo ? "제" + number + "장" : "Chapter " + number)
+
+      : /\/copyright\.html$/.test(path)
+
+        ? (isKo ? "저작권" : "Copyright")
+
+        : (isKo ? "머리말" : "Preface");
+
+    crumbs.append(shortTitle);
+
+  }
+
+
+
+  // Keep overflow local to wide tables, including those generated by kable.
+
+  document.querySelectorAll("main table.table").forEach(function (table) {
+
+    const frame = document.createElement("div");
+
+    frame.className = "table-scroll";
+
+    table.before(frame);
+
+    frame.append(table);
+
+    const update = function () {
+
+      const wide = frame.scrollWidth > frame.clientWidth + 1;
+
+      frame.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        frame.tabIndex = 0;
+
+        frame.setAttribute("role", "region");
+
+        frame.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 표" : "Horizontally scrollable table");
+
+      } else {
+
+        frame.removeAttribute("tabindex");
+
+        frame.removeAttribute("role");
+
+        frame.removeAttribute("aria-label");
+
+      }
+
+    };
+
+    const resize = new ResizeObserver(update);
+
+    resize.observe(frame);
+
+    resize.observe(table);
+
+  });
+
+
+
+  // Enable horizontal scrolling on math only when an expression actually overflows horizontally.
+
+  var mathRaf = 0;
+
+  var updateWideMath = function () {
+
+    mathRaf = 0;
+
+    document.querySelectorAll("main.content .math.display").forEach(function (el) {
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var available = el.clientWidth;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        el.tabIndex = 0;
+
+        el.setAttribute("role", "region");
+
+        el.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 수식" : "Horizontally scrollable equation");
+
+      } else {
+
+        el.removeAttribute("tabindex");
+
+        el.removeAttribute("role");
+
+        el.removeAttribute("aria-label");
+
+      }
+
+    });
+
+
+
+    document.querySelectorAll("main.content .math.inline").forEach(function (el) {
+
+      if (el.closest("table")) {
+
+        el.classList.remove("is-wide");
+
+        return;
+
+      }
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var host = el.closest("p, li, .callout-body, figcaption") || el.parentElement;
+
+      if (!host) return;
+
+      var style = window.getComputedStyle(host);
+
+      var pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+
+      var available = host.clientWidth - pad;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+    });
+
+  };
+
+
+
+  var scheduleMathUpdate = function () {
+
+    if (!mathRaf) mathRaf = window.requestAnimationFrame(updateWideMath);
+
+  };
+
+
+
+  var mainEl = document.querySelector("main.content");
+
+  if (mainEl) {
+
+    new ResizeObserver(scheduleMathUpdate).observe(mainEl);
+
+    new MutationObserver(function (mutations) {
+
+      for (var i = 0; i < mutations.length; i++) {
+
+        if (mutations[i].addedNodes.length) {
+
+          scheduleMathUpdate();
+
+          break;
+
+        }
+
+      }
+
+    }).observe(mainEl, { childList: true, subtree: true });
+
+  }
+
+  if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+
+    window.MathJax.startup.promise.then(scheduleMathUpdate);
+
+  }
+
+  if (document.fonts && document.fonts.ready) {
+
+    document.fonts.ready.then(scheduleMathUpdate);
+
+  }
+
+  window.addEventListener("load", scheduleMathUpdate);
+
+  scheduleMathUpdate();
+
+});
+
+</script>
+
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/idlhy0218\.github\.io\/practical-causal-inference-r\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/01_causal_questions_and_selection_bias.html" class="pagination-link" aria-label="Causal Questions and Selection Bias">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Causal Questions and Selection Bias</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/03_causal_dags.html" class="pagination-link" aria-label="Causal Diagrams (DAGs) and Bad Controls">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Causal Diagrams (DAGs) and Bad Controls</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Heeyoung Lee · <a href="../copyright.html">Copyright and terms of use</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

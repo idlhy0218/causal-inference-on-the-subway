@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; Matching, Propensity Scores, and Weighting – Causal Inference on the Subway</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/07_instrumental_variables.html" rel="next">
+<link href="../chapters/05_regression_and_ovb.html" rel="prev">
+<link href="../assets/logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b52ab07651434f4a620d4e18a8481c78.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/04_randomized_experiments.html">Part II. Experiments and Conditioning on Observables</a></li><li class="breadcrumb-item"><a href="../chapters/06_matching_and_ipw.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Matching, Propensity Scores, and Weighting</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/logo.png" alt="Causal Inference on the Subway — a subway train above an open book with two diverging arrows" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo.png" alt="Causal Inference on the Subway — a subway train above an open book with two diverging arrows" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Causal Inference on the Subway</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I. Foundations of Causal Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01_causal_questions_and_selection_bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Causal Questions and Selection Bias</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02_potential_outcomes_and_estimands.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Potential Outcomes and Causal Estimands</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03_causal_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Causal Diagrams (DAGs) and Bad Controls</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II. Experiments and Conditioning on Observables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04_randomized_experiments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Randomized Controlled Trials</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05_regression_and_ovb.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regression, Omitted Variable Bias, and the FWL Theorem</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06_matching_and_ipw.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Matching, Propensity Scores, and Weighting</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III. Quasi-Experimental Designs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07_instrumental_variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Instrumental Variables and Local Average Treatment Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08_panel_and_fixed_effects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Panel Data and Fixed Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09_difference_in_differences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Difference-in-Differences and Event Studies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10_staggered_did.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Staggered Difference-in-Differences and Modern Estimators</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11_synthetic_control.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Synthetic Control Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12_regression_discontinuity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regression Discontinuity Designs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../copyright.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Copyright and terms of use</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#exact-matching-distance-matching-and-the-curse-of-dimensionality" id="toc-exact-matching-distance-matching-and-the-curse-of-dimensionality" class="nav-link active" data-scroll-target="#exact-matching-distance-matching-and-the-curse-of-dimensionality"><span class="header-section-number">6.1</span> Exact Matching, Distance Matching, and the Curse of Dimensionality</a>
+  <ul class="collapse">
+  <li><a href="#finding-matches-for-three-attendees" id="toc-finding-matches-for-three-attendees" class="nav-link" data-scroll-target="#finding-matches-for-three-attendees"><span class="header-section-number">6.1.1</span> Finding matches for three attendees</a></li>
+  <li><a href="#why-exact-matching-breaks-down-the-curse-of-dimensionality" id="toc-why-exact-matching-breaks-down-the-curse-of-dimensionality" class="nav-link" data-scroll-target="#why-exact-matching-breaks-down-the-curse-of-dimensionality"><span class="header-section-number">6.1.2</span> Why Exact Matching Breaks Down: The Curse of Dimensionality</a></li>
+  </ul></li>
+  <li><a href="#propensity-scores-and-positivity-common-support" id="toc-propensity-scores-and-positivity-common-support" class="nav-link" data-scroll-target="#propensity-scores-and-positivity-common-support"><span class="header-section-number">6.2</span> Propensity Scores and Positivity (Common Support)</a>
+  <ul class="collapse">
+  <li><a href="#positivity-common-support-overlap-you-cannot-match-what-does-not-exist" id="toc-positivity-common-support-overlap-you-cannot-match-what-does-not-exist" class="nav-link" data-scroll-target="#positivity-common-support-overlap-you-cannot-match-what-does-not-exist"><span class="header-section-number">6.2.1</span> Positivity (Common Support / Overlap): You Cannot Match What Does Not Exist</a></li>
+  </ul></li>
+  <li><a href="#inverse-probability-weighting-ipw-and-balance-diagnostics" id="toc-inverse-probability-weighting-ipw-and-balance-diagnostics" class="nav-link" data-scroll-target="#inverse-probability-weighting-ipw-and-balance-diagnostics"><span class="header-section-number">6.3</span> Inverse Probability Weighting (IPW) and Balance Diagnostics</a>
+  <ul class="collapse">
+  <li><a href="#from-a-7.8-year-gap-to-a-three-year-gap" id="toc-from-a-7.8-year-gap-to-a-three-year-gap" class="nav-link" data-scroll-target="#from-a-7.8-year-gap-to-a-three-year-gap"><span class="header-section-number">6.3.1</span> From a 7.8-year gap to a three-year gap</a></li>
+  <li><a href="#checking-balance-after-adjustment" id="toc-checking-balance-after-adjustment" class="nav-link" data-scroll-target="#checking-balance-after-adjustment"><span class="header-section-number">6.3.2</span> Checking balance after adjustment</a></li>
+  </ul></li>
+  <li><a href="#doubly-robust-estimation-aipw" id="toc-doubly-robust-estimation-aipw" class="nav-link" data-scroll-target="#doubly-robust-estimation-aipw"><span class="header-section-number">6.4</span> Doubly robust estimation (AIPW)</a>
+  <ul class="collapse">
+  <li><a href="#what-if-one-model-is-wrong" id="toc-what-if-one-model-is-wrong" class="nav-link" data-scroll-target="#what-if-one-model-is-wrong"><span class="header-section-number">6.4.1</span> What if one model is wrong?</a></li>
+  <li><a href="#applied-reference-r-and-stata-equivalents-for-matching-and-weighting" id="toc-applied-reference-r-and-stata-equivalents-for-matching-and-weighting" class="nav-link" data-scroll-target="#applied-reference-r-and-stata-equivalents-for-matching-and-weighting"><span class="header-section-number">6.4.2</span> Applied Reference: R and Stata Equivalents for Matching and Weighting</a></li>
+  </ul></li>
+  <li><a href="#what-if-an-important-cause-goes-unmeasured" id="toc-what-if-an-important-cause-goes-unmeasured" class="nav-link" data-scroll-target="#what-if-an-important-cause-goes-unmeasured"><span class="header-section-number">6.5</span> What if an important cause goes unmeasured?</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary"><span class="header-section-number">6.6</span> Chapter Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/04_randomized_experiments.html">Part II. Experiments and Conditioning on Observables</a></li><li class="breadcrumb-item"><a href="../chapters/06_matching_and_ipw.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Matching, Propensity Scores, and Weighting</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Matching, Propensity Scores, and Weighting</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Who would make a credible comparison for a college attendee from a low-income family? If the only nonattendees in the data come from much wealthier families, fitting a curve cannot supply the missing comparisons.</p>
+<p>We keep the college and lifespan question from Chapter 5 and generate new samples. Start by finding a neighbor for each attendee. Then use weights to make two groups comparable. The final section combines weighting with an outcome model.</p>
+<p>The exercises use the core packages. The optional command reference introduces <code>MatchIt</code>, <code>WeightIt</code>, <code>cobalt</code> and <code>AIPW</code>.</p>
+<section id="exact-matching-distance-matching-and-the-curse-of-dimensionality" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="exact-matching-distance-matching-and-the-curse-of-dimensionality"><span class="header-section-number">6.1</span> Exact Matching, Distance Matching, and the Curse of Dimensionality</h2>
+<p>The intuition behind <strong>matching</strong> is the oldest idea in observational science: if you want to know how much longer a college attendee lived because of college, find a nonattendee who entered adulthood with the exact same pre-college background <span class="math inline">\(X_i\)</span> and compare their lifespans directly.</p>
+<p>Suppose we want to estimate the <strong>ATT</strong> (average longevity gain among college attendees). For each college attendee <span class="math inline">\(i\)</span> (<span class="math inline">\(D_i = 1\)</span>), matching imputes their missing counterfactual lifespan <span class="math inline">\(\hat{Y}_i(0)\)</span> using the observed lifespan of the closest nonattendee <span class="math inline">\(j(i)\)</span> (<span class="math inline">\(D_j = 0\)</span>) in covariate space:</p>
+<p><span class="math display">\[\widehat{\text{ATT}}_{\text{match}} = \frac{1}{N_1} \sum_{i: D_i = 1} \Bigl(Y_i - Y_{j(i)}\Bigr)\]</span></p>
+<p>Each chunk in this formula has a direct meaning in our cohort:</p>
+<ul>
+<li><strong><span class="math inline">\(Y_i\)</span> (observed college lifespan):</strong> The actual lifespan of college attendee <span class="math inline">\(i\)</span>.</li>
+<li><strong><span class="math inline">\(Y_{j(i)}\)</span> (matched neighbor’s lifespan):</strong> The observed lifespan of the nonattendee <span class="math inline">\(j(i)\)</span> whose pre-college SES and childhood health sit closest to person <span class="math inline">\(i\)</span>, serving as person <span class="math inline">\(i\)</span>’s imputed counterfactual <span class="math inline">\(\hat{Y}_i(0)\)</span>.</li>
+<li><strong>Averaging over <span class="math inline">\(N_1\)</span> attendees:</strong> Because we pair every treated person with a control twin, simple 1-to-1 matching estimates the ATT; matching control units to treated twins as well recovers the ATE.</li>
+</ul>
+<section id="finding-matches-for-three-attendees" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="finding-matches-for-three-attendees"><span class="header-section-number">6.1.1</span> Finding matches for three attendees</h3>
+<p>The background scores for T1, T2 and T3 are −0.4, 0.6 and 1.4. The five nonattendees C1 through C5 score −1.6, −0.5, 0.1, 0.5 and 1.5 in that order. Higher scores indicate more favorable circumstances. For each attendee minimize <span class="math inline">\(|X_i-X_j|\)</span>. Who is closest to T2? Check your choices against <a href="#tbl-hand-calc-ch6" class="quarto-xref">Table&nbsp;<span>6.1</span></a>.</p>
+<div id="tbl-hand-calc-ch6" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hand-calc-ch6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.1: Closest pairs. The shaded values are observed lifespans of matches, used to estimate missing outcomes.
+</figcaption>
+<div aria-describedby="tbl-hand-calc-ch6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Attendee</th>
+<th style="text-align: center;"><span class="math inline">\(X_i\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(Y_i\)</span></th>
+<th style="text-align: center;">Match</th>
+<th style="text-align: center;"><span class="math inline">\(X_{j(i)}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\hat Y_i(0)\)</span></th>
+<th style="text-align: center;">Gap (years)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">T1</td>
+<td style="text-align: center;">-0.4</td>
+<td style="text-align: center;">77.0</td>
+<td style="text-align: center;">C2</td>
+<td style="text-align: center;">-0.5</td>
+<td style="text-align: center;"><span class="cf-cell">74.0</span></td>
+<td style="text-align: center;">+3.0 yrs</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">T2</td>
+<td style="text-align: center;">+0.6</td>
+<td style="text-align: center;">81.5</td>
+<td style="text-align: center;">C4</td>
+<td style="text-align: center;">+0.5</td>
+<td style="text-align: center;"><span class="cf-cell">78.0</span></td>
+<td style="text-align: center;">+3.5 yrs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">T3</td>
+<td style="text-align: center;">+1.4</td>
+<td style="text-align: center;">84.5</td>
+<td style="text-align: center;">C5</td>
+<td style="text-align: center;">+1.5</td>
+<td style="text-align: center;"><span class="cf-cell">82.0</span></td>
+<td style="text-align: center;">+2.5 yrs</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The three paired differences average to <span class="math inline">\(\widehat{\text{ATT}}_{\text{match}} = (3.0 + 3.5 + 2.5)/3 = \mathbf{+3.0}\)</span> years. C1 (<span class="math inline">\(X=-1.6\)</span>) and C3 (<span class="math inline">\(X=0.1\)</span>) are left out because neither is the closest match for any attendee.</p>
+</section>
+<section id="why-exact-matching-breaks-down-the-curse-of-dimensionality" class="level3" data-number="6.1.2">
+<h3 data-number="6.1.2" class="anchored" data-anchor-id="why-exact-matching-breaks-down-the-curse-of-dimensionality"><span class="header-section-number">6.1.2</span> Why Exact Matching Breaks Down: The Curse of Dimensionality</h3>
+<p>Panel A of <a href="#fig-matching-visual" class="quarto-xref">Figure&nbsp;<span>6.1</span></a> links people with similar family socioeconomic status and childhood health. How much harder would it be to match on parental education, parental health, region and birth year as well?</p>
+<p>With three categories for each of <span class="math inline">\(k\)</span> covariates, there are <span class="math inline">\(3^k\)</span> possible combinations. Two covariates give nine combinations, but ten give 59,049. If 2,000 people are spread across many of these combinations, few cells will contain both attendees and nonattendees. This is the <strong>curse of dimensionality</strong> (panel B).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Panel A: 2D nearest-neighbor matching visualization (mini cohort of 45)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>mini_m <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">id   =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">45</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">ses  =</span> <span class="fu">rnorm</span>(<span class="dv">45</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">hlth =</span> <span class="fu">rnorm</span>(<span class="dv">45</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">d    =</span> <span class="fu">rbinom</span>(<span class="dv">45</span>, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fl">0.7</span> <span class="sc">*</span> ses <span class="sc">+</span> <span class="fl">0.7</span> <span class="sc">*</span> hlth))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>tr_pts <span class="ot">&lt;-</span> <span class="fu">filter</span>(mini_m, d <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>ct_pts <span class="ot">&lt;-</span> <span class="fu">filter</span>(mini_m, d <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Euclidean nearest neighbor with replacement for clean visual clarity</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>pairs_df <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(tr_pts)), <span class="cf">function</span>(i) {</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  dists <span class="ot">&lt;-</span> <span class="fu">sqrt</span>((ct_pts<span class="sc">$</span>ses <span class="sc">-</span> tr_pts<span class="sc">$</span>ses[i])<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> (ct_pts<span class="sc">$</span>hlth <span class="sc">-</span> tr_pts<span class="sc">$</span>hlth[i])<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  j <span class="ot">&lt;-</span> <span class="fu">which.min</span>(dists)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">x =</span> tr_pts<span class="sc">$</span>ses[i], <span class="at">y =</span> tr_pts<span class="sc">$</span>hlth[i], <span class="at">xend =</span> ct_pts<span class="sc">$</span>ses[j], <span class="at">yend =</span> ct_pts<span class="sc">$</span>hlth[j])</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>mini_plot <span class="ot">&lt;-</span> mini_m <span class="sc">|&gt;</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Group =</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, <span class="st">"College (D = 1)"</span>, <span class="st">"No college (D = 0)"</span>),</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>                        <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"No college (D = 0)"</span>, <span class="st">"College (D = 1)"</span>)))</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>p_nn <span class="ot">&lt;-</span> <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="at">data =</span> pairs_df, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> y, <span class="at">xend =</span> xend, <span class="at">yend =</span> yend),</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>               <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> mini_plot, <span class="fu">aes</span>(<span class="at">x =</span> ses, <span class="at">y =</span> hlth, <span class="at">color =</span> Group, <span class="at">shape =</span> Group), <span class="at">size =</span> <span class="fl">3.1</span>) <span class="sc">+</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"No college (D = 0)"</span> <span class="ot">=</span> col_indigo, <span class="st">"College (D = 1)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"No college (D = 0)"</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">"College (D = 1)"</span> <span class="ot">=</span> <span class="dv">17</span>)) <span class="sc">+</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. Nearest-Neighbor Matching in 2D"</span>,</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Jade lines link each attendee to their nearest match"</span>,</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Family SES (standardized)"</span>,</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Childhood health (standardized)"</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Panel B: Curse of dimensionality simulation (N = 2,000, k = 1..10 3-level covariates)</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>n_cd <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>cov_mat <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">10</span>, <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"L"</span>, <span class="st">"M"</span>, <span class="st">"H"</span>), n_cd, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>d_cd    <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_cd, <span class="dv">1</span>, <span class="fl">0.5</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>cd_df <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="cf">function</span>(k) {</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  keys <span class="ot">&lt;-</span> <span class="fu">apply</span>(cov_mat[, <span class="dv">1</span><span class="sc">:</span>k, <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="dv">1</span>, paste, <span class="at">collapse =</span> <span class="st">"_"</span>)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>  ctrl_keys <span class="ot">&lt;-</span> <span class="fu">unique</span>(keys[d_cd <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>  match_rate <span class="ot">&lt;-</span> <span class="fu">mean</span>(keys[d_cd <span class="sc">==</span> <span class="dv">1</span>] <span class="sc">%in%</span> ctrl_keys)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">k =</span> k, <span class="at">match_rate =</span> match_rate)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>p_curse <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(cd_df, <span class="fu">aes</span>(<span class="at">x =</span> k, <span class="at">y =</span> match_rate)) <span class="sc">+</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> col_vermilion, <span class="at">linewidth =</span> <span class="fl">1.15</span>) <span class="sc">+</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> col_vermilion, <span class="at">size =</span> <span class="fl">3.1</span>) <span class="sc">+</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.4</span>, <span class="at">y =</span> <span class="fl">0.30</span>,</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"3^k distinct cells:</span><span class="sc">\n</span><span class="st">k = 3 -&gt; 27 cells</span><span class="sc">\n</span><span class="st">k = 8 -&gt; 6,561 cells"</span>,</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>,</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.15</span>) <span class="sc">+</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">+</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="dv">1</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">1.05</span>)) <span class="sc">+</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. The Curse of Dimensionality (N = 2,000)"</span>,</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Exact matches vanish rapidly as covariates accumulate"</span>,</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Number of 3-category pre-college covariates (k)"</span>,</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Share of attendees with an exact match"</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>p_nn <span class="sc">+</span> p_curse</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-matching-visual" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-matching-visual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="06_matching_and_ipw_files/figure-html/fig-matching-visual-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;6.1: Visualizing nearest-neighbor matching and the curse of dimensionality. Panel A displays 1-to-1 nearest-neighbor matching in two dimensions (Family SES and Childhood Health) on a 45-person subsample: jade segments link each college attendee (vermilion triangle) to their closest nonattendee twin (indigo circle). Panel B demonstrates the curse of dimensionality in a cohort of N = 2,000: as the number of 3-level covariates increases from 1 to 10, the share of college attendees with an exact nonattendee match collapses from 100% to nearly 0%."><img src="06_matching_and_ipw_files/figure-html/fig-matching-visual-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-matching-visual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.1: Visualizing nearest-neighbor matching and the curse of dimensionality. Panel A displays 1-to-1 nearest-neighbor matching in two dimensions (Family SES and Childhood Health) on a 45-person subsample: jade segments link each college attendee (vermilion triangle) to their closest nonattendee twin (indigo circle). Panel B demonstrates the curse of dimensionality in a cohort of N = 2,000: as the number of 3-level covariates increases from 1 to 10, the share of college attendees with an exact nonattendee match collapses from 100% to nearly 0%.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="propensity-scores-and-positivity-common-support" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="propensity-scores-and-positivity-common-support"><span class="header-section-number">6.2</span> Propensity Scores and Positivity (Common Support)</h2>
+<p>How can we balance 10 covariates simultaneously without falling into the curse of dimensionality? Paul Rosenbaum and Donald Rubin (1983) discovered a remarkably practical shortcut centered on the <strong>propensity score</strong>—each individual’s predicted probability of attending college given all observed pre-college covariates:</p>
+<p><span class="math display">\[e(X_i) = P(D_i = 1 \mid X_i)\]</span></p>
+<p>Think of <span class="math inline">\(e(X_i)\)</span> like a weather forecast for college enrollment: it takes everything we know about a teenager <em>before</em> college (family SES, childhood health, parental health, high-school grades, neighborhood, and more) and summarizes all of those traits into <strong>one single probability between 0 and 1</strong>. A teenager with <span class="math inline">\(e(X_i) = 0.80\)</span> has a background where 80% of similar peers attend college; a teenager with <span class="math inline">\(e(X_i) = 0.20\)</span> has a background where only 20% do.</p>
+<p>Their <strong>Propensity Score Balancing Theorem</strong> states that if Conditional Independence holds given the full covariate vector <span class="math inline">\(X_i\)</span>, then it <em>also</em> holds given the single scalar number <span class="math inline">\(e(X_i)\)</span>:</p>
+<p><span class="math display">\[(Y_i(1), Y_i(0)) \perp\!\!\!\perp D_i \mid X_i \quad \Longrightarrow \quad (Y_i(1), Y_i(0)) \perp\!\!\!\perp D_i \mid e(X_i)\]</span></p>
+<p>At first glance, this theorem often surprises beginners: <em>“Wait, two completely different teenagers can have the exact same 60% college probability for totally different reasons! How can matching on one number possibly balance 10 separate background traits?”</em></p>
+<p>Picture two teenagers who both have <span class="math inline">\(e(X_i) = 0.60\)</span>:</p>
+<ul>
+<li><strong>Mia</strong> comes from a high-SES household with average childhood health, giving her a 60% chance of attending college.</li>
+<li><strong>Ethan</strong> comes from a low-SES household with exceptional childhood health and strong high-school grades, also giving him a 60% chance of attending college.</li>
+</ul>
+<p>Individually, Mia and Ethan are certainly not identical twins. Now zoom out to a slice of 1,000 teenagers who all share <span class="math inline">\(e(X_i) = 0.60\)</span>—say, 500 Mia-type teenagers and 500 Ethan-type teenagers. Because <em>everyone</em> in this slice has the same 60% probability of attending college, about 60% of Mia-type teenagers (300) attend college and 40% (200) do not; likewise, about 60% of Ethan-type teenagers (300) attend college and 40% (200) do not. Look at the resulting group mix inside the <span class="math inline">\(e(X) = 0.60\)</span> slice:</p>
+<ul>
+<li><strong>College attendees (600 people):</strong> 300 Mia-type (50%) and 300 Ethan-type (50%).</li>
+<li><strong>Non-attendees (400 people):</strong> 200 Mia-type (50%) and 200 Ethan-type (50%).</li>
+</ul>
+<p>At a true score of 0.60 both groups have the same expected mix of backgrounds. The balance is a property of groups. In a finite sample, especially when we estimate the scores, we still need to check each covariate.</p>
+<section id="positivity-common-support-overlap-you-cannot-match-what-does-not-exist" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="positivity-common-support-overlap-you-cannot-match-what-does-not-exist"><span class="header-section-number">6.2.1</span> Positivity (Common Support / Overlap): You Cannot Match What Does Not Exist</h3>
+<p>A score summarizes many characteristics, but the data must still contain usable comparisons. For the ATE, <strong>positivity</strong> means that at every background profile in the target population, either attendance decision is possible.</p>
+<p><span class="math display">\[0 &lt; P(D_i = 1 \mid X_i) &lt; 1 \quad \text{for every } X_i\]</span></p>
+<p>Suppose 99 of 100 students with similar backgrounds attend college. The one nonattendee has an ATE weight of <span class="math inline">\(1/(1-0.99)=100\)</span>. Whether that student lives to 58 or 95 makes a large difference to the estimated mean lifespan without college. Where one group is nearly absent, we have little evidence about its potential outcome (<a href="#fig-pscore-overlap" class="quarto-xref">Figure&nbsp;<span>6.2</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>n_ov <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>x1_ov <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_ov); x2_ov <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_ov)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Healthy overlap vs. Severe overlap violation</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>ps_good <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fl">0.7</span> <span class="sc">*</span> x1_ov <span class="sc">+</span> <span class="fl">0.6</span> <span class="sc">*</span> x2_ov)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>d_good  <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_ov, <span class="dv">1</span>, ps_good)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>ps_bad  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fl">2.4</span> <span class="sc">*</span> x1_ov <span class="sc">+</span> <span class="fl">2.2</span> <span class="sc">*</span> x2_ov)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>d_bad   <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_ov, <span class="dv">1</span>, ps_bad)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>make_mirror_df <span class="ot">&lt;-</span> <span class="cf">function</span>(ps, d, panel_name) {</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  bins <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.05</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  h1 <span class="ot">&lt;-</span> <span class="fu">hist</span>(ps[d <span class="sc">==</span> <span class="dv">1</span>], <span class="at">breaks =</span> bins, <span class="at">plot =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  h0 <span class="ot">&lt;-</span> <span class="fu">hist</span>(ps[d <span class="sc">==</span> <span class="dv">0</span>], <span class="at">breaks =</span> bins, <span class="at">plot =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tibble</span>(<span class="at">mid =</span> h1<span class="sc">$</span>mids, <span class="at">count =</span>  h1<span class="sc">$</span>counts, <span class="at">Group =</span> <span class="st">"College (D = 1)"</span>,    <span class="at">Panel =</span> panel_name),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tibble</span>(<span class="at">mid =</span> h0<span class="sc">$</span>mids, <span class="at">count =</span> <span class="sc">-</span>h0<span class="sc">$</span>counts, <span class="at">Group =</span> <span class="st">"No college (D = 0)"</span>, <span class="at">Panel =</span> panel_name)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>mirror_all <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">make_mirror_df</span>(ps_good, d_good, <span class="st">"A. Healthy Overlap (Common Support)"</span>),</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">make_mirror_df</span>(ps_bad,  d_bad,  <span class="st">"B. Severe Overlap Violation (Extreme Selection)"</span>)</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Panel =</span> <span class="fu">factor</span>(Panel, <span class="at">levels =</span> <span class="fu">c</span>(</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"A. Healthy Overlap (Common Support)"</span>,</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"B. Severe Overlap Violation (Extreme Selection)"</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  )))</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mirror_all, <span class="fu">aes</span>(<span class="at">x =</span> mid, <span class="at">y =</span> count, <span class="at">fill =</span> Group)) <span class="sc">+</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="dv">0</span>, <span class="at">xmax =</span> <span class="fl">0.05</span>, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>, <span class="at">fill =</span> <span class="st">"#FBF3E2"</span>, <span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="fl">0.95</span>, <span class="at">xmax =</span> <span class="fl">1.0</span>, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>, <span class="at">fill =</span> <span class="st">"#FBF3E2"</span>, <span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.044</span>, <span class="at">color =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.25</span>) <span class="sc">+</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> Panel) <span class="sc">+</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> abs) <span class="sc">+</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"College (D = 1)"</span> <span class="ot">=</span> col_vermilion, <span class="st">"No college (D = 0)"</span> <span class="ot">=</span> col_indigo)) <span class="sc">+</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Propensity Score Overlap Diagnostics (Mirrored Histograms)"</span>,</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Shading marks scores below 0.05 or above 0.95"</span>,</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Simulated propensity score e(X)"</span>,</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Number of individuals"</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>  theme_book</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-pscore-overlap" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pscore-overlap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="06_matching_and_ipw_files/figure-html/fig-pscore-overlap-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;6.2: Bars count attendees above the axis and nonattendees below. At the extremes of panel B, one group has very few observations. Each sample has 2,000 people."><img src="06_matching_and_ipw_files/figure-html/fig-pscore-overlap-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pscore-overlap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.2: Bars count attendees above the axis and nonattendees below. At the extremes of panel B, one group has very few observations. Each sample has 2,000 people.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key Point: Always Inspect Overlap Before Estimating Effects
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In panel B, every person has some chance of either outcome of the enrollment decision. Even so, some bins have very few observations in one group. A cutoff such as 0.05 is a diagnostic choice. Removing observations changes the population to which the estimate applies.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="inverse-probability-weighting-ipw-and-balance-diagnostics" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="inverse-probability-weighting-ipw-and-balance-diagnostics"><span class="header-section-number">6.3</span> Inverse Probability Weighting (IPW) and Balance Diagnostics</h2>
+<p>Matching pairs similar individuals together, which often means leaving unmatched observations out of the comparison. <strong>Inverse Probability Weighting (IPW)</strong> takes a different approach: it keeps the <em>entire</em> cohort and assigns every person a weight equal to the inverse of their probability of ending up in the treatment group they <em>actually</em> experienced:</p>
+<p><span class="math display">\[
+w_i^{\text{ATE}} =
+\begin{cases}
+\dfrac{1}{e(X_i)} &amp; \text{if } D_i = 1 \quad \text{(college attendee)} \\[8pt]
+\dfrac{1}{1 - e(X_i)} &amp; \text{if } D_i = 0 \quad \text{(nonattendee)}
+\end{cases}
+\]</span></p>
+<p>How many people does each college attendee represent in two groups with different attendance rates?</p>
+<ul>
+<li><strong>20% attendance.</strong> Of 100 students from low-income families, 20 attend college. Each receives a weight of <span class="math inline">\(1/0.20=5\)</span>, so their weights sum to <span class="math inline">\(20\times5=100\)</span>.</li>
+<li><strong>80% attendance.</strong> Of 100 students from high-income families, 80 attend college. Each receives a smaller weight of <span class="math inline">\(1/0.80=1.25\)</span>, giving the same sum of <span class="math inline">\(80\times1.25=100\)</span>.</li>
+</ul>
+<p>With the correct weights, the two weighted groups have the same distribution of measured background characteristics in expectation. Check the balance in the sample.</p>
+<section id="from-a-7.8-year-gap-to-a-three-year-gap" class="level3" data-number="6.3.1">
+<h3 data-number="6.3.1" class="anchored" data-anchor-id="from-a-7.8-year-gap-to-a-three-year-gap"><span class="header-section-number">6.3.1</span> From a 7.8-year gap to a three-year gap</h3>
+<p>Let us watch IPW eliminate selection bias step by step on a 200-person cohort made of 100 Low-SES and 100 High-SES youths (<a href="#tbl-hand-calc-ipw" class="quarto-xref">Table&nbsp;<span>6.2</span></a>). Suppose the <strong>true college effect is +3.0 years</strong> in both strata: Low-SES youths live 74 years without college and 77 years with college, while High-SES youths live 82 years without college and 85 years with college.</p>
+<div id="tbl-hand-calc-ipw" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hand-calc-ipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.2: Complete step-by-step IPW calculation on a 200-person cohort (true ATE = +3.0 years). Reweighting replaces the skewed 20/80 vs.&nbsp;80/20 composition with an exact 50/50 split in both arms, collapsing the biased +7.8-year raw gap down to the true +3.0-year causal effect.
+</figcaption>
+<div aria-describedby="tbl-hand-calc-ipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">SES Stratum</th>
+<th style="text-align: center;">Raw College (<span class="math inline">\(D = 1\)</span>)</th>
+<th style="text-align: center;">Raw Non-College (<span class="math inline">\(D = 0\)</span>)</th>
+<th style="text-align: center;">Propensity <span class="math inline">\(e(X)\)</span></th>
+<th style="text-align: center;">IPW Weight (<span class="math inline">\(D = 1\)</span> / <span class="math inline">\(D = 0\)</span>)</th>
+<th style="text-align: center;">Sum of weights (<span class="math inline">\(D = 1\)</span> / <span class="math inline">\(D = 0\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Low SES (<span class="math inline">\(N = 100\)</span>)</td>
+<td style="text-align: center;">20 (avg 77 yrs)</td>
+<td style="text-align: center;">80 (avg 74 yrs)</td>
+<td style="text-align: center;">0.20</td>
+<td style="text-align: center;">5.00 / 1.25</td>
+<td style="text-align: center;">100 / 100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">High SES (<span class="math inline">\(N = 100\)</span>)</td>
+<td style="text-align: center;">80 (avg 85 yrs)</td>
+<td style="text-align: center;">20 (avg 82 yrs)</td>
+<td style="text-align: center;">0.80</td>
+<td style="text-align: center;">1.25 / 5.00</td>
+<td style="text-align: center;">100 / 100</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total / Mean</td>
+<td style="text-align: center;">100 (raw 83.4 yrs)</td>
+<td style="text-align: center;">100 (raw 75.6 yrs)</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">200 (81.0 yrs) / 200 (78.0 yrs)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Trace the three arithmetic steps straight from <a href="#tbl-hand-calc-ipw" class="quarto-xref">Table&nbsp;<span>6.2</span></a>:</p>
+<ol type="1">
+<li><strong>Unweighted comparison.</strong> Among the 100 college attendees (20 Low SES, 80 High SES), the raw mean lifespan is <span class="math inline">\((20 \times 77 + 80 \times 85) / 100 = 8{,}340 / 100 = \mathbf{83.4}\)</span> <strong>years</strong>. Among the 100 nonattendees (80 Low SES, 20 High SES), the raw mean lifespan is <span class="math inline">\((80 \times 74 + 20 \times 82) / 100 = 7{,}560 / 100 = \mathbf{75.6}\)</span> years. Subtracting gives <span class="math inline">\(83.4 - 75.6 = \mathbf{+7.8}\)</span> years, overstating the true +3.0-year effect by +4.8 years purely because High-SES youths dominate the college arm!</li>
+<li><strong>Build the reweighted balanced arms:</strong> Multiply each person by their IPW weight. In the college arm, Low SES scales from <span class="math inline">\(20\)</span> to <span class="math inline">\(20 \times 5.00 = 100\)</span> weighted individuals and High SES scales from <span class="math inline">\(80\)</span> to <span class="math inline">\(80 \times 1.25 = 100\)</span> weighted individuals (total weight = 200; exact 50/50 SES split!). In the non-college arm, Low SES scales from <span class="math inline">\(80\)</span> to <span class="math inline">\(80 \times 1.25 = 100\)</span> and High SES scales from <span class="math inline">\(20\)</span> to <span class="math inline">\(20 \times 5.00 = 100\)</span> (total weight = 200; exact 50/50 SES split!).</li>
+<li><strong>Compute the weighted averages:</strong> Using those balanced weights, the weighted college mean is <span class="math inline">\((100 \times 77 + 100 \times 85) / 200 = \mathbf{81.0}\)</span> years, and the weighted non-college mean is <span class="math inline">\((100 \times 74 + 100 \times 82) / 200 = \mathbf{78.0}\)</span> years. Subtracting gives <span class="math inline">\(81.0 - 78.0 = \mathbf{+3.0}\)</span> years, recovering the true ATE to the exact decimal! Each arm has a weight sum of 200. We still observed only 200 distinct people.</li>
+</ol>
+<p>In real datasets, we replace the unknown <span class="math inline">\(e(X_i)\)</span> with estimated propensity scores <span class="math inline">\(\hat{e}(X_i)\)</span> (for example, from logistic regression). Writing Step 3 in general notation gives the standard normalized (<strong>Hájek</strong>) IPW estimator of the ATE:</p>
+<p><span class="math display">\[\hat{\tau}_{\text{IPW}} = \frac{\sum_{i=1}^{N} \dfrac{D_i Y_i}{\hat{e}(X_i)}}{\sum_{i=1}^{N} \dfrac{D_i}{\hat{e}(X_i)}} - \frac{\sum_{i=1}^{N} \dfrac{(1 - D_i) Y_i}{1 - \hat{e}(X_i)}}{\sum_{i=1}^{N} \dfrac{1 - D_i}{1 - \hat{e}(X_i)}}\]</span></p>
+<p>Despite the stacked fractions, this formula is literally the exact Step 3 weighted-mean difference we just performed by hand:</p>
+<ul>
+<li>First fraction (weighted college average, 81.0 years above): Sums each college attendee’s lifespan <span class="math inline">\(Y_i\)</span> multiplied by their weight <span class="math inline">\(1/\hat{e}(X_i)\)</span> (<span class="math inline">\(100 \times 77 + 100 \times 85 = 16{,}200\)</span>), then divides by the sum of treated weights (<span class="math inline">\(100 + 100 = 200\)</span>).</li>
+<li>Second fraction (weighted non-college average, 78.0 years above): Sums each nonattendee’s lifespan <span class="math inline">\(Y_i\)</span> multiplied by their weight <span class="math inline">\(1/(1 - \hat{e}(X_i))\)</span> (<span class="math inline">\(100 \times 74 + 100 \times 82 = 15{,}600\)</span>), then divides by the sum of control weights (<span class="math inline">\(100 + 100 = 200\)</span>).</li>
+</ul>
+<p>Normalizing by each arm’s weight sum keeps its mean on the lifespan scale. A few very large weights can still dominate that mean.</p>
+</section>
+<section id="checking-balance-after-adjustment" class="level3" data-number="6.3.2">
+<h3 data-number="6.3.2" class="anchored" data-anchor-id="checking-balance-after-adjustment"><span class="header-section-number">6.3.2</span> Checking balance after adjustment</h3>
+<p>In a new sample of 2,000, attendance depends on SES, childhood health and parental health measured before college. Lifespan depends nonlinearly on the first two. We set the attendance effect to three years. To target the ATE we match in both directions, allowing reuse of neighbors. Count both directions in the balance check, too (<a href="#fig-love-plot-ipw" class="quarto-xref">Figure&nbsp;<span>6.3</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>n_ipw <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>ipw_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">id   =</span> <span class="dv">1</span><span class="sc">:</span>n_ipw,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">ses  =</span> <span class="fu">rnorm</span>(n_ipw),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">hlth =</span> <span class="fu">rnorm</span>(n_ipw),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">parent_health =</span> <span class="fu">rnorm</span>(n_ipw)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># True propensity score (healthy overlap)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_true =</span> <span class="fu">plogis</span>(<span class="fl">0.75</span> <span class="sc">*</span> ses <span class="sc">+</span> <span class="fl">0.65</span> <span class="sc">*</span> hlth <span class="sc">+</span> <span class="fl">0.45</span> <span class="sc">*</span> parent_health),</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">d      =</span> <span class="fu">rbinom</span>(n_ipw, <span class="dv">1</span>, p_true),</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Nonlinear baseline lifespan (concave diminishing returns to SES &amp; health)</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">y0     =</span> <span class="dv">78</span> <span class="sc">+</span> <span class="fl">1.4</span> <span class="sc">*</span> ses <span class="sc">-</span> <span class="fl">1.8</span> <span class="sc">*</span> <span class="fu">pmax</span>(<span class="sc">-</span>ses, <span class="dv">0</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>             <span class="fl">2.2</span> <span class="sc">*</span> hlth <span class="sc">-</span> <span class="fl">1.2</span> <span class="sc">*</span> <span class="fu">pmax</span>(<span class="sc">-</span>hlth, <span class="dv">0</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fl">1.8</span> <span class="sc">*</span> parent_health <span class="sc">+</span> <span class="fu">rnorm</span>(n_ipw, <span class="dv">0</span>, <span class="fl">5.0</span>),</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">y1     =</span> y0 <span class="sc">+</span> <span class="fl">3.0</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">y      =</span> <span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, y1, y0)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Estimate propensity score via logistic regression</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>ps_fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(d <span class="sc">~</span> ses <span class="sc">+</span> hlth <span class="sc">+</span> parent_health, <span class="at">family =</span> binomial, <span class="at">data =</span> ipw_df)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>ipw_df <span class="ot">&lt;-</span> ipw_df <span class="sc">|&gt;</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">e_hat =</span> <span class="fu">predict</span>(ps_fit, <span class="at">type =</span> <span class="st">"response"</span>),</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">w_ate =</span> <span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, <span class="dv">1</span> <span class="sc">/</span> e_hat, <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> e_hat))</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="co"># 1-to-1 nearest-neighbor propensity-score matching (with replacement, for ATE)</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>tr_idx <span class="ot">&lt;-</span> <span class="fu">which</span>(ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>ct_idx <span class="ot">&lt;-</span> <span class="fu">which</span>(ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>matched_ct_for_tr <span class="ot">&lt;-</span> <span class="fu">sapply</span>(tr_idx, <span class="cf">function</span>(i) ct_idx[<span class="fu">which.min</span>(<span class="fu">abs</span>(ipw_df<span class="sc">$</span>e_hat[ct_idx] <span class="sc">-</span> ipw_df<span class="sc">$</span>e_hat[i]))])</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>matched_tr_for_ct <span class="ot">&lt;-</span> <span class="fu">sapply</span>(ct_idx, <span class="cf">function</span>(j) tr_idx[<span class="fu">which.min</span>(<span class="fu">abs</span>(ipw_df<span class="sc">$</span>e_hat[tr_idx] <span class="sc">-</span> ipw_df<span class="sc">$</span>e_hat[j]))])</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Matched ATE (matching both directions)</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>est_match_ate <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">c</span>(</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>  ipw_df<span class="sc">$</span>y[tr_idx] <span class="sc">-</span> ipw_df<span class="sc">$</span>y[matched_ct_for_tr],</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>  ipw_df<span class="sc">$</span>y[matched_tr_for_ct] <span class="sc">-</span> ipw_df<span class="sc">$</span>y[ct_idx]</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Hajek IPW estimate</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>est_ipw <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(ipw_df<span class="sc">$</span>y[ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>], ipw_df<span class="sc">$</span>w_ate[ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>           <span class="fu">weighted.mean</span>(ipw_df<span class="sc">$</span>y[ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>], ipw_df<span class="sc">$</span>w_ate[ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="co"># Weighted &amp; matched SMD helper</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>w_smd <span class="ot">&lt;-</span> <span class="cf">function</span>(x, d, <span class="at">w =</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">length</span>(x))) {</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>  m1 <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(x[d <span class="sc">==</span> <span class="dv">1</span>], w[d <span class="sc">==</span> <span class="dv">1</span>]); m0 <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(x[d <span class="sc">==</span> <span class="dv">0</span>], w[d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>  s1 <span class="ot">&lt;-</span> <span class="fu">sd</span>(x[d <span class="sc">==</span> <span class="dv">1</span>]); s0 <span class="ot">&lt;-</span> <span class="fu">sd</span>(x[d <span class="sc">==</span> <span class="dv">0</span>]) <span class="co"># Standardize by raw pooled SD for fair comparison</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>  (m1 <span class="sc">-</span> m0) <span class="sc">/</span> <span class="fu">sqrt</span>((s1<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> s0<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>covs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">ses =</span> <span class="st">"Family SES"</span>, <span class="at">hlth =</span> <span class="st">"Childhood health"</span>, <span class="at">parent_health =</span> <span class="st">"Parental health"</span>, <span class="at">ses2 =</span> <span class="st">"SES squared (nonlinear)"</span>)</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>ipw_df <span class="ot">&lt;-</span> ipw_df <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">ses2 =</span> ses<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="co"># Matched dataset (both matching directions for ATE balance)</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>m_samp <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>  ipw_df[tr_idx, ], ipw_df[matched_ct_for_tr, ],</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>  ipw_df[ct_idx, ], ipw_df[matched_tr_for_ct, ]</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(est_match_ate,</span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(m_samp, <span class="fu">mean</span>(y[d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(y[d <span class="sc">==</span> <span class="dv">0</span>])))))</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>bal_comp <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a>  <span class="at">Covariate  =</span> <span class="fu">unname</span>(covs),</span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>  <span class="at">Unadjusted =</span> <span class="fu">sapply</span>(<span class="fu">names</span>(covs), \(v) <span class="fu">w_smd</span>(ipw_df[[v]], ipw_df<span class="sc">$</span>d)),</span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">PS Match</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sapply</span>(<span class="fu">names</span>(covs), \(v) {</span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>    s_raw <span class="ot">&lt;-</span> <span class="fu">sqrt</span>((<span class="fu">var</span>(ipw_df[[v]][ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">+</span> <span class="fu">var</span>(ipw_df[[v]][ipw_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>])) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>    (<span class="fu">mean</span>(m_samp[[v]][m_samp<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(m_samp[[v]][m_samp<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>])) <span class="sc">/</span> s_raw</span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>  }),</span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>  <span class="at">IPW        =</span> <span class="fu">sapply</span>(<span class="fu">names</span>(covs), \(v) <span class="fu">w_smd</span>(ipw_df[[v]], ipw_df<span class="sc">$</span>d, ipw_df<span class="sc">$</span>w_ate))</span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>  bal_comp <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="sc">-</span>Covariate, <span class="sc">~</span> <span class="fu">sprintf</span>(<span class="st">"%+.3f"</span>, .x))),</span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">"Covariate balance (Standardized Mean Difference) before adjustment, after PS matching, and after IPW (N = 2,000)."</span></span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Covariate balance (Standardized Mean Difference) before adjustment, after PS matching, and after IPW (N = 2,000).</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Covariate</th>
+<th style="text-align: right;">Unadjusted</th>
+<th style="text-align: right;">PS Match</th>
+<th style="text-align: right;">IPW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Family SES</td>
+<td style="text-align: right;">+0.577</td>
+<td style="text-align: right;">-0.018</td>
+<td style="text-align: right;">+0.007</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Childhood health</td>
+<td style="text-align: right;">+0.466</td>
+<td style="text-align: right;">-0.026</td>
+<td style="text-align: right;">-0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Parental health</td>
+<td style="text-align: right;">+0.340</td>
+<td style="text-align: right;">+0.072</td>
+<td style="text-align: right;">+0.019</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SES squared (nonlinear)</td>
+<td style="text-align: right;">+0.010</td>
+<td style="text-align: right;">-0.040</td>
+<td style="text-align: right;">+0.010</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>bal_long <span class="ot">&lt;-</span> bal_comp <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>Covariate, <span class="at">names_to =</span> <span class="st">"Method"</span>, <span class="at">values_to =</span> <span class="st">"SMD"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">Covariate =</span> <span class="fu">factor</span>(Covariate, <span class="at">levels =</span> <span class="fu">rev</span>(<span class="fu">unname</span>(covs))),</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">Method    =</span> <span class="fu">factor</span>(Method, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Unadjusted"</span>, <span class="st">"PS Match"</span>, <span class="st">"IPW"</span>))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>p_love_ch6 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(bal_long, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">abs</span>(SMD), <span class="at">y =</span> Covariate, <span class="at">color =</span> Method, <span class="at">shape =</span> Method)) <span class="sc">+</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="dv">0</span>, <span class="at">xmax =</span> <span class="fl">0.10</span>, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>, <span class="at">fill =</span> <span class="st">"#EBF5F1"</span>, <span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">0.10</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.1</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> .<span class="dv">52</span>, <span class="at">orientation =</span> <span class="st">"y"</span>)) <span class="sc">+</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.115</span>, <span class="at">y =</span> <span class="fl">0.65</span>, <span class="at">label =</span> <span class="st">"Target: |SMD| &lt; 0.10"</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade) <span class="sc">+</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Unadjusted"</span> <span class="ot">=</span> col_vermilion, <span class="st">"PS Match"</span> <span class="ot">=</span> col_gold, <span class="st">"IPW"</span> <span class="ot">=</span> col_jade)) <span class="sc">+</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Unadjusted"</span> <span class="ot">=</span> <span class="dv">17</span>, <span class="st">"PS Match"</span> <span class="ot">=</span> <span class="dv">15</span>, <span class="st">"IPW"</span> <span class="ot">=</span> <span class="dv">16</span>)) <span class="sc">+</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.70</span>)) <span class="sc">+</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. Covariate Balance Love Plot"</span>,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Compare each marker with the 0.10 threshold"</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Absolute Standardized Mean Difference |SMD|"</span>,</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="cn">NULL</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>w_plot_df <span class="ot">&lt;-</span> ipw_df <span class="sc">|&gt;</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Group =</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, <span class="st">"College: 1 / e(X)"</span>, <span class="st">"No college: 1 / (1 - e(X))"</span>),</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>                        <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"No college: 1 / (1 - e(X))"</span>, <span class="st">"College: 1 / e(X)"</span>)))</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>p_weights <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(w_plot_df, <span class="fu">aes</span>(<span class="at">x =</span> e_hat, <span class="at">y =</span> w_ate, <span class="at">color =</span> Group, <span class="at">shape =</span> Group)) <span class="sc">+</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.35</span>, <span class="at">size =</span> <span class="fl">1.6</span>) <span class="sc">+</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.50</span>, <span class="at">y =</span> <span class="fl">14.5</span>,</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Near 0 or 1:</span><span class="sc">\n</span><span class="st">weights spike sharply!"</span>,</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion,</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#FCEEEB"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"No college: 1 / (1 - e(X))"</span> <span class="ot">=</span> col_indigo, <span class="st">"College: 1 / e(X)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"No college: 1 / (1 - e(X))"</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">"College: 1 / e(X)"</span> <span class="ot">=</span> <span class="dv">17</span>)) <span class="sc">+</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">18</span>)) <span class="sc">+</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. IPW Weights Across Propensity Scores"</span>,</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Low-probability choices carry more weight"</span>,</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Estimated propensity score e(X)"</span>,</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Individual IPW weight (w)"</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>p_love_ch6 <span class="sc">+</span> p_weights</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-love-plot-ipw" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-love-plot-ipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="06_matching_and_ipw_files/figure-html/fig-love-plot-ipw-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;6.3: The Love plot compares absolute standardized differences before adjustment, after two-way matching and after IPW. The second panel shows why rare enrollment choices carry large weights."><img src="06_matching_and_ipw_files/figure-html/fig-love-plot-ipw-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-love-plot-ipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.3: The Love plot compares absolute standardized differences before adjustment, after two-way matching and after IPW. The second panel shows why rare enrollment choices carry large weights.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Matching estimates 2.93 years and IPW estimates 3.01 years. Here we can compare both to three years. With real data we can inspect balance and extreme weights, but the true effect is unknown.</p>
+</section>
+</section>
+<section id="doubly-robust-estimation-aipw" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="doubly-robust-estimation-aipw"><span class="header-section-number">6.4</span> Doubly robust estimation (AIPW)</h2>
+<p>Suppose we predict each person’s lifespan with and without college and average the differences. What if the model overpredicts lifespan for low-income students who enroll by two years on average?</p>
+<p><strong>Augmented inverse probability weighting (AIPW)</strong> uses the difference between observed and predicted lifespan, called the residual. If 20% of low-income students enroll, each enrollee receives weight <span class="math inline">\(1/0.20=5\)</span>. The errors observed for 20 enrollees then inform the correction for all 100 low-income students.</p>
+<p>How do the residuals for enrollees and nonenrollees enter the estimate?</p>
+<p><span class="math display">\[
+\begin{aligned}
+\hat{\tau}_{\text{AIPW}} &amp;= \frac{1}{N}\sum_{i=1}^{N} (g_i + r_i) \\
+g_i &amp;= \hat{\mu}_1(X_i)-\hat{\mu}_0(X_i) \\
+r_i &amp;= \frac{D_i(Y_i-\hat{\mu}_1(X_i))}{\hat{e}(X_i)}
+       - \frac{(1-D_i)(Y_i-\hat{\mu}_0(X_i))}{1-\hat{e}(X_i)}
+\end{aligned}
+\]</span></p>
+<p>Read the first line as an average over all <span class="math inline">\(N\)</span> people. Each contributes a predicted gain <span class="math inline">\(g_i\)</span> and a correction <span class="math inline">\(r_i\)</span>.</p>
+<ul>
+<li><span class="math inline">\(g_i\)</span> subtracts the predicted lifespan without attendance, <span class="math inline">\(\hat\mu_0(X_i)\)</span>, from the prediction with attendance, <span class="math inline">\(\hat\mu_1(X_i)\)</span>. Fit a separate regression in each group.</li>
+<li><span class="math inline">\(r_i\)</span> uses the residual (actual lifespan minus predicted lifespan) for whichever treatment state person <span class="math inline">\(i\)</span> actually experienced. For attendees (<span class="math inline">\(D_i = 1\)</span>), only the first fraction is active, adding the residual weighted by <span class="math inline">\(1/\hat e(X_i)\)</span>. For nonattendees (<span class="math inline">\(D_i = 0\)</span>), only the second fraction is active, subtracting the residual weighted by <span class="math inline">\(1/(1-\hat e(X_i))\)</span>. If we predicted too short a lifespan without college (<span class="math inline">\(Y_i - \hat\mu_0(X_i) &gt; 0\)</span>), we overstated the college gain in <span class="math inline">\(g_i\)</span> and need to lower it.</li>
+</ul>
+<section id="what-if-one-model-is-wrong" class="level3" data-number="6.4.1">
+<h3 data-number="6.4.1" class="anchored" data-anchor-id="what-if-one-model-is-wrong"><span class="header-section-number">6.4.1</span> What if one model is wrong?</h3>
+<p>Return to the 200 people in <a href="#tbl-hand-calc-ipw" class="quarto-xref">Table&nbsp;<span>6.2</span></a> (100 low-SES youth living 74 years without college and 77 with college; 100 high-SES youth living 82 without college and 85 with college; each group gains 3 years). Consider two opposite modeling errors (<a href="#tbl-hand-calc-aipw" class="quarto-xref">Table&nbsp;<span>6.3</span></a>).</p>
+<ol type="1">
+<li><strong>Scenario A (wrong outcome model, right propensity score):</strong> Suppose the outcome regression predicts 79 years for low-SES attendees instead of 77, while getting the other three cells right (74, 85, and 82). The initial predicted gains <span class="math inline">\(g_i\)</span> are 5 years for the 100 low-SES youth and 3 years for the 100 high-SES youth, averaging <span class="math inline">\((100 \times 5 + 100 \times 3)/200 = +4.0\)</span> years—one year too high. Now the audit term <span class="math inline">\(r_i\)</span> steps in: in the three accurate cells residuals average zero, while the 20 observed low-SES attendees average a residual of <span class="math inline">\(77 - 79 = -2\)</span> years. Multiplying by their correct IPW weight of <span class="math inline">\(1/0.20 = 5\)</span> scales those 20 attendees to represent all 100 low-SES peers: <span class="math inline">\(20 \times (-2) \times 5 / 200 = -1.0\)</span> year. Adding the two parts pulls the estimate from <span class="math inline">\(+4.0\)</span> back to <span class="math inline">\(+3.0\)</span> years.</li>
+<li><strong>Scenario B (right outcome model, wrong propensity score):</strong> Now flip the error. Suppose a misspecified propensity model ignores SES and assigns everyone <span class="math inline">\(\hat{e}(X_i) = 0.50\)</span> (weight <span class="math inline">\(2\)</span>), while the outcome regression fits all four group means (77, 74, 85, and 82). Then <span class="math inline">\(g_i\)</span> already averages <span class="math inline">\(+3.0\)</span> years, and the residual <span class="math inline">\(Y_i - \hat\mu_d(X_i)\)</span> averages zero in every subgroup. Multiplying zero average residuals by the wrong weight leaves the correction at <span class="math inline">\(0.0\)</span> years, so AIPW stays at <span class="math inline">\(+3.0\)</span> years.</li>
+</ol>
+<div id="tbl-hand-calc-aipw" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hand-calc-aipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.3: Two safety-net calculations for the same 200 people. Because the group means are known here, the average residual correction can be verified directly.
+</figcaption>
+<div aria-describedby="tbl-hand-calc-aipw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Scenario</th>
+<th style="text-align: left;">Modeling error</th>
+<th style="text-align: center;">Initial estimate (<span class="math inline">\(\bar{g}\)</span>)</th>
+<th style="text-align: center;">Residual correction (<span class="math inline">\(\bar{r}\)</span>)</th>
+<th style="text-align: center;">AIPW (<span class="math inline">\(\bar{g} + \bar{r}\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Scenario A (Outcome wrong, PS right)</td>
+<td style="text-align: left;">Predicts low-SES college as 79 yrs (true 77)</td>
+<td style="text-align: center;"><span class="math inline">\(+4.0\)</span> yrs</td>
+<td style="text-align: center;"><span class="math inline">\(20 \times (-2) \times 5 / 200 = -1.0\)</span> yr</td>
+<td style="text-align: center;"><span class="math inline">\(+3.0\)</span> yrs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Scenario B (Outcome right, PS wrong)</td>
+<td style="text-align: left;">Ignores SES; sets <span class="math inline">\(\hat{e} = 0.50\)</span> for all</td>
+<td style="text-align: center;"><span class="math inline">\(+3.0\)</span> yrs</td>
+<td style="text-align: center;"><span class="math inline">\(0.0\)</span> yrs (zero mean residuals)</td>
+<td style="text-align: center;"><span class="math inline">\(+3.0\)</span> yrs</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>With conditional independence, adequate overlap and regular estimation conditions, AIPW is <strong>consistent</strong> if either the propensity model or both outcome regressions are correctly specified. This means the estimate approaches the target as the sample grows. Any one sample can miss it. In a new simulation, dropping the squared SES term creates a model error. Predict which estimate will shift before inspecting <a href="#fig-dr-monte-carlo" class="quarto-xref">Figure&nbsp;<span>6.4</span></a>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># New nonlinear DGP (bounded SES x1 in [-2, 2] for clean positivity; both PS and Y depend on x1^2)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>run_dr_world <span class="ot">&lt;-</span> <span class="cf">function</span>(world_label, <span class="at">n_sim =</span> <span class="dv">1200</span>, <span class="at">outcome_right =</span> <span class="cn">FALSE</span>, <span class="at">ps_right =</span> <span class="cn">TRUE</span>) {</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  x1 <span class="ot">&lt;-</span> <span class="fu">runif</span>(n_sim, <span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  x2 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_sim, <span class="dv">0</span>, <span class="fl">0.8</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  d  <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">0.9</span> <span class="sc">+</span> <span class="fl">0.45</span> <span class="sc">*</span> x1 <span class="sc">+</span> <span class="fl">0.65</span> <span class="sc">*</span> x1<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.4</span> <span class="sc">*</span> x2))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  y0 <span class="ot">&lt;-</span> <span class="dv">74</span> <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> x1 <span class="sc">+</span> <span class="fl">2.2</span> <span class="sc">*</span> x1<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fl">2.0</span> <span class="sc">*</span> x2 <span class="sc">+</span> <span class="fu">rnorm</span>(n_sim, <span class="dv">0</span>, <span class="fl">3.8</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  y  <span class="ot">&lt;-</span> y0 <span class="sc">+</span> <span class="fl">3.0</span> <span class="sc">*</span> d</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x1 =</span> x1, <span class="at">x2 =</span> x2, <span class="at">x1_sq =</span> x1<span class="sc">^</span><span class="dv">2</span>, <span class="at">d =</span> d, <span class="at">y =</span> y)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  fml_y  <span class="ot">&lt;-</span> <span class="cf">if</span> (outcome_right) y <span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x1_sq <span class="cf">else</span> y <span class="sc">~</span> x1 <span class="sc">+</span> x2</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  fml_ps <span class="ot">&lt;-</span> <span class="cf">if</span> (ps_right)      d <span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x1_sq <span class="cf">else</span> d <span class="sc">~</span> x1 <span class="sc">+</span> x2</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Outcome regression (g-computation)</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  mu1_hat <span class="ot">&lt;-</span> <span class="fu">predict</span>(<span class="fu">lm</span>(fml_y, <span class="at">data =</span> <span class="fu">filter</span>(df, d <span class="sc">==</span> <span class="dv">1</span>)), <span class="at">newdata =</span> df)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  mu0_hat <span class="ot">&lt;-</span> <span class="fu">predict</span>(<span class="fu">lm</span>(fml_y, <span class="at">data =</span> <span class="fu">filter</span>(df, d <span class="sc">==</span> <span class="dv">0</span>)), <span class="at">newdata =</span> df)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  est_reg <span class="ot">&lt;-</span> <span class="fu">mean</span>(mu1_hat <span class="sc">-</span> mu0_hat)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Propensity score + Hajek IPW</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  e_hat <span class="ot">&lt;-</span> <span class="fu">pmin</span>(<span class="fu">pmax</span>(<span class="fu">predict</span>(<span class="fu">glm</span>(fml_ps, <span class="at">family =</span> binomial, <span class="at">data =</span> df), <span class="at">type =</span> <span class="st">"response"</span>), <span class="fl">0.02</span>), <span class="fl">0.98</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  w1 <span class="ot">&lt;-</span> df<span class="sc">$</span>d <span class="sc">/</span> e_hat</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  w0 <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> df<span class="sc">$</span>d) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> e_hat)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  est_ipw <span class="ot">&lt;-</span> <span class="fu">sum</span>(w1 <span class="sc">*</span> df<span class="sc">$</span>y) <span class="sc">/</span> <span class="fu">sum</span>(w1) <span class="sc">-</span> <span class="fu">sum</span>(w0 <span class="sc">*</span> df<span class="sc">$</span>y) <span class="sc">/</span> <span class="fu">sum</span>(w0)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  <span class="co"># AIPW (Doubly Robust)</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  psi_aipw <span class="ot">&lt;-</span> (mu1_hat <span class="sc">-</span> mu0_hat) <span class="sc">+</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>              (df<span class="sc">$</span>d <span class="sc">*</span> (df<span class="sc">$</span>y <span class="sc">-</span> mu1_hat) <span class="sc">/</span> e_hat) <span class="sc">-</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>              ((<span class="dv">1</span> <span class="sc">-</span> df<span class="sc">$</span>d) <span class="sc">*</span> (df<span class="sc">$</span>y <span class="sc">-</span> mu0_hat) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> e_hat))</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>  est_aipw <span class="ot">&lt;-</span> <span class="fu">mean</span>(psi_aipw)</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">World     =</span> world_label,</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">Estimator =</span> <span class="fu">c</span>(<span class="st">"Outcome Regression"</span>, <span class="st">"Pure IPW"</span>, <span class="st">"AIPW (Doubly Robust)"</span>),</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">Est       =</span> <span class="fu">c</span>(est_reg, est_ipw, est_aipw)</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>mc_dr <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, \(.) <span class="fu">run_dr_world</span>(<span class="st">"1. Outcome wrong, PS right"</span>, <span class="at">outcome_right =</span> <span class="cn">FALSE</span>, <span class="at">ps_right =</span> <span class="cn">TRUE</span>))),</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, \(.) <span class="fu">run_dr_world</span>(<span class="st">"2. Outcome right, PS wrong"</span>, <span class="at">outcome_right =</span> <span class="cn">TRUE</span>,  <span class="at">ps_right =</span> <span class="cn">FALSE</span>))),</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, \(.) <span class="fu">run_dr_world</span>(<span class="st">"3. Both models right"</span>,       <span class="at">outcome_right =</span> <span class="cn">TRUE</span>,  <span class="at">ps_right =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">World =</span> <span class="fu">factor</span>(World, <span class="at">levels =</span> <span class="fu">unique</span>(World)),</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">Estimator =</span> <span class="fu">factor</span>(Estimator, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"AIPW (Doubly Robust)"</span>, <span class="st">"Pure IPW"</span>, <span class="st">"Outcome Regression"</span>))</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>dr_tbl <span class="ot">&lt;-</span> mc_dr <span class="sc">|&gt;</span></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(World, Estimator) <span class="sc">|&gt;</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Mean Est.</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(Est), <span class="dv">2</span>),</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">MC SD</span><span class="st">`</span>     <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sd</span>(Est), <span class="dv">2</span>),</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    <span class="at">Bias        =</span> <span class="fu">round</span>(<span class="fu">mean</span>(Est) <span class="sc">-</span> <span class="fl">3.0</span>, <span class="dv">2</span>),</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups     =</span> <span class="st">"drop"</span></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(dr_tbl, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"500-replication Monte Carlo verifying the Doubly Robust property of AIPW across three model-specification worlds (true ATE = +3.00 years)."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>500-replication Monte Carlo verifying the Doubly Robust property of AIPW across three model-specification worlds (true ATE = +3.00 years).</caption>
+<colgroup>
+<col style="width: 38%">
+<col style="width: 30%">
+<col style="width: 14%">
+<col style="width: 8%">
+<col style="width: 8%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">World</th>
+<th style="text-align: left;">Estimator</th>
+<th style="text-align: right;">Mean Est.</th>
+<th style="text-align: right;">MC SD</th>
+<th style="text-align: right;">Bias</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. Outcome wrong, PS right</td>
+<td style="text-align: left;">AIPW (Doubly Robust)</td>
+<td style="text-align: right;">3.01</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1. Outcome wrong, PS right</td>
+<td style="text-align: left;">Pure IPW</td>
+<td style="text-align: right;">3.01</td>
+<td style="text-align: right;">0.29</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1. Outcome wrong, PS right</td>
+<td style="text-align: left;">Outcome Regression</td>
+<td style="text-align: right;">4.87</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">1.87</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. Outcome right, PS wrong</td>
+<td style="text-align: left;">AIPW (Doubly Robust)</td>
+<td style="text-align: right;">2.99</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">-0.01</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2. Outcome right, PS wrong</td>
+<td style="text-align: left;">Pure IPW</td>
+<td style="text-align: right;">4.84</td>
+<td style="text-align: right;">0.27</td>
+<td style="text-align: right;">1.84</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. Outcome right, PS wrong</td>
+<td style="text-align: left;">Outcome Regression</td>
+<td style="text-align: right;">2.99</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">-0.01</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. Both models right</td>
+<td style="text-align: left;">AIPW (Doubly Robust)</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3. Both models right</td>
+<td style="text-align: left;">Pure IPW</td>
+<td style="text-align: right;">3.01</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. Both models right</td>
+<td style="text-align: left;">Outcome Regression</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>dr_range <span class="ot">&lt;-</span> mc_dr <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(World, Estimator) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mid =</span> <span class="fu">mean</span>(Est), <span class="at">lo =</span> <span class="fu">quantile</span>(Est, .<span class="dv">05</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">hi =</span> <span class="fu">quantile</span>(Est, .<span class="dv">95</span>), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(dr_range, <span class="fu">aes</span>(<span class="at">x =</span> mid, <span class="at">y =</span> Estimator, <span class="at">color =</span> Estimator, <span class="at">shape =</span> Estimator)) <span class="sc">+</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">3</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> .<span class="dv">75</span>) <span class="sc">+</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> lo, <span class="at">xend =</span> hi, <span class="at">yend =</span> Estimator), <span class="at">linewidth =</span> <span class="dv">2</span>, <span class="at">alpha =</span> .<span class="dv">52</span>, <span class="at">lineend =</span> <span class="st">"round"</span>) <span class="sc">+</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_label</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, mid)), <span class="at">nudge_y =</span> .<span class="dv">26</span>, <span class="at">size =</span> <span class="fl">3.1</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>             <span class="at">label.padding =</span> grid<span class="sc">::</span><span class="fu">unit</span>(.<span class="dv">08</span>, <span class="st">"lines"</span>), <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="dv">0</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>            <span class="at">color =</span> <span class="st">"#262422"</span>) <span class="sc">+</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> World, <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(col_jade, col_gold, col_vermilion)) <span class="sc">+</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">15</span>, <span class="dv">17</span>)) <span class="sc">+</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">1.6</span>, <span class="fl">5.6</span>)) <span class="sc">+</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Which estimator stays near three years?"</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Points show means. Lines span the middle 90% of 500 estimates, not confidence intervals."</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Estimated effect on lifespan (years)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-dr-monte-carlo" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dr-monte-carlo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="06_matching_and_ipw_files/figure-html/fig-dr-monte-carlo-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;6.4: Points mark the mean estimate across 500 samples of 1,200 people. Lines span the 5th to 95th percentiles. Compare how far each point lies from the three-year target."><img src="06_matching_and_ipw_files/figure-html/fig-dr-monte-carlo-1.png" class="img-fluid figure-img" width="3240"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dr-monte-carlo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.4: Points mark the mean estimate across 500 samples of 1,200 people. Lines span the 5th to 95th percentiles. Compare how far each point lies from the three-year target.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In <a href="#fig-dr-monte-carlo" class="quarto-xref">Figure&nbsp;<span>6.4</span></a>, the AIPW distribution stays near three years in all three panels. What would happen if both models omitted squared SES? Try exercise 3.</p>
+</section>
+<section id="applied-reference-r-and-stata-equivalents-for-matching-and-weighting" class="level3" data-number="6.4.2">
+<h3 data-number="6.4.2" class="anchored" data-anchor-id="applied-reference-r-and-stata-equivalents-for-matching-and-weighting"><span class="header-section-number">6.4.2</span> Applied Reference: R and Stata Equivalents for Matching and Weighting</h3>
+<div id="tbl-r-stata-ch6" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-r-stata-ch6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.4: Quick reference mapping matching, weighting, and doubly robust estimators between R and Stata.
+</figcaption>
+<div aria-describedby="tbl-r-stata-ch6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">R (<code>MatchIt</code> / <code>WeightIt</code> / <code>cobalt</code>)</th>
+<th style="text-align: left;">Stata (<code>teffects</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Nearest neighbor (ATT)</td>
+<td style="text-align: left;"><code>m_out &lt;- MatchIt::matchit(d ~ x1 + x2, data = df, method = "nearest", estimand = "ATT", replace = TRUE)</code></td>
+<td style="text-align: left;"><code>teffects psmatch (y) (d x1 x2), atet</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Covariate Balance Love Plot</td>
+<td style="text-align: left;"><code>cobalt::love.plot(m_out, thresholds = 0.1)</code></td>
+<td style="text-align: left;"><code>tebalance summarize</code> / <code>tebalance density</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Inverse Probability Weighting (IPW)</td>
+<td style="text-align: left;"><code>WeightIt::weightit(d ~ x1 + x2, data = df, estimand = "ATE")</code></td>
+<td style="text-align: left;"><code>teffects ipw (y) (d x1 x2)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Doubly Robust Estimation (AIPW)</td>
+<td style="text-align: left;"><code>AIPW</code> or the formula above</td>
+<td style="text-align: left;"><code>teffects aipw (y x1 x2) (d x1 x2)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The first row targets the ATT with replacement. <code>matchit()</code> defaults to ATT without replacement and prepares matches. Estimate outcomes separately using the matching weights. Stata defaults to ATE, so <code>atet</code> matters. Tie handling can still differ. In the IPW row, R returns weights. Compute the difference in weighted means separately. Stata estimates the effect as well.</p>
+</section>
+</section>
+<section id="what-if-an-important-cause-goes-unmeasured" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="what-if-an-important-cause-goes-unmeasured"><span class="header-section-number">6.5</span> What if an important cause goes unmeasured?</h2>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key Point: Matching and Weighting Cannot Fix Unobserved Confounding (<span class="math inline">\(U\)</span>)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Matching and weighting can reduce reliance on a linear lifespan model. With little overlap, matches may be distant and weights extreme. If unmeasured risk preferences affect enrollment and lifespan, balancing observed characteristics leaves this path open. Chapter 7 asks whether an outside source of variation, such as a lottery, can help.</p>
+</div>
+</div>
+</section>
+<section id="chapter-summary" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="chapter-summary"><span class="header-section-number">6.6</span> Chapter Summary</h2>
+<ul>
+<li><strong>Matching</strong> pairs each treated unit with control units sharing similar pre-college covariates <span class="math inline">\(X\)</span>, avoiding linear extrapolation, yet exact matching fails under the curse of dimensionality.</li>
+<li>The <strong>propensity score</strong> <span class="math inline">\(e(X)=P(D=1\mid X)\)</span> is the probability of treatment given observed characteristics <span class="math inline">\(X\)</span>. To estimate the ATE we need both treatment states to be possible at each covariate profile in the target population.</li>
+<li><strong>Inverse probability weighting (IPW)</strong> assigns weight <span class="math inline">\(1/e(X)\)</span> to attendees and <span class="math inline">\(1/(1-e(X))\)</span> to nonattendees. Check balance after weighting and look for students with unusually large weights.</li>
+<li><strong>AIPW</strong> combines predictions and weighted residuals. Given identification and adequate overlap, it can consistently estimate the ATE when either the propensity model or both outcome regressions are correct.</li>
+<li>Chapter 7 returns to the scholarship lottery. Can we learn from an offer that only some winners accept?</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Practice Exercises (Try This in R)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Estimating ATT via IPW:</strong> In <code>sim-ipw-balance</code>, construct ATT weights (<code>ipw_df &lt;- mutate(ipw_df, w_att = ifelse(d == 1, 1, e_hat / (1 - e_hat)))</code>) instead of ATE weights. Recompute <code>with(ipw_df, weighted.mean(y[d==1], w_att[d==1]) - weighted.mean(y[d==0], w_att[d==0]))</code> and check whether ATT matches +3.0 years (since effects are constant here).</li>
+<li><strong>Trim extreme scores.</strong> In <code>fig-pscore-overlap</code>, generate <code>y &lt;- 76 + 3*d_bad + 2.5*x1_ov + 2.5*x2_ov + rnorm(n_ov, 0, 5)</code>. Compute IPW using <code>ps_bad</code>, then repeat for <code>ps_bad &gt;= 0.05 &amp; ps_bad &lt;= 0.95</code>. Compare the largest weights and the number of people retained.</li>
+<li><strong>When both models omit the same variable.</strong> In <code>sim-dr-monte-carlo</code>, set <code>outcome_right = FALSE</code> and <code>ps_right = FALSE</code> for a fourth scenario. How large is the average bias of AIPW when both models omit <code>x1_sq</code>?</li>
+<li><strong>Unobserved confounding.</strong> In <code>sim-ipw-balance</code>, generate <code>u &lt;- rnorm(n_ipw)</code> before creating the data. Add <code>0.9*u</code> inside <code>plogis()</code> and <code>3*u</code> to <code>y0</code>. Leave <code>u</code> out of <code>ps_fit</code>. How close are matching and IPW to three years now?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check your reasoning
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In exercise 1, attendees have weight 1 and nonattendees receive more weight as their probability of attending rises. Everyone gains 3 years, so the true ATT and ATE coincide, though their estimates may differ. In exercise 3, both models omit the same squared term. Compare the mean bias with that in the first two scenarios.</p>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  var path = window.location.pathname;
+
+  // Translated heading slugs differ. Only carry stable figure/table anchors.
+
+  var hash = /^#(fig|tbl)-/.test(location.hash) ? location.hash : "";
+
+  var isKo = /\/ko(\/|$)/.test(path);
+
+
+
+  var enHref, koHref;
+
+  if (isKo) {
+
+    enHref = path.replace(/\/ko(\/|$)/, "/");
+
+    koHref = path;
+
+  } else {
+
+    var baseMatch = path.match(/^(.*\/(?:practical-causal-inference-r|_book))\//);
+
+    if (baseMatch) {
+
+      var base = baseMatch[1];
+
+      var rest = path.slice(base.length);
+
+      koHref = base + "/ko" + rest;
+
+    } else {
+
+      koHref = "/ko" + (path.startsWith("/") ? path : "/" + path);
+
+    }
+
+    enHref = path;
+
+  }
+
+
+
+  var nav = document.createElement("div");
+
+  nav.className = "lang-switch-bar";
+
+  nav.setAttribute("role", "navigation");
+
+  nav.setAttribute("aria-label", "Language switch");
+
+  nav.innerHTML =
+
+    '<a class="lang-btn' + (isKo ? "" : " active") + '" href="' + enHref + hash + '">English</a>' +
+
+    '<a class="lang-btn' + (isKo ? " active" : "") + '" href="' + koHref + hash + '">한글</a>';
+
+
+
+  nav.querySelector(".active").setAttribute("aria-current", "page");
+
+  document.body.appendChild(nav);
+
+
+
+  // Keep a short chapter label beside the menu at narrow widths.
+
+  const crumbs = document.querySelector(".quarto-secondary-nav .quarto-page-breadcrumbs");
+
+  if (crumbs) {
+
+    const number = document.querySelector("main h1 .chapter-number")?.textContent.trim();
+
+    const shortTitle = document.createElement("span");
+
+    shortTitle.className = "compact-chapter";
+
+    shortTitle.textContent = number
+
+      ? (isKo ? "제" + number + "장" : "Chapter " + number)
+
+      : /\/copyright\.html$/.test(path)
+
+        ? (isKo ? "저작권" : "Copyright")
+
+        : (isKo ? "머리말" : "Preface");
+
+    crumbs.append(shortTitle);
+
+  }
+
+
+
+  // Keep overflow local to wide tables, including those generated by kable.
+
+  document.querySelectorAll("main table.table").forEach(function (table) {
+
+    const frame = document.createElement("div");
+
+    frame.className = "table-scroll";
+
+    table.before(frame);
+
+    frame.append(table);
+
+    const update = function () {
+
+      const wide = frame.scrollWidth > frame.clientWidth + 1;
+
+      frame.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        frame.tabIndex = 0;
+
+        frame.setAttribute("role", "region");
+
+        frame.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 표" : "Horizontally scrollable table");
+
+      } else {
+
+        frame.removeAttribute("tabindex");
+
+        frame.removeAttribute("role");
+
+        frame.removeAttribute("aria-label");
+
+      }
+
+    };
+
+    const resize = new ResizeObserver(update);
+
+    resize.observe(frame);
+
+    resize.observe(table);
+
+  });
+
+
+
+  // Enable horizontal scrolling on math only when an expression actually overflows horizontally.
+
+  var mathRaf = 0;
+
+  var updateWideMath = function () {
+
+    mathRaf = 0;
+
+    document.querySelectorAll("main.content .math.display").forEach(function (el) {
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var available = el.clientWidth;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        el.tabIndex = 0;
+
+        el.setAttribute("role", "region");
+
+        el.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 수식" : "Horizontally scrollable equation");
+
+      } else {
+
+        el.removeAttribute("tabindex");
+
+        el.removeAttribute("role");
+
+        el.removeAttribute("aria-label");
+
+      }
+
+    });
+
+
+
+    document.querySelectorAll("main.content .math.inline").forEach(function (el) {
+
+      if (el.closest("table")) {
+
+        el.classList.remove("is-wide");
+
+        return;
+
+      }
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var host = el.closest("p, li, .callout-body, figcaption") || el.parentElement;
+
+      if (!host) return;
+
+      var style = window.getComputedStyle(host);
+
+      var pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+
+      var available = host.clientWidth - pad;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+    });
+
+  };
+
+
+
+  var scheduleMathUpdate = function () {
+
+    if (!mathRaf) mathRaf = window.requestAnimationFrame(updateWideMath);
+
+  };
+
+
+
+  var mainEl = document.querySelector("main.content");
+
+  if (mainEl) {
+
+    new ResizeObserver(scheduleMathUpdate).observe(mainEl);
+
+    new MutationObserver(function (mutations) {
+
+      for (var i = 0; i < mutations.length; i++) {
+
+        if (mutations[i].addedNodes.length) {
+
+          scheduleMathUpdate();
+
+          break;
+
+        }
+
+      }
+
+    }).observe(mainEl, { childList: true, subtree: true });
+
+  }
+
+  if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+
+    window.MathJax.startup.promise.then(scheduleMathUpdate);
+
+  }
+
+  if (document.fonts && document.fonts.ready) {
+
+    document.fonts.ready.then(scheduleMathUpdate);
+
+  }
+
+  window.addEventListener("load", scheduleMathUpdate);
+
+  scheduleMathUpdate();
+
+});
+
+</script>
+
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/idlhy0218\.github\.io\/practical-causal-inference-r\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/05_regression_and_ovb.html" class="pagination-link" aria-label="Regression, Omitted Variable Bias, and the FWL Theorem">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regression, Omitted Variable Bias, and the FWL Theorem</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/07_instrumental_variables.html" class="pagination-link" aria-label="Instrumental Variables and Local Average Treatment Effects">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Instrumental Variables and Local Average Treatment Effects</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Heeyoung Lee · <a href="../copyright.html">Copyright and terms of use</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4&nbsp; Randomized Controlled Trials – Causal Inference on the Subway</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/05_regression_and_ovb.html" rel="next">
+<link href="../chapters/03_causal_dags.html" rel="prev">
+<link href="../assets/logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b52ab07651434f4a620d4e18a8481c78.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/04_randomized_experiments.html">Part II. Experiments and Conditioning on Observables</a></li><li class="breadcrumb-item"><a href="../chapters/04_randomized_experiments.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Randomized Controlled Trials</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/logo.png" alt="Causal Inference on the Subway — a subway train above an open book with two diverging arrows" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo.png" alt="Causal Inference on the Subway — a subway train above an open book with two diverging arrows" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Causal Inference on the Subway</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I. Foundations of Causal Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01_causal_questions_and_selection_bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Causal Questions and Selection Bias</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02_potential_outcomes_and_estimands.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Potential Outcomes and Causal Estimands</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03_causal_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Causal Diagrams (DAGs) and Bad Controls</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II. Experiments and Conditioning on Observables</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04_randomized_experiments.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Randomized Controlled Trials</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05_regression_and_ovb.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regression, Omitted Variable Bias, and the FWL Theorem</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06_matching_and_ipw.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Matching, Propensity Scores, and Weighting</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III. Quasi-Experimental Designs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07_instrumental_variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Instrumental Variables and Local Average Treatment Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08_panel_and_fixed_effects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Panel Data and Fixed Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09_difference_in_differences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Difference-in-Differences and Event Studies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10_staggered_did.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Staggered Difference-in-Differences and Modern Estimators</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11_synthetic_control.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Synthetic Control Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12_regression_discontinuity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regression Discontinuity Designs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../copyright.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Copyright and terms of use</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-does-the-lottery-balance" id="toc-what-does-the-lottery-balance" class="nav-link active" data-scroll-target="#what-does-the-lottery-balance"><span class="header-section-number">4.1</span> What does the lottery balance?</a>
+  <ul class="collapse">
+  <li><a href="#checking-balance-in-r-observational-cohort-vs.-scholarship-lottery" id="toc-checking-balance-in-r-observational-cohort-vs.-scholarship-lottery" class="nav-link" data-scroll-target="#checking-balance-in-r-observational-cohort-vs.-scholarship-lottery"><span class="header-section-number">4.1.1</span> Checking Balance in R: Observational Cohort vs.&nbsp;Scholarship Lottery</a></li>
+  </ul></li>
+  <li><a href="#mean-differences-sample-size-and-power" id="toc-mean-differences-sample-size-and-power" class="nav-link" data-scroll-target="#mean-differences-sample-size-and-power"><span class="header-section-number">4.2</span> Mean differences, sample size and power</a>
+  <ul class="collapse">
+  <li><a href="#step-by-step-numeric-walkthrough-6-person-mini-lottery" id="toc-step-by-step-numeric-walkthrough-6-person-mini-lottery" class="nav-link" data-scroll-target="#step-by-step-numeric-walkthrough-6-person-mini-lottery"><span class="header-section-number">4.2.1</span> Step-by-Step Numeric Walkthrough (6-Person Mini Lottery)</a></li>
+  <li><a href="#how-big-does-the-trial-need-to-be-statistical-power" id="toc-how-big-does-the-trial-need-to-be-statistical-power" class="nav-link" data-scroll-target="#how-big-does-the-trial-need-to-be-statistical-power"><span class="header-section-number">4.2.2</span> How Big Does the Trial Need to Be? Statistical Power</a></li>
+  </ul></li>
+  <li><a href="#stratifying-applicants-and-randomizing-schools" id="toc-stratifying-applicants-and-randomizing-schools" class="nav-link" data-scroll-target="#stratifying-applicants-and-randomizing-schools"><span class="header-section-number">4.3</span> Stratifying applicants and randomizing schools</a>
+  <ul class="collapse">
+  <li><a href="#stratified-randomization-cutting-random-wobble-for-free" id="toc-stratified-randomization-cutting-random-wobble-for-free" class="nav-link" data-scroll-target="#stratified-randomization-cutting-random-wobble-for-free"><span class="header-section-number">4.3.1</span> Stratified Randomization: Cutting Random Wobble for Free</a></li>
+  <li><a href="#cluster-randomization-why-school-level-lotteries-require-clustered-ses" id="toc-cluster-randomization-why-school-level-lotteries-require-clustered-ses" class="nav-link" data-scroll-target="#cluster-randomization-why-school-level-lotteries-require-clustered-ses"><span class="header-section-number">4.3.2</span> Cluster Randomization: Why School-Level Lotteries Require Clustered SEs</a></li>
+  </ul></li>
+  <li><a href="#real-world-field-threats-non-compliance-and-attrition" id="toc-real-world-field-threats-non-compliance-and-attrition" class="nav-link" data-scroll-target="#real-world-field-threats-non-compliance-and-attrition"><span class="header-section-number">4.4</span> Real-World Field Threats: Non-Compliance and Attrition</a>
+  <ul class="collapse">
+  <li><a href="#non-compliance-why-comparing-actual-attendees-breaks-randomization" id="toc-non-compliance-why-comparing-actual-attendees-breaks-randomization" class="nav-link" data-scroll-target="#non-compliance-why-comparing-actual-attendees-breaks-randomization"><span class="header-section-number">4.4.1</span> Non-Compliance: Why Comparing Actual Attendees Breaks Randomization</a></li>
+  <li><a href="#selective-attrition-when-long-term-follow-up-goes-missing-unevenly" id="toc-selective-attrition-when-long-term-follow-up-goes-missing-unevenly" class="nav-link" data-scroll-target="#selective-attrition-when-long-term-follow-up-goes-missing-unevenly"><span class="header-section-number">4.4.2</span> Selective Attrition: When Long-Term Follow-Up Goes Missing Unevenly</a></li>
+  <li><a href="#applied-reference-r-and-stata-equivalents-for-rct-analysis" id="toc-applied-reference-r-and-stata-equivalents-for-rct-analysis" class="nav-link" data-scroll-target="#applied-reference-r-and-stata-equivalents-for-rct-analysis"><span class="header-section-number">4.4.3</span> Applied Reference: R and Stata Equivalents for RCT Analysis</a></li>
+  </ul></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary"><span class="header-section-number">4.5</span> Chapter Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/04_randomized_experiments.html">Part II. Experiments and Conditioning on Observables</a></li><li class="breadcrumb-item"><a href="../chapters/04_randomized_experiments.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Randomized Controlled Trials</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Randomized Controlled Trials</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Imagine a survey in which people who attended college lived seven years longer, on average, than those who did not. Would funding a college place for a high school senior add seven years to that student’s life? Health and family resources may already differ before anyone applies.</p>
+<p>A scholarship foundation has more applicants than awards and holds a lottery. Write <span class="math inline">\(Z_i=1\)</span> for winning an offer and <span class="math inline">\(D_i=1\)</span> for attending college. The lottery randomizes the offer. Students decide whether to enroll.</p>
+<p>Start with <strong>full compliance</strong>. Every winner attends and every other applicant stays out, so <span class="math inline">\(Z_i=D_i\)</span>. Assume the offer affects lifespan only through college attendance. We set the gain from attendance to three years in this simulation. Later we will let students make different choices. Chapters 5 and 6 examine the same question without a lottery.</p>
+<p>The exercises use the core packages listed in the preface. The optional R and Stata reference also uses <code>sandwich</code> and <code>fixest</code>.</p>
+<section id="what-does-the-lottery-balance" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="what-does-the-lottery-balance"><span class="header-section-number">4.1</span> What does the lottery balance?</h2>
+<p>In Chapter 3, we saw why observational comparisons run into trouble whenever an <strong>unobserved confounder <span class="math inline">\(U\)</span></strong> (such as risk aversion or family health habits) influences both college attendance and lifespan. Even if you collect detailed survey data and control for every variable you have, the unmeasured path <span class="math inline">\(D \leftarrow U \to Y\)</span> remains open.</p>
+<p>Every applicant has the same chance of winning. Neither family resources <span class="math inline">\(X_i\)</span> nor unrecorded risk preferences <span class="math inline">\(U_i\)</span> determine <span class="math inline">\(Z_i\)</span>. Under full compliance, the same independence holds for <span class="math inline">\(D_i\)</span>.</p>
+<p><span class="math display">\[(Y_i(1), Y_i(0), X_i, U_i) \perp\!\!\!\perp Z_i\]</span></p>
+<p>What information does a winning ticket give us about the applicant?</p>
+<ul>
+<li><strong><span class="math inline">\((Y_i(1), Y_i(0))\)</span> (potential lifespans):</strong> How long person <span class="math inline">\(i\)</span> would live with college or without college has nothing to do with their lottery outcome <span class="math inline">\(Z_i\)</span>. Both baseline selection bias and heterogeneous-effect bias from Chapter 2 therefore vanish on average.</li>
+<li><strong>Measured traits</strong> <span class="math inline">\(X_i\)</span> include family socioeconomic status (SES), childhood health and parents’ health measured before the lottery. Across lotteries their group means balance in expectation.</li>
+<li><strong><span class="math inline">\(U_i\)</span> (unobserved background):</strong> Even traits we <em>never measured</em> (such as risk aversion or lifelong health habits) are balanced across both arms on average. No observational adjustment method can guarantee that.</li>
+</ul>
+<section id="checking-balance-in-r-observational-cohort-vs.-scholarship-lottery" class="level3" data-number="4.1.1">
+<h3 data-number="4.1.1" class="anchored" data-anchor-id="checking-balance-in-r-observational-cohort-vs.-scholarship-lottery"><span class="header-section-number">4.1.1</span> Checking Balance in R: Observational Cohort vs.&nbsp;Scholarship Lottery</h3>
+<p>Let us watch this happen in a simulated cohort of <span class="math inline">\(N = 2{,}000\)</span> high-school graduates tracked for lifetime longevity (in years). Every person starts adulthood with three measured traits (<span class="math inline">\(X_1, X_2, X_3\)</span>) and one unmeasured trait (<span class="math inline">\(U\)</span>), each drawn independently from a standard normal distribution <span class="math inline">\(\mathcal{N}(0, 1)\)</span> (mean 0, standard deviation 1):</p>
+<p><span class="math display">\[
+\begin{aligned}
+Y_i(0) &amp;= 76 + 2.8\,X_{1i} + 3.2\,X_{2i} + 2.5\,X_{3i} + 2.4\,U_i + \varepsilon_i, \quad \varepsilon_i \sim \mathcal{N}(0, 7^2) \\
+Y_i(1) &amp;= Y_i(0) + 3.0
+\end{aligned}
+\]</span></p>
+<p>Each chunk in these two lines maps directly onto our longevity story:</p>
+<ul>
+<li><strong><span class="math inline">\(76\)</span> (baseline lifespan):</strong> The average lifespan in years for a non-college adult with average background traits.</li>
+<li><span class="math inline">\(2.8\,X_{1i} + 3.2\,X_{2i} + 2.5\,X_{3i} + 2.4\,U_i\)</span> (pre-college advantages): Extra years of life coming from wealthier family SES (<span class="math inline">\(X_1\)</span>), stronger childhood health (<span class="math inline">\(X_2\)</span>), healthier parents (<span class="math inline">\(X_3\)</span>), and unmeasured risk aversion (<span class="math inline">\(U\)</span>).</li>
+<li><span class="math inline">\(\varepsilon_i \sim \mathcal{N}(0, 7^2)\)</span> (lifetime unpredictability): Random life events, accidents, and health shocks (normal with mean 0 and standard deviation 7 years).</li>
+<li><strong><span class="math inline">\(+3.0\)</span> (true college effect):</strong> Attending college causally adds +3.0 years of life, for example, through safer jobs, higher adult income, and better health literacy.</li>
+</ul>
+<p>We compare two worlds on the exact same 2,000 people: an <strong>observational cohort</strong> (where wealthier, healthier, more risk-averse youths enroll in college far more often) versus a scholarship lottery RCT (where every applicant gets a 50/50 coin flip). To check balance across variables measured in different units on one common yardstick, researchers compute the Standardized Mean Difference (SMD) for each covariate <span class="math inline">\(W\)</span>:</p>
+<p><span class="math display">\[\text{SMD}(W) = \frac{\bar{W}_{D=1} - \bar{W}_{D=0}}{\sqrt{(s_{W,1}^2 + s_{W,0}^2)/2}}\]</span></p>
+<ul>
+<li><strong>Numerator (<span class="math inline">\(\bar{W}_{D=1} - \bar{W}_{D=0}\)</span>):</strong> The raw gap between the college-group average and the non-college average.</li>
+<li>Denominator (<span class="math inline">\(\sqrt{(s_{W,1}^2 + s_{W,0}^2)/2}\)</span>): The pooled standard deviation across the two groups, which puts income, health scores, and parental health onto the same standard-deviation scale. As a practical rule of thumb, <span class="math inline">\(|\text{SMD}| &lt; 0.10\)</span> indicates healthy balance.</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">id            =</span> <span class="dv">1</span><span class="sc">:</span>n,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">ses           =</span> <span class="fu">rnorm</span>(n),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">child_health  =</span> <span class="fu">rnorm</span>(n),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">parent_health   =</span> <span class="fu">rnorm</span>(n),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">risk_aversion =</span> <span class="fu">rnorm</span>(n),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">y0            =</span> <span class="dv">76</span> <span class="sc">+</span> <span class="fl">2.8</span> <span class="sc">*</span> ses <span class="sc">+</span> <span class="fl">3.2</span> <span class="sc">*</span> child_health <span class="sc">+</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                  <span class="fl">2.5</span> <span class="sc">*</span> parent_health <span class="sc">+</span> <span class="fl">2.4</span> <span class="sc">*</span> risk_aversion <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">7</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">y1            =</span> y0 <span class="sc">+</span> <span class="fl">3.0</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Observational self-selection vs. Randomized lottery</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">d_obs =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fl">0.9</span> <span class="sc">*</span> ses <span class="sc">+</span> <span class="fl">0.8</span> <span class="sc">*</span> child_health <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> parent_health <span class="sc">+</span> <span class="fl">0.7</span> <span class="sc">*</span> risk_aversion)),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">d_rct =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.50</span>),</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">y_obs =</span> <span class="fu">ifelse</span>(d_obs <span class="sc">==</span> <span class="dv">1</span>, y1, y0),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">y_rct =</span> <span class="fu">ifelse</span>(d_rct <span class="sc">==</span> <span class="dv">1</span>, y1, y0)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>calc_smd <span class="ot">&lt;-</span> <span class="cf">function</span>(x, d) {</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  m1 <span class="ot">&lt;-</span> <span class="fu">mean</span>(x[d <span class="sc">==</span> <span class="dv">1</span>]); m0 <span class="ot">&lt;-</span> <span class="fu">mean</span>(x[d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  s1 <span class="ot">&lt;-</span> <span class="fu">sd</span>(x[d <span class="sc">==</span> <span class="dv">1</span>]);   s0 <span class="ot">&lt;-</span> <span class="fu">sd</span>(x[d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  (m1 <span class="sc">-</span> m0) <span class="sc">/</span> <span class="fu">sqrt</span>((s1<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> s0<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>cov_names <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">ses           =</span> <span class="st">"Family SES (X1, observed)"</span>,</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">child_health  =</span> <span class="st">"Childhood health (X2, observed)"</span>,</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">parent_health   =</span> <span class="st">"Parental health (X3, observed)"</span>,</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">risk_aversion =</span> <span class="st">"Risk aversion (U, UNOBSERVED)"</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>balance_tbl <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="at">Covariate =</span> <span class="fu">unname</span>(cov_names),</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Observational SMD</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(<span class="fu">names</span>(cov_names), \(v) <span class="fu">calc_smd</span>(cohort[[v]], cohort<span class="sc">$</span>d_obs)), <span class="dv">3</span>),</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Lottery RCT SMD</span><span class="st">`</span>   <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(<span class="fu">names</span>(cov_names), \(v) <span class="fu">calc_smd</span>(cohort[[v]], cohort<span class="sc">$</span>d_rct)), <span class="dv">3</span>)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>est_obs <span class="ot">&lt;-</span> <span class="fu">mean</span>(cohort<span class="sc">$</span>y_obs[cohort<span class="sc">$</span>d_obs <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(cohort<span class="sc">$</span>y_obs[cohort<span class="sc">$</span>d_obs <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>est_rct <span class="ot">&lt;-</span> <span class="fu">mean</span>(cohort<span class="sc">$</span>y_rct[cohort<span class="sc">$</span>d_rct <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(cohort<span class="sc">$</span>y_rct[cohort<span class="sc">$</span>d_rct <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(balance_tbl, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"Covariate balance (Standardized Mean Difference) in the observational cohort vs. scholarship lottery RCT (N = 2,000)."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Covariate balance (Standardized Mean Difference) in the observational cohort vs.&nbsp;scholarship lottery RCT (N = 2,000).</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Covariate</th>
+<th style="text-align: right;">Observational SMD</th>
+<th style="text-align: right;">Lottery RCT SMD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Family SES (X1, observed)</td>
+<td style="text-align: right;">0.646</td>
+<td style="text-align: right;">-0.032</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Childhood health (X2, observed)</td>
+<td style="text-align: right;">0.514</td>
+<td style="text-align: right;">-0.037</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Parental health (X3, observed)</td>
+<td style="text-align: right;">0.306</td>
+<td style="text-align: right;">0.007</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Risk aversion (U, UNOBSERVED)</td>
+<td style="text-align: right;">0.533</td>
+<td style="text-align: right;">-0.022</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>In the observational cohort, college attendees live 8.17 years longer on average than nonattendees, more than twice the true gain of three years. In the lottery, all four absolute standardized mean differences are below 0.10, including the one for risk aversion <span class="math inline">\(U\)</span>, which we know only in the simulation (<a href="#fig-rct-dag-balance" class="quarto-xref">Figure&nbsp;<span>4.1</span></a>).</p>
+<p>Yet the lottery groups differ in mean lifespan by 2.24 years, leaving a gap of 0.76 years from the true effect. Random assignment allows chance differences between groups in any single draw.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>dag_nodes <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">label =</span> <span class="fu">c</span>(<span class="st">"X, U"</span>, <span class="st">"Z"</span>, <span class="st">"D"</span>, <span class="st">"Y"</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">x     =</span> <span class="fu">c</span>(<span class="fl">1.6</span>, <span class="fl">0.25</span>, <span class="fl">1.0</span>, <span class="fl">2.55</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">y     =</span> <span class="fu">c</span>(<span class="fl">2.05</span>, <span class="fl">0.65</span>, <span class="fl">0.65</span>, <span class="fl">0.65</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">y_sub =</span> <span class="fu">c</span>(<span class="fl">2.48</span>, <span class="fl">0.14</span>, <span class="fl">0.14</span>, <span class="fl">0.14</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">sub   =</span> <span class="fu">c</span>(<span class="st">"SES, Health &amp; U</span><span class="sc">\n</span><span class="st">(Confounders)"</span>, <span class="st">"Lottery</span><span class="sc">\n</span><span class="st">Coin Flip"</span>, <span class="st">"College</span><span class="sc">\n</span><span class="st">(D)"</span>, <span class="st">"Lifespan</span><span class="sc">\n</span><span class="st">(Y, years)"</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">fill  =</span> <span class="fu">c</span>(<span class="st">"#FCEEEB"</span>, <span class="st">"#FBF3E2"</span>, <span class="st">"#1D4E78"</span>, <span class="st">"#24826A"</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">bcol  =</span> <span class="fu">c</span>(col_vermilion, col_gold, col_indigo, col_jade),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">tcol  =</span> <span class="fu">c</span>(col_vermilion, <span class="st">"#8A5A00"</span>, <span class="st">"white"</span>, <span class="st">"white"</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>dag_edges <span class="ot">&lt;-</span> <span class="fu">trim_edges</span>(<span class="fu">tibble</span>(</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">x    =</span> <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">1.0</span>, <span class="fl">1.6</span>, <span class="fl">1.6</span>),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">y    =</span> <span class="fu">c</span>(<span class="fl">0.65</span>, <span class="fl">0.65</span>, <span class="fl">2.05</span>, <span class="fl">2.05</span>),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">xend =</span> <span class="fu">c</span>(<span class="fl">1.0</span>, <span class="fl">2.55</span>, <span class="fl">2.55</span>, <span class="fl">1.0</span>),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">yend =</span> <span class="fu">c</span>(<span class="fl">0.65</span>, <span class="fl">0.65</span>, <span class="fl">0.65</span>, <span class="fl">0.65</span>),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">col  =</span> <span class="fu">c</span>(col_gold, col_jade, col_indigo, <span class="st">"#C9C1B8"</span>),</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">lty  =</span> <span class="fu">c</span>(<span class="st">"solid"</span>, <span class="st">"solid"</span>, <span class="st">"solid"</span>, <span class="st">"dotted"</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>), <span class="at">r_start =</span> <span class="fl">0.30</span>, <span class="at">r_end =</span> <span class="fl">0.34</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>p_rct_dag <span class="ot">&lt;-</span> <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> dag_edges,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> xs, <span class="at">y =</span> ys, <span class="at">xend =</span> xe, <span class="at">yend =</span> ye, <span class="at">color =</span> col, <span class="at">linetype =</span> lty),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="fl">1.05</span>,</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.19</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>),</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">show.legend =</span> <span class="cn">FALSE</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">1.30</span>, <span class="at">y =</span> <span class="fl">1.38</span>, <span class="at">label =</span> <span class="st">"✕"</span>, <span class="at">size =</span> <span class="fl">7.5</span>,</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>           <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion) <span class="sc">+</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.25</span>, <span class="at">y =</span> <span class="fl">1.84</span>, <span class="at">label =</span> <span class="st">"Randomization cuts</span><span class="sc">\n</span><span class="st">(X, U) -&gt; D arrows"</span>,</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion,</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#FCEEEB"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> dag_nodes,</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> y, <span class="at">fill =</span> fill, <span class="at">color =</span> bcol),</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="dv">14</span>, <span class="at">stroke =</span> <span class="fl">1.25</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> dag_nodes,</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> y, <span class="at">label =</span> label, <span class="at">color =</span> tcol),</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.6</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> dag_nodes,</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> y_sub, <span class="at">label =</span> sub),</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">lineheight =</span> <span class="fl">1.05</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_identity</span>() <span class="sc">+</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_identity</span>() <span class="sc">+</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_identity</span>() <span class="sc">+</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_fixed</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.25</span>, <span class="fl">3.05</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.35</span>, <span class="fl">2.85</span>)) <span class="sc">+</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. Lottery Randomization in a DAG"</span>,</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Under full compliance, D follows the lottery Z"</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>(<span class="at">base_size =</span> <span class="dv">11</span>) <span class="sc">+</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"#FFFBF7"</span>, <span class="at">color =</span> <span class="st">"#D8D0C5"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>),</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title      =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">11.2</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">8</span>)),</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.subtitle   =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="fl">9.0</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">2</span>, <span class="at">b =</span> <span class="dv">4</span>)),</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.margin     =</span> <span class="fu">margin</span>(<span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">6</span>)</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>love_df <span class="ot">&lt;-</span> balance_tbl <span class="sc">|&gt;</span></span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>Covariate, <span class="at">names_to =</span> <span class="st">"Design"</span>, <span class="at">values_to =</span> <span class="st">"SMD"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>    <span class="at">Covariate =</span> <span class="fu">factor</span>(Covariate, <span class="at">levels =</span> <span class="fu">rev</span>(<span class="fu">unname</span>(cov_names))),</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>    <span class="at">Design    =</span> <span class="fu">factor</span>(Design, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Observational SMD"</span>, <span class="st">"Lottery RCT SMD"</span>),</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>                       <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Observational cohort"</span>, <span class="st">"Lottery RCT"</span>))</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>p_love <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(love_df, <span class="fu">aes</span>(<span class="at">x =</span> SMD, <span class="at">y =</span> Covariate, <span class="at">color =</span> Design, <span class="at">shape =</span> Design)) <span class="sc">+</span></span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="sc">-</span><span class="fl">0.10</span>, <span class="at">xmax =</span> <span class="fl">0.10</span>, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>,</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#EBF5F1"</span>, <span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.55</span>) <span class="sc">+</span></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.10</span>, <span class="fl">0.10</span>), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">0.65</span>) <span class="sc">+</span></span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.6</span>) <span class="sc">+</span></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.11</span>, <span class="at">y =</span> <span class="fl">0.62</span>, <span class="at">label =</span> <span class="st">"Balance band</span><span class="sc">\n</span><span class="st">(|SMD| &lt; 0.10)"</span>,</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.75</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade, <span class="at">lineheight =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Observational cohort"</span> <span class="ot">=</span> col_vermilion, <span class="st">"Lottery RCT"</span> <span class="ot">=</span> col_jade)) <span class="sc">+</span></span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Observational cohort"</span> <span class="ot">=</span> <span class="dv">17</span>, <span class="st">"Lottery RCT"</span> <span class="ot">=</span> <span class="dv">16</span>)) <span class="sc">+</span></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.20</span>, <span class="fl">0.92</span>)) <span class="sc">+</span></span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. Covariate Balance (Love Plot)"</span>,</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Lottery balances both observed covariates and unobserved U"</span>,</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Standardized Mean Difference (Treated - Control)"</span>,</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="cn">NULL</span></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>p_rct_dag <span class="sc">+</span> p_love <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="fl">0.95</span>, <span class="fl">1.15</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-rct-dag-balance" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rct-dag-balance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04_randomized_experiments_files/figure-html/fig-rct-dag-balance-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;4.1: Under full compliance the lottery Z determines attendance D. Panel B shows standardized differences under self-selection and random assignment in the simulation. U is visible only because we generated it."><img src="04_randomized_experiments_files/figure-html/fig-rct-dag-balance-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rct-dag-balance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.1: Under full compliance the lottery Z determines attendance D. Panel B shows standardized differences under self-selection and random assignment in the simulation. U is visible only because we generated it.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key Point: Reading a Balance Check Calmly
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A 5% test can flag a chance imbalance even under a fair lottery. With 20 such tests we expect one flag on average. Check how assignment was implemented and look for systematic patterns in the Love plot. Balance alone cannot establish randomization.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="mean-differences-sample-size-and-power" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="mean-differences-sample-size-and-power"><span class="header-section-number">4.2</span> Mean differences, sample size and power</h2>
+<p>Once a fair lottery splits the cohort, estimating the average treatment effect requires nothing fancier than the <strong>difference in means</strong> between lottery winners (<span class="math inline">\(\bar{Y}_1\)</span>) and control individuals (<span class="math inline">\(\bar{Y}_0\)</span>):</p>
+<p><span class="math display">\[\hat{\tau}_{\text{DM}} = \bar{Y}_1 - \bar{Y}_0\]</span></p>
+<p>However, any single experiment gives us just one random draw, so we also need a measure of how much <span class="math inline">\(\hat{\tau}_{\text{DM}}\)</span> could wobble from draw to draw. Jerzy Neyman (1923) showed that the standard error of the difference in means is:</p>
+<p><span class="math display">\[\widehat{\text{SE}}_{\text{Neyman}} = \sqrt{\frac{s_1^2}{N_1} + \frac{s_0^2}{N_0}}\]</span></p>
+<p>Why might two trials with the same estimated effect give different levels of precision? Look at the variability within each arm and the number of applicants in it.</p>
+<ul>
+<li>Numerators (<span class="math inline">\(s_1^2\)</span> and <span class="math inline">\(s_0^2\)</span>, within-group lifespan spread): Measure how widely lifespans scatter around each group’s average. Human longevity varies substantially across individuals (roughly 8 to 10 years of standard deviation), so a noisy outcome naturally makes the standard error wider.</li>
+<li>Denominators (<span class="math inline">\(N_1\)</span> and <span class="math inline">\(N_0\)</span>, group sample sizes): Recruiting more participants shrinks the standard error at rate <span class="math inline">\(1/\sqrt{N}\)</span>. Notice the practical consequence of the square root: cutting the standard error in half requires <strong>four times</strong> as many participants.</li>
+</ul>
+<section id="step-by-step-numeric-walkthrough-6-person-mini-lottery" class="level3" data-number="4.2.1">
+<h3 data-number="4.2.1" class="anchored" data-anchor-id="step-by-step-numeric-walkthrough-6-person-mini-lottery"><span class="header-section-number">4.2.1</span> Step-by-Step Numeric Walkthrough (6-Person Mini Lottery)</h3>
+<p>Before jumping into large cohorts, verify both <span class="math inline">\(\hat{\tau}_{\text{DM}}\)</span> and <span class="math inline">\(\widehat{\text{SE}}_{\text{Neyman}}\)</span> on a tiny six-person lottery (<a href="#tbl-hand-calc-ch4" class="quarto-xref">Table&nbsp;<span>4.1</span></a>).</p>
+<div id="tbl-hand-calc-ch4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hand-calc-ch4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.1: Six-person college-scholarship lottery walkthrough. Shaded cells show unobserved counterfactual lifespans.
+</figcaption>
+<div aria-describedby="tbl-hand-calc-ch4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Person <span class="math inline">\(i\)</span></th>
+<th style="text-align: center;">Lottery (<span class="math inline">\(D_i\)</span>)</th>
+<th style="text-align: center;">Lifespan without College <span class="math inline">\(Y_i(0)\)</span></th>
+<th style="text-align: center;">Lifespan with College <span class="math inline">\(Y_i(1)\)</span></th>
+<th style="text-align: center;">Observed Lifespan <span class="math inline">\(Y_i\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1 (College)</td>
+<td style="text-align: center;"><span class="cf-cell">72</span></td>
+<td style="text-align: center;">75</td>
+<td style="text-align: center;">75</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1 (College)</td>
+<td style="text-align: center;"><span class="cf-cell">76</span></td>
+<td style="text-align: center;">79</td>
+<td style="text-align: center;">79</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">1 (College)</td>
+<td style="text-align: center;"><span class="cf-cell">80</span></td>
+<td style="text-align: center;">83</td>
+<td style="text-align: center;">83</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">0 (Control)</td>
+<td style="text-align: center;">72</td>
+<td style="text-align: center;"><span class="cf-cell">75</span></td>
+<td style="text-align: center;">72</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">0 (Control)</td>
+<td style="text-align: center;">76</td>
+<td style="text-align: center;"><span class="cf-cell">79</span></td>
+<td style="text-align: center;">76</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">0 (Control)</td>
+<td style="text-align: center;">80</td>
+<td style="text-align: center;"><span class="cf-cell">83</span></td>
+<td style="text-align: center;">80</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Using only the observed column:</p>
+<ol type="1">
+<li><strong>Group averages and effect estimate:</strong> Lottery winners average <span class="math inline">\((75 + 79 + 83)/3 = 79.0\)</span> years; control individuals average <span class="math inline">\((72 + 76 + 80)/3 = 76.0\)</span> years. So <span class="math inline">\(\hat{\tau}_{\text{DM}} = 79.0 - 76.0 = \mathbf{+3.0}\)</span> years.</li>
+<li><strong>Within-group spread (sample variance):</strong> In the treated group, deviations from <span class="math inline">\(79\)</span> are <span class="math inline">\(-4, 0, +4\)</span>, giving variance <span class="math inline">\(s_1^2 = (16 + 0 + 16)/2 = 16.0\)</span>. By symmetry, <span class="math inline">\(s_0^2 = 16.0\)</span>.</li>
+<li><strong>Neyman standard error:</strong> <span class="math inline">\(\widehat{\text{SE}}_{\text{Neyman}} = \sqrt{16.0/3 + 16.0/3} = \sqrt{10.67} \approx \mathbf{3.27}\)</span> years.</li>
+</ol>
+<p>The estimate happens to equal the true gain of three years. With only six students, however, the standard error is 3.27 years. The data leave substantial uncertainty about the size of the effect and are compatible with no effect at all.</p>
+</section>
+<section id="how-big-does-the-trial-need-to-be-statistical-power" class="level3" data-number="4.2.2">
+<h3 data-number="4.2.2" class="anchored" data-anchor-id="how-big-does-the-trial-need-to-be-statistical-power"><span class="header-section-number">4.2.2</span> How Big Does the Trial Need to Be? Statistical Power</h3>
+<p>That six-person result illustrates <strong>statistical power</strong>: <em>if college truly adds +3.0 years to life, what is the probability that our experiment will reject the null hypothesis of zero effect (at the 5% significance level) rather than mistaking it for noise?</em> Researchers conventionally aim for at least 80% power.</p>
+<p>Three intuitive levers govern power, matching our standard error formula directly:</p>
+<ul>
+<li><strong>Larger cohort size (<span class="math inline">\(N\)</span>)</strong> shrinks the standard error and raises power.</li>
+<li><strong>Larger true effect size (<span class="math inline">\(\tau\)</span>)</strong> moves the true distribution farther from zero and raises power.</li>
+<li><strong>Smaller individual lifespan noise (<span class="math inline">\(\sigma\)</span>)</strong> tightens the sampling curve and raises power.</li>
+</ul>
+<p>Let us compute power curves in R for our longevity cohort (where individual lifespan has standard deviation <span class="math inline">\(\sigma = 9\)</span> years) across three candidate effect sizes: +1.5 years, +3.0 years, and +4.5 years (<a href="#fig-power-curve" class="quarto-xref">Figure&nbsp;<span>4.2</span></a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>sigma_y <span class="ot">&lt;-</span> <span class="fl">9.0</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>z_alpha <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Panel A: Power curves by total sample size N</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>power_grid <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">N   =</span> <span class="fu">seq</span>(<span class="dv">40</span>, <span class="dv">1200</span>, <span class="at">by =</span> <span class="dv">10</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">tau =</span> <span class="fu">c</span>(<span class="fl">1.5</span>, <span class="fl">3.0</span>, <span class="fl">4.5</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">se    =</span> <span class="fu">sqrt</span>(<span class="dv">4</span> <span class="sc">*</span> sigma_y<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> N),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">power =</span> <span class="fu">pnorm</span>(tau <span class="sc">/</span> se <span class="sc">-</span> z_alpha) <span class="sc">+</span> <span class="fu">pnorm</span>(<span class="sc">-</span>tau <span class="sc">/</span> se <span class="sc">-</span> z_alpha),</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">factor</span>(<span class="fu">sprintf</span>(<span class="st">"True ATE = +%.1f yrs"</span>, tau),</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>                   <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"True ATE = +4.5 yrs"</span>, <span class="st">"True ATE = +3.0 yrs"</span>, <span class="st">"True ATE = +1.5 yrs"</span>))</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>n_req_3 <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="dv">4</span> <span class="sc">*</span> (<span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="fl">0.80</span>))<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> sigma_y<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="fl">3.0</span><span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>p_pow_curve <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(power_grid, <span class="fu">aes</span>(<span class="at">x =</span> N, <span class="at">y =</span> power, <span class="at">color =</span> label, <span class="at">linetype =</span> label)) <span class="sc">+</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">0.80</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> n_req_3, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> n_req_3, <span class="at">y =</span> <span class="fl">0.80</span>, <span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">color =</span> col_jade) <span class="sc">+</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> n_req_3 <span class="sc">+</span> <span class="dv">45</span>, <span class="at">y =</span> <span class="fl">0.62</span>,</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"80%% power for +3.0 yrs</span><span class="sc">\n</span><span class="st">requires N ≈ %d"</span>, n_req_3),</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade,</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="dv">1</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">1.02</span>)) <span class="sc">+</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"True ATE = +4.5 yrs"</span> <span class="ot">=</span> col_indigo,</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"True ATE = +3.0 yrs"</span> <span class="ot">=</span> col_jade,</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"True ATE = +1.5 yrs"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"True ATE = +4.5 yrs"</span> <span class="ot">=</span> <span class="st">"longdash"</span>,</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>                                   <span class="st">"True ATE = +3.0 yrs"</span> <span class="ot">=</span> <span class="st">"solid"</span>,</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>                                   <span class="st">"True ATE = +1.5 yrs"</span> <span class="ot">=</span> <span class="st">"dotdash"</span>)) <span class="sc">+</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. Power Curves by Sample Size (N)"</span>,</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Halving the target effect quadruples required N"</span>,</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Total cohort size (N, 50/50 split)"</span>,</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Statistical power (1 - β)"</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Panel B: H0 vs H1 distributions at N = 283</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>se_283  <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="dv">4</span> <span class="sc">*</span> sigma_y<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> n_req_3)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>crit_hi <span class="ot">&lt;-</span> z_alpha <span class="sc">*</span> se_283</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>x_grid  <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="fl">3.8</span>, <span class="fl">7.2</span>, <span class="at">length.out =</span> <span class="dv">500</span>)</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>dist_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>  <span class="at">x  =</span> x_grid,</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>  <span class="at">h0 =</span> <span class="fu">dnorm</span>(x_grid, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> se_283),</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>  <span class="at">h1 =</span> <span class="fu">dnorm</span>(x_grid, <span class="at">mean =</span> <span class="fl">3.0</span>, <span class="at">sd =</span> se_283)</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>dist_long <span class="ot">&lt;-</span> dist_df <span class="sc">|&gt;</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(h0, h1), <span class="at">names_to =</span> <span class="st">"Curve"</span>, <span class="at">values_to =</span> <span class="st">"Density"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Curve =</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(Curve <span class="sc">==</span> <span class="st">"h0"</span>, <span class="st">"Null H0 (ATE = 0)"</span>, <span class="st">"Truth H1 (ATE = +3.0)"</span>),</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>                        <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Null H0 (ATE = 0)"</span>, <span class="st">"Truth H1 (ATE = +3.0)"</span>)))</span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>p_h0_h1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(dist_df, <span class="fu">aes</span>(<span class="at">x =</span> x)) <span class="sc">+</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> <span class="fu">filter</span>(dist_df, x <span class="sc">&gt;=</span> crit_hi), <span class="fu">aes</span>(<span class="at">y =</span> h1), <span class="at">fill =</span> col_jade, <span class="at">alpha =</span> <span class="fl">0.35</span>) <span class="sc">+</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> <span class="fu">filter</span>(dist_df, x <span class="sc">&gt;=</span> crit_hi), <span class="fu">aes</span>(<span class="at">y =</span> h0), <span class="at">fill =</span> col_vermilion, <span class="at">alpha =</span> <span class="fl">0.45</span>) <span class="sc">+</span></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> dist_long, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> Density, <span class="at">color =</span> Curve, <span class="at">linetype =</span> Curve), <span class="at">linewidth =</span> <span class="fl">1.0</span>) <span class="sc">+</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> crit_hi, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">linewidth =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> crit_hi <span class="sc">-</span> <span class="fl">0.16</span>, <span class="at">y =</span> <span class="fl">0.375</span>, <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"Cutoff</span><span class="sc">\n</span><span class="st">+%.2f yrs"</span>, crit_hi),</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">lineheight =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">4.65</span>, <span class="at">y =</span> <span class="fl">0.21</span>, <span class="at">label =</span> <span class="st">"Power = 80%</span><span class="sc">\n</span><span class="st">(correct rejection)"</span>,</span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.95</span>, <span class="at">y =</span> <span class="fl">0.035</span>, <span class="at">label =</span> <span class="st">"α/2"</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion) <span class="sc">+</span></span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Null H0 (ATE = 0)"</span> <span class="ot">=</span> col_indigo, <span class="st">"Truth H1 (ATE = +3.0)"</span> <span class="ot">=</span> col_jade)) <span class="sc">+</span></span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Null H0 (ATE = 0)"</span> <span class="ot">=</span> <span class="st">"dashed"</span>, <span class="st">"Truth H1 (ATE = +3.0)"</span> <span class="ot">=</span> <span class="st">"solid"</span>)) <span class="sc">+</span></span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">3.5</span>, <span class="fl">6.8</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.43</span>)) <span class="sc">+</span></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">sprintf</span>(<span class="st">"B. Sampling Distributions at N = %d"</span>, n_req_3),</span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">sprintf</span>(<span class="st">"SE = %.2f yrs; 80%% of H1 draws clear the 5%% cutoff"</span>, se_283),</span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Estimated college longevity effect (years)"</span>,</span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Density"</span></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>p_pow_curve <span class="sc">+</span> p_h0_h1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-power-curve" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-power-curve-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04_randomized_experiments_files/figure-html/fig-power-curve-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;4.2: Power for a two-sided 5% test with a lifespan standard deviation of nine years. Detecting an effect half as large requires about four times as many applicants."><img src="04_randomized_experiments_files/figure-html/fig-power-curve-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-power-curve-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.2: Power for a two-sided 5% test with a lifespan standard deviation of nine years. Detecting an effect half as large requires about four times as many applicants.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With a standard deviation of nine years, the normal approximation gives a total of 283 applicants for 80% power to detect three years. For equal-sized arms round up to 284 and assign 142 to each arm.</p>
+</section>
+</section>
+<section id="stratifying-applicants-and-randomizing-schools" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="stratifying-applicants-and-randomizing-schools"><span class="header-section-number">4.3</span> Stratifying applicants and randomizing schools</h2>
+<p>A simple individual coin flip is unbiased on average, yet real policy experiments frequently adapt the randomization design in two practical ways.</p>
+<section id="stratified-randomization-cutting-random-wobble-for-free" class="level3" data-number="4.3.1">
+<h3 data-number="4.3.1" class="anchored" data-anchor-id="stratified-randomization-cutting-random-wobble-for-free"><span class="header-section-number">4.3.1</span> Stratified Randomization: Cutting Random Wobble for Free</h3>
+<p>Imagine running our scholarship lottery on <span class="math inline">\(N = 300\)</span> applicants. Even with a completely fair coin flip, pure chance might place slightly more unhealthy teenagers into the control group, adding random wobble to our estimate.</p>
+<p><strong>Stratified randomization</strong> divides applicants into four blocks by family SES and childhood health. Within each block, draw half the students for the scholarship, rounding down if the count is odd. This keeps block sizes nearly balanced across arms. Students can still differ within a block.</p>
+</section>
+<section id="cluster-randomization-why-school-level-lotteries-require-clustered-ses" class="level3" data-number="4.3.2">
+<h3 data-number="4.3.2" class="anchored" data-anchor-id="cluster-randomization-why-school-level-lotteries-require-clustered-ses"><span class="header-section-number">4.3.2</span> Cluster Randomization: Why School-Level Lotteries Require Clustered SEs</h3>
+<p>If scholarship recipients adopt healthier habits in college, their friends from school might follow suit. An individual lottery could then affect students who receive no offer. Suppose a state follows 25 students in each of 40 high schools, for a total of 1,000. It randomly selects 20 schools and offers scholarships to every participating student in those schools. Assume there are no spillovers across schools.</p>
+<p>Students from the same school often share living conditions and access to health care, so their lifespans may be correlated. The <strong>intraclass correlation coefficient (ICC)</strong> measures this similarity. As the ICC rises, each additional student in the same school contributes less independent information.</p>
+<p>The lottery assigns offers to 40 schools. Treating all 1,000 observations as independent can produce confidence intervals that are too narrow and lead us to report effects when the true effect is zero. In panel B of <a href="#fig-strat-cluster-mc" class="quarto-xref">Figure&nbsp;<span>4.3</span></a>, compare how often that happens with and without clustering standard errors by school.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulation A: Simple vs. Stratified RCT (500 reps, N = 300)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>n_strat <span class="ot">&lt;-</span> <span class="dv">300</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>mc_strat <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, <span class="cf">function</span>(r) {</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  ses <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_strat)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  hlth <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_strat)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  stratum <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="fu">ifelse</span>(ses <span class="sc">&gt;=</span> <span class="dv">0</span>, <span class="st">"HiSES"</span>, <span class="st">"LoSES"</span>), <span class="st">"_"</span>, <span class="fu">ifelse</span>(hlth <span class="sc">&gt;=</span> <span class="dv">0</span>, <span class="st">"HiHlth"</span>, <span class="st">"LoHlth"</span>))</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  y0 <span class="ot">&lt;-</span> <span class="dv">76</span> <span class="sc">+</span> <span class="fl">4.5</span> <span class="sc">*</span> ses <span class="sc">+</span> <span class="fl">5.0</span> <span class="sc">*</span> hlth <span class="sc">+</span> <span class="fu">rnorm</span>(n_strat, <span class="dv">0</span>, <span class="fl">5.5</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  y1 <span class="ot">&lt;-</span> y0 <span class="sc">+</span> <span class="fl">3.0</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  d_simp <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">each =</span> n_strat <span class="sc">/</span> <span class="dv">2</span>))</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  y_simp <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(d_simp <span class="sc">==</span> <span class="dv">1</span>, y1, y0)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  est_simp <span class="ot">&lt;-</span> <span class="fu">mean</span>(y_simp[d_simp <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(y_simp[d_simp <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  df_s <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">stratum =</span> stratum, <span class="at">y0 =</span> y0, <span class="at">y1 =</span> y1) <span class="sc">|&gt;</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(stratum) <span class="sc">|&gt;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>      <span class="at">n_g =</span> <span class="fu">n</span>(),</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>      <span class="at">d_b =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">floor</span>(n_g[<span class="dv">1</span>] <span class="sc">/</span> <span class="dv">2</span>)), <span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">ceiling</span>(n_g[<span class="dv">1</span>] <span class="sc">/</span> <span class="dv">2</span>))))</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">y_b =</span> <span class="fu">ifelse</span>(d_b <span class="sc">==</span> <span class="dv">1</span>, y1, y0))</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  est_block <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(y_b <span class="sc">~</span> d_b <span class="sc">+</span> stratum, <span class="at">data =</span> df_s))[<span class="st">"d_b"</span>]</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">Design =</span> <span class="fu">c</span>(<span class="st">"Simple RCT"</span>, <span class="st">"Stratified RCT (4 blocks)"</span>), <span class="at">Est =</span> <span class="fu">c</span>(est_simp, est_block))</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>strat_summary <span class="ot">&lt;-</span> mc_strat <span class="sc">|&gt;</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Design) <span class="sc">|&gt;</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">Mean =</span> <span class="fu">round</span>(<span class="fu">mean</span>(Est), <span class="dv">2</span>), <span class="at">SD =</span> <span class="fu">round</span>(<span class="fu">sd</span>(Est), <span class="dv">2</span>), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulation B: Cluster RCT false-positive rate under H0 (true ATE = 0)</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>icc_grid <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.00</span>, <span class="fl">0.05</span>, <span class="fl">0.10</span>, <span class="fl">0.20</span>, <span class="fl">0.30</span>)</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>G <span class="ot">&lt;-</span> <span class="dv">40</span>; m <span class="ot">&lt;-</span> <span class="dv">25</span>; tot_var <span class="ot">&lt;-</span> <span class="dv">81</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>cluster_fp <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(icc_grid, <span class="cf">function</span>(rho) {</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>  sd_c <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(rho <span class="sc">*</span> tot_var)</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>  sd_e <span class="ot">&lt;-</span> <span class="fu">sqrt</span>((<span class="dv">1</span> <span class="sc">-</span> rho) <span class="sc">*</span> tot_var)</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">500</span>, {</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    d_cl  <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">each =</span> G <span class="sc">/</span> <span class="dv">2</span>))</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    u_cl  <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(G, <span class="dv">0</span>, sd_c)</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>    d_ind <span class="ot">&lt;-</span> <span class="fu">rep</span>(d_cl, <span class="at">each =</span> m)</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>    y_ind <span class="ot">&lt;-</span> <span class="dv">76</span> <span class="sc">+</span> <span class="fu">rep</span>(u_cl, <span class="at">each =</span> m) <span class="sc">+</span> <span class="fu">rnorm</span>(G <span class="sc">*</span> m, <span class="dv">0</span>, sd_e) <span class="co"># True effect = 0</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>    est <span class="ot">&lt;-</span> <span class="fu">mean</span>(y_ind[d_ind <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(y_ind[d_ind <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>    se_ind <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">var</span>(y_ind[d_ind <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">/</span> (G <span class="sc">*</span> m <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="fu">var</span>(y_ind[d_ind <span class="sc">==</span> <span class="dv">0</span>]) <span class="sc">/</span> (G <span class="sc">*</span> m <span class="sc">/</span> <span class="dv">2</span>))</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>    rej_ind <span class="ot">&lt;-</span> <span class="fu">abs</span>(est <span class="sc">/</span> se_ind) <span class="sc">&gt;</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>)</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Cluster-level standard error across the 40 school means (df = G - 2)</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>    cl_means <span class="ot">&lt;-</span> <span class="fu">tapply</span>(y_ind, <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span>G, <span class="at">each =</span> m), mean)</span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>    se_cl <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">var</span>(cl_means[d_cl <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">/</span> (G <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="fu">var</span>(cl_means[d_cl <span class="sc">==</span> <span class="dv">0</span>]) <span class="sc">/</span> (G <span class="sc">/</span> <span class="dv">2</span>))</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>    rej_cl <span class="ot">&lt;-</span> <span class="fu">abs</span>(est <span class="sc">/</span> se_cl) <span class="sc">&gt;</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> G <span class="sc">-</span> <span class="dv">2</span>)</span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">rej_ind =</span> rej_ind, <span class="at">rej_cl =</span> rej_cl)</span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>    <span class="at">ICC =</span> rho,</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Naive individual SE</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(res[<span class="st">"rej_ind"</span>, ]),</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Cluster-robust SE</span><span class="st">`</span>   <span class="ot">=</span> <span class="fu">mean</span>(res[<span class="st">"rej_cl"</span>, ])</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>  cluster_fp <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="sc">-</span>ICC, <span class="sc">~</span> <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> .x))),</span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">"False-positive rejection rate under H0 (true ATE = 0) across 500 school-clustered RCTs (40 schools x 25 students; nominal 5% test)."</span></span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>False-positive rejection rate under H0 (true ATE = 0) across 500 school-clustered RCTs (40 schools x 25 students; nominal 5% test).</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">ICC</th>
+<th style="text-align: right;">Naive individual SE</th>
+<th style="text-align: right;">Cluster-robust SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">4.4%</td>
+<td style="text-align: right;">4.0%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">17.2%</td>
+<td style="text-align: right;">4.4%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">28.4%</td>
+<td style="text-align: right;">5.0%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">39.8%</td>
+<td style="text-align: right;">3.6%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">48.0%</td>
+<td style="text-align: right;">5.2%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>p_strat <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(mc_strat, <span class="fu">aes</span>(<span class="at">x =</span> Est, <span class="at">fill =</span> Design, <span class="at">color =</span> Design, <span class="at">linetype =</span> Design)) <span class="sc">+</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">3.0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">3.0</span>, <span class="at">y =</span> <span class="fl">0.56</span>, <span class="at">label =</span> <span class="st">"True ATE = +3.0 yrs"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.0</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">4.65</span>, <span class="at">y =</span> <span class="fl">0.42</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"Simple SD = %.2f</span><span class="sc">\n</span><span class="st">Stratified SD = %.2f"</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>                           strat_summary<span class="sc">$</span>SD[strat_summary<span class="sc">$</span>Design <span class="sc">==</span> <span class="st">"Simple RCT"</span>],</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>                           strat_summary<span class="sc">$</span>SD[strat_summary<span class="sc">$</span>Design <span class="sc">==</span> <span class="st">"Stratified RCT (4 blocks)"</span>]),</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.15</span>) <span class="sc">+</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values     =</span> <span class="fu">c</span>(<span class="st">"Simple RCT"</span> <span class="ot">=</span> col_gold, <span class="st">"Stratified RCT (4 blocks)"</span> <span class="ot">=</span> col_jade)) <span class="sc">+</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values    =</span> <span class="fu">c</span>(<span class="st">"Simple RCT"</span> <span class="ot">=</span> col_gold, <span class="st">"Stratified RCT (4 blocks)"</span> <span class="ot">=</span> col_jade)) <span class="sc">+</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Simple RCT"</span> <span class="ot">=</span> <span class="st">"dashed"</span>, <span class="st">"Stratified RCT (4 blocks)"</span> <span class="ot">=</span> <span class="st">"solid"</span>)) <span class="sc">+</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="fl">0.0</span>, <span class="fl">6.8</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.62</span>)) <span class="sc">+</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. Simple vs. Stratified RCT (N = 300)"</span>,</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Blocking on SES &amp; childhood health tightens precision"</span>,</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Estimated longevity effect (years)"</span>,</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Density"</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>fp_long <span class="ot">&lt;-</span> cluster_fp <span class="sc">|&gt;</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>ICC, <span class="at">names_to =</span> <span class="st">"Method"</span>, <span class="at">values_to =</span> <span class="st">"FP_Rate"</span>)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>p_cluster <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(fp_long, <span class="fu">aes</span>(<span class="at">x =</span> ICC, <span class="at">y =</span> FP_Rate, <span class="at">color =</span> Method, <span class="at">shape =</span> Method, <span class="at">linetype =</span> Method)) <span class="sc">+</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">0.05</span>, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.05</span>) <span class="sc">+</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.2</span>) <span class="sc">+</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.21</span>, <span class="at">y =</span> <span class="fl">0.09</span>, <span class="at">label =</span> <span class="st">"Nominal 5% level"</span>,</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>) <span class="sc">+</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="dv">1</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.56</span>)) <span class="sc">+</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values    =</span> <span class="fu">c</span>(<span class="st">"Naive individual SE"</span> <span class="ot">=</span> col_vermilion, <span class="st">"Cluster-robust SE"</span> <span class="ot">=</span> col_jade)) <span class="sc">+</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values    =</span> <span class="fu">c</span>(<span class="st">"Naive individual SE"</span> <span class="ot">=</span> <span class="dv">17</span>, <span class="st">"Cluster-robust SE"</span> <span class="ot">=</span> <span class="dv">16</span>)) <span class="sc">+</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Naive individual SE"</span> <span class="ot">=</span> <span class="st">"dashed"</span>, <span class="st">"Cluster-robust SE"</span> <span class="ot">=</span> <span class="st">"solid"</span>)) <span class="sc">+</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. Cluster RCT False Positives (40 Schools)"</span>,</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Unclustered SEs severely over-reject when ICC &gt; 0"</span>,</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Within-school similarity (ICC)"</span>,</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"False-positive rate (when true effect = 0)"</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>p_strat <span class="sc">+</span> p_cluster</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-strat-cluster-mc" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-strat-cluster-mc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04_randomized_experiments_files/figure-html/fig-strat-cluster-mc-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;4.3: Stratification tightens precision while unclustered SEs inflate false positives (500 Monte Carlo runs each). Panel A shows that stratifying by SES and childhood health preserves zero bias (+3.0 years) while shrinking sampling SD noticeably. Panel B shows that in a 40-school cluster RCT with zero true effect, naive individual SEs mistakenly claim significance nearly 50% of the time as within-school similarity rises, whereas school-clustered SEs stay calibrated near 5%."><img src="04_randomized_experiments_files/figure-html/fig-strat-cluster-mc-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-strat-cluster-mc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.3: Stratification tightens precision while unclustered SEs inflate false positives (500 Monte Carlo runs each). Panel A shows that stratifying by SES and childhood health preserves zero bias (+3.0 years) while shrinking sampling SD noticeably. Panel B shows that in a 40-school cluster RCT with zero true effect, naive individual SEs mistakenly claim significance nearly 50% of the time as within-school similarity rises, whereas school-clustered SEs stay calibrated near 5%.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key Point: Cluster Standard Errors at the Level of Assignment
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Always cluster standard errors at the <strong>unit that was actually randomized</strong> (Abadie et al., 2023). When scholarships are randomized across high schools, cluster by high school rather than treating students as independent draws. (For very small trials with too few units or clusters for normal approximations, we cover exact Fisher randomization inference and wild cluster bootstrap in Chapter 13.)</p>
+</div>
+</div>
+</section>
+</section>
+<section id="real-world-field-threats-non-compliance-and-attrition" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="real-world-field-threats-non-compliance-and-attrition"><span class="header-section-number">4.4</span> Real-World Field Threats: Non-Compliance and Attrition</h2>
+<p>Two problems arise when a lottery meets a long follow-up period. Some winners may decline their offers. Decades later, some participants may be missing from the records.</p>
+<section id="non-compliance-why-comparing-actual-attendees-breaks-randomization" class="level3" data-number="4.4.1">
+<h3 data-number="4.4.1" class="anchored" data-anchor-id="non-compliance-why-comparing-actual-attendees-breaks-randomization"><span class="header-section-number">4.4.1</span> Non-Compliance: Why Comparing Actual Attendees Breaks Randomization</h3>
+<p>Winning a college scholarship lottery (<span class="math inline">\(Z_i = 1\)</span>) opens the door to college, but it does not <em>force</em> anyone to enroll. Suppose 65% of lottery winners attend college (35% skip for family or job reasons), while 20% of lottery losers find a way to enroll using family savings. Naturally, the students who enroll <em>regardless</em> of the lottery tend to be wealthier and healthier from the start.</p>
+<p>Two everyday experiments show why sorting people by what they <em>actually did</em> ruins a clean lottery:</p>
+<ul>
+<li><strong>A free gym-pass lottery at work:</strong> Suppose a firm randomly gives half its staff a free one-year gym membership to test its effect on fitness. Some winners never set foot in the gym, while fitness enthusiasts in the control group pay for a membership themselves. Comparing employees who actually worked out against those who did not mixes the gym’s effect with pre-existing motivation.</li>
+<li><strong>Skipping pills in a clinical drug trial:</strong> Even when patients are randomly assigned to a new drug or a placebo, side effects or busy schedules lead some to stop taking their pills. Patients who finish every dose tend to be more health-conscious and have milder symptoms to begin with, so comparing only pill-takers against non-takers mistakes personal health habits for a drug effect.</li>
+</ul>
+<p>An <strong>as-treated</strong> comparison groups students by actual attendance. Students who can afford college without a scholarship join the attendees, while winners who cannot afford to enroll join the nonattendees. The groups differ in resources even before the lottery.</p>
+<p>What if we keep only students whose attendance matches the draw (<span class="math inline">\(D_i=Z_i\)</span>)? This <strong>per-protocol</strong> comparison drops less affluent winners and better-off students who enrolled without an offer. Both comparisons overstate the effect in this simulation.</p>
+<p>To keep randomization intact, researchers always start with the <strong>Intent-to-Treat (ITT)</strong> estimate, comparing people purely by their original random lottery status (<span class="math inline">\(Z_i\)</span>):</p>
+<p><span class="math display">\[\text{ITT} = E[Y_i \mid Z_i = 1] - E[Y_i \mid Z_i = 0]\]</span></p>
+<p>Each side of the subtraction compares an untouched random group:</p>
+<ul>
+<li><span class="math inline">\(E[Y_i \mid Z_i = 1]\)</span> (lottery winners’ average lifespan): Includes <em>everyone</em> who won the lottery, even the 35% who did not attend.</li>
+<li><span class="math inline">\(E[Y_i \mid Z_i = 0]\)</span> (lottery losers’ average lifespan): Includes <em>everyone</em> who lost the lottery, even the 20% who attended anyway.</li>
+</ul>
+<p>The ITT answers the foundation’s question about offering scholarships. Suppose an offer raises attendance by <span class="math inline">\(0.65-0.20=0.45\)</span>, or 45 percentage points. If attendance adds three years for each new attendee, the offer adds <span class="math inline">\(0.45\times3=1.35\)</span> years on average. Which number would you use to evaluate a lottery?</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>When does dividing by 0.45 make sense?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The lottery is random and changes attendance. Assume it affects lifespan only through enrollment and nobody would attend after losing but stay out after winning. Then the ratio <span class="math inline">\(1.35/0.45=3\)</span> identifies the average attendance effect for <strong>compliers</strong>, those who enroll because they win. If winning reduces debt and improves health even for students who would enroll anyway, this interpretation fails. Chapter 7 develops the Wald estimator and LATE.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="selective-attrition-when-long-term-follow-up-goes-missing-unevenly" class="level3" data-number="4.4.2">
+<h3 data-number="4.4.2" class="anchored" data-anchor-id="selective-attrition-when-long-term-follow-up-goes-missing-unevenly"><span class="header-section-number">4.4.2</span> Selective Attrition: When Long-Term Follow-Up Goes Missing Unevenly</h3>
+<p>Tracking young adults over 50 years creates a second hazard: <strong>attrition</strong>. If people drop out of the mortality registry completely at random, we merely lose sample size. Bias enters when the people who disappear differ systematically between the treated and control arms.</p>
+<p>Two familiar settings show how uneven dropout can push an estimate in either direction:</p>
+<ul>
+<li><strong>Course evaluations when struggling students quit:</strong> Suppose an online coding course tests students after six months. If students who find the material too hard drop out before the final exam, only stronger learners remain in the treated scores, making the course look more effective than it is.</li>
+<li><strong>A weight-loss app trial with selective follow-up:</strong> Suppose control-group participants who gained weight feel discouraged and skip the one-year weigh-in at higher rates than app users. Because heavier control participants vanish from the data, the surviving control group looks leaner than it actually was, shrinking the apparent benefit of the app.</li>
+</ul>
+<p>Our 50-year longevity cohort mirrors the second case. If less-healthy control-group individuals drop out of mortality records at higher rates than less-healthy lottery winners (for example, due to unstable housing or unlinked administrative records), the remaining control group appears artificially healthy, pulling the observed college longevity effect <em>downward</em> below +3.0 years (<a href="#fig-rct-threats" class="quarto-xref">Figure&nbsp;<span>4.4</span></a>, Panel B).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>n_f <span class="ot">&lt;-</span> <span class="dv">8000</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>field_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">id   =</span> <span class="dv">1</span><span class="sc">:</span>n_f,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">z    =</span> <span class="fu">rbinom</span>(n_f, <span class="dv">1</span>, <span class="fl">0.50</span>),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">u    =</span> <span class="fu">rnorm</span>(n_f),</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="fu">case_when</span>(</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    u <span class="sc">&gt;</span> <span class="fl">0.84</span>  <span class="sc">~</span> <span class="st">"Always-taker"</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    u <span class="sc">&lt;</span> <span class="sc">-</span><span class="fl">0.39</span> <span class="sc">~</span> <span class="st">"Never-taker"</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="cn">TRUE</span>      <span class="sc">~</span> <span class="st">"Complier"</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">d    =</span> <span class="fu">case_when</span>(</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    type <span class="sc">==</span> <span class="st">"Always-taker"</span> <span class="sc">~</span> <span class="dv">1</span>L,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    type <span class="sc">==</span> <span class="st">"Never-taker"</span>  <span class="sc">~</span> <span class="dv">0</span>L,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="cn">TRUE</span>                   <span class="sc">~</span> z</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">y0   =</span> <span class="dv">76</span> <span class="sc">+</span> <span class="fl">5.5</span> <span class="sc">*</span> u <span class="sc">+</span> <span class="fu">rnorm</span>(n_f, <span class="dv">0</span>, <span class="fl">6.5</span>),</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">y1   =</span> y0 <span class="sc">+</span> <span class="fl">3.0</span>,</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">y    =</span> <span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, y1, y0)</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>est_at   <span class="ot">&lt;-</span> <span class="fu">mean</span>(field_df<span class="sc">$</span>y[field_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(field_df<span class="sc">$</span>y[field_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>pp_df    <span class="ot">&lt;-</span> <span class="fu">filter</span>(field_df, d <span class="sc">==</span> z)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>est_pp   <span class="ot">&lt;-</span> <span class="fu">mean</span>(pp_df<span class="sc">$</span>y[pp_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(pp_df<span class="sc">$</span>y[pp_df<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>est_itt  <span class="ot">&lt;-</span> <span class="fu">mean</span>(field_df<span class="sc">$</span>y[field_df<span class="sc">$</span>z <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(field_df<span class="sc">$</span>y[field_df<span class="sc">$</span>z <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>fs_jump  <span class="ot">&lt;-</span> <span class="fu">mean</span>(field_df<span class="sc">$</span>d[field_df<span class="sc">$</span>z <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(field_df<span class="sc">$</span>d[field_df<span class="sc">$</span>z <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>est_wald <span class="ot">&lt;-</span> est_itt <span class="sc">/</span> fs_jump</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>nc_tbl <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"As treated"</span>, <span class="st">"Per protocol"</span>, <span class="st">"ITT"</span>, <span class="st">"Wald"</span>),</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimate =</span> <span class="fu">c</span>(est_at, est_pp, est_itt, est_wald),</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">target =</span> <span class="fu">c</span>(<span class="st">"Selected groups"</span>, <span class="st">"Selected groups"</span>, <span class="st">"Offer"</span>, <span class="st">"Attendance for compliers"</span>)</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Population benchmarks implied by the two cutoffs on u.</span></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>offer_effect <span class="ot">&lt;-</span> <span class="dv">3</span> <span class="sc">*</span> (<span class="fu">pnorm</span>(<span class="fl">0.84</span>) <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fl">0.39</span>))</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>att_rates <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="fl">0.40</span>, <span class="at">by =</span> <span class="fl">0.05</span>)</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>att_df <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(att_rates, <span class="cf">function</span>(drop_p) {</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>  keep <span class="ot">&lt;-</span> <span class="sc">!</span>(field_df<span class="sc">$</span>z <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> field_df<span class="sc">$</span>u <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> <span class="fu">runif</span>(n_f) <span class="sc">&lt;</span> drop_p)</span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>  sub  <span class="ot">&lt;-</span> field_df[keep, ]</span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  y_fc <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(sub<span class="sc">$</span>z <span class="sc">==</span> <span class="dv">1</span>, sub<span class="sc">$</span>y1, sub<span class="sc">$</span>y0)</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">Drop_Rate =</span> drop_p,</span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>    <span class="at">Estimate  =</span> <span class="fu">mean</span>(y_fc[sub<span class="sc">$</span>z <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(y_fc[sub<span class="sc">$</span>z <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>  nc_tbl <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">estimate =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, estimate)),</span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Comparison"</span>, <span class="st">"Years"</span>, <span class="st">"Interpretation"</span>),</span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"l"</span>),</span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">"Scholarship lottery with incomplete take-up (8,000 applicants)."</span></span>
+<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Scholarship lottery with incomplete take-up (8,000 applicants).</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Comparison</th>
+<th style="text-align: right;">Years</th>
+<th style="text-align: left;">Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">As treated</td>
+<td style="text-align: right;">+10.36</td>
+<td style="text-align: left;">Selected groups</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Per protocol</td>
+<td style="text-align: right;">+7.98</td>
+<td style="text-align: left;">Selected groups</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ITT</td>
+<td style="text-align: right;">+1.27</td>
+<td style="text-align: left;">Offer</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wald</td>
+<td style="text-align: right;">+2.76</td>
+<td style="text-align: left;">Attendance for compliers</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>In the simulated sample, winning raised attendance by 46.00 percentage points. The ITT was 1.27 years and the Wald estimate was 2.76 years. In <a href="#fig-rct-threats" class="quarto-xref">Figure&nbsp;<span>4.4</span></a> compare each with its own reference mark. Panel B returns to full compliance to isolate attrition.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>bench <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">row =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">effect =</span> <span class="fu">c</span>(offer_effect, <span class="dv">3</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>p_nc <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(nc_tbl, <span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">y =</span> <span class="dv">4</span><span class="sc">:</span><span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">0</span>, <span class="at">xend =</span> estimate, <span class="at">yend =</span> <span class="dv">4</span><span class="sc">:</span><span class="dv">1</span>), <span class="at">color =</span> <span class="st">"#D8D0C5"</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="at">data =</span> bench, <span class="fu">aes</span>(<span class="at">x =</span> effect, <span class="at">xend =</span> effect, <span class="at">y =</span> row <span class="sc">-</span> .<span class="dv">29</span>, <span class="at">yend =</span> row <span class="sc">+</span> .<span class="dv">29</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> .<span class="dv">85</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">shape =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">16</span>, <span class="dv">15</span>, <span class="dv">17</span>), <span class="at">size =</span> <span class="fl">3.6</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">color =</span> <span class="fu">c</span>(col_vermilion, col_vermilion, col_gold, col_jade)) <span class="sc">+</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, estimate)), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">nudge_x =</span> .<span class="dv">65</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.3</span>, <span class="at">color =</span> <span class="st">"#262422"</span>) <span class="sc">+</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="dv">4</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">labels =</span> nc_tbl<span class="sc">$</span>method, <span class="at">limits =</span> <span class="fu">c</span>(.<span class="dv">4</span>, <span class="fl">4.6</span>)) <span class="sc">+</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">13.2</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">12</span>, <span class="dv">3</span>)) <span class="sc">+</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"A. Offer and attendance effects"</span>,</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="fu">sprintf</span>(<span class="st">"Dashed marks: offer %.2f, attendance 3.00 years"</span>, offer_effect),</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Estimated difference (years)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>p_att <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(att_df, <span class="fu">aes</span>(<span class="at">x =</span> Drop_Rate, <span class="at">y =</span> Estimate)) <span class="sc">+</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">3.0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> col_vermilion, <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> col_vermilion, <span class="at">size =</span> <span class="fl">3.0</span>) <span class="sc">+</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.22</span>, <span class="at">y =</span> <span class="fl">3.15</span>, <span class="at">label =</span> <span class="st">"True ATE = +3.0 yrs"</span>,</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>) <span class="sc">+</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="fl">1.2</span>, <span class="fl">3.6</span>)) <span class="sc">+</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. Selective Control-Group Attrition"</span>,</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Losing less-healthy control units biases ATE downward"</span>,</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Dropout rate among lower-health control units"</span>,</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Observed RCT estimate (years)"</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>p_nc <span class="sc">+</span> p_att <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="fl">1.15</span>, <span class="fl">0.95</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-rct-threats" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rct-threats-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="04_randomized_experiments_files/figure-html/fig-rct-threats-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4.4: A. Circles compare selected groups. The square estimates the offer effect and the triangle estimates the attendance effect for compliers. B. Losing less healthy controls narrows the observed gap."><img src="04_randomized_experiments_files/figure-html/fig-rct-threats-1.png" class="img-fluid figure-img" width="3180"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rct-threats-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.4: A. Circles compare selected groups. The square estimates the offer effect and the triangle estimates the attendance effect for compliers. B. Losing less healthy controls narrows the observed gap.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="applied-reference-r-and-stata-equivalents-for-rct-analysis" class="level3" data-number="4.4.3">
+<h3 data-number="4.4.3" class="anchored" data-anchor-id="applied-reference-r-and-stata-equivalents-for-rct-analysis"><span class="header-section-number">4.4.3</span> Applied Reference: R and Stata Equivalents for RCT Analysis</h3>
+<div id="tbl-r-stata-ch4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-r-stata-ch4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.2: Quick reference mapping core RCT estimation commands between R and Stata.
+</figcaption>
+<div aria-describedby="tbl-r-stata-ch4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">RCT Task</th>
+<th style="text-align: left;">R (<code>lm</code> / <code>sandwich</code> / <code>fixest</code>)</th>
+<th style="text-align: left;">Stata</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Difference-in-means + HC2 SE</td>
+<td style="text-align: left;"><code>fit &lt;- lm(y ~ d, data = dat)</code> / <code>sqrt(diag(sandwich::vcovHC(fit, type = "HC2")))</code></td>
+<td style="text-align: left;"><code>reg y d, vce(hc2)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Stratified RCT with block effects</td>
+<td style="text-align: left;"><code>fixest::feols(y ~ d + factor(stratum), data = dat, vcov = "hetero")</code></td>
+<td style="text-align: left;"><code>reg y d i.stratum, vce(robust)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cluster-robust SE (school level)</td>
+<td style="text-align: left;"><code>fixest::feols(y ~ d, data = dat, vcov = ~school_id)</code></td>
+<td style="text-align: left;"><code>reg y d, vce(cluster school_id)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Intent-to-Treat (ITT)</td>
+<td style="text-align: left;"><code>lm(y ~ z, data = dat)</code> (regress outcome on offer <code>z</code>)</td>
+<td style="text-align: left;"><code>reg y z</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+</section>
+<section id="chapter-summary" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="chapter-summary"><span class="header-section-number">4.5</span> Chapter Summary</h2>
+<ul>
+<li>Randomization balances pre-lottery traits in expectation across offer groups. Under full compliance, assignment and attendance coincide.</li>
+<li>Under random assignment, the <strong>difference in means</strong> is unbiased; its Neyman standard error shrinks at rate <span class="math inline">\(1/\sqrt{N}\)</span>, and pre-trial power analysis ensures your cohort is large enough to separate real longevity gains from noise.</li>
+<li><strong>Stratified randomization</strong> can improve precision when the strata predict the outcome. When schools enter the lottery as units, cluster standard errors by school to account for correlation among students in the same school.</li>
+<li>Under <strong>non-compliance</strong>, preserve randomization with ITT (and scale by take-up in Chapter 7’s Wald/LATE framework); under long-term follow-up, check for differential attrition. In Chapter 5, we ask what happens when no lottery exists and we must rely on regression adjustment in observational longevity data.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Practice Exercises (Try This in R)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Outcome noise and required sample size:</strong> In <code>fig-power-curve</code>, increase the lifespan standard deviation from <code>sigma_y &lt;- 9.0</code> to <code>sigma_y &lt;- 12.0</code>. Roughly how many participants are now needed to achieve 80% power for a +3.0-year effect?</li>
+<li><strong>Adding covariates in an RCT:</strong> Using <code>cohort</code> from <code>sim-rct-balance</code>, compare <code>summary(lm(y_rct ~ d_rct, data = cohort))</code> with <code>summary(lm(y_rct ~ d_rct + ses + child_health + parent_health, data = cohort))</code>. Does the point estimate barely move while the standard error shrinks? Why?</li>
+<li><strong>Adding students within schools.</strong> In <code>sim-strat-cluster</code>, keep <code>G &lt;- 40</code> schools fixed and double students per school from <code>m &lt;- 25</code> to <code>m &lt;- 50</code> (at <code>ICC = 0.20</code>). Check how naive individual SEs behave compared to school-clustered SEs.</li>
+<li><strong>Lower compliance and ITT dilution:</strong> In <code>sim-rct-threats</code>, reduce the complier share by setting <code>u &gt; 0.50</code> for always-takers and <code>u &lt; 0.0</code> for never-takers. What happens to the size of ITT compared to the +3.0-year attendance effect?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check your reasoning
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In exercise 1, the required sample size rises in proportion to the variance. The new size is about 503 students. For exercise 4, fewer compliers means a smaller average offer effect, even with an unchanged three-year attendance effect.</p>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  var path = window.location.pathname;
+
+  // Translated heading slugs differ. Only carry stable figure/table anchors.
+
+  var hash = /^#(fig|tbl)-/.test(location.hash) ? location.hash : "";
+
+  var isKo = /\/ko(\/|$)/.test(path);
+
+
+
+  var enHref, koHref;
+
+  if (isKo) {
+
+    enHref = path.replace(/\/ko(\/|$)/, "/");
+
+    koHref = path;
+
+  } else {
+
+    var baseMatch = path.match(/^(.*\/(?:practical-causal-inference-r|_book))\//);
+
+    if (baseMatch) {
+
+      var base = baseMatch[1];
+
+      var rest = path.slice(base.length);
+
+      koHref = base + "/ko" + rest;
+
+    } else {
+
+      koHref = "/ko" + (path.startsWith("/") ? path : "/" + path);
+
+    }
+
+    enHref = path;
+
+  }
+
+
+
+  var nav = document.createElement("div");
+
+  nav.className = "lang-switch-bar";
+
+  nav.setAttribute("role", "navigation");
+
+  nav.setAttribute("aria-label", "Language switch");
+
+  nav.innerHTML =
+
+    '<a class="lang-btn' + (isKo ? "" : " active") + '" href="' + enHref + hash + '">English</a>' +
+
+    '<a class="lang-btn' + (isKo ? " active" : "") + '" href="' + koHref + hash + '">한글</a>';
+
+
+
+  nav.querySelector(".active").setAttribute("aria-current", "page");
+
+  document.body.appendChild(nav);
+
+
+
+  // Keep a short chapter label beside the menu at narrow widths.
+
+  const crumbs = document.querySelector(".quarto-secondary-nav .quarto-page-breadcrumbs");
+
+  if (crumbs) {
+
+    const number = document.querySelector("main h1 .chapter-number")?.textContent.trim();
+
+    const shortTitle = document.createElement("span");
+
+    shortTitle.className = "compact-chapter";
+
+    shortTitle.textContent = number
+
+      ? (isKo ? "제" + number + "장" : "Chapter " + number)
+
+      : /\/copyright\.html$/.test(path)
+
+        ? (isKo ? "저작권" : "Copyright")
+
+        : (isKo ? "머리말" : "Preface");
+
+    crumbs.append(shortTitle);
+
+  }
+
+
+
+  // Keep overflow local to wide tables, including those generated by kable.
+
+  document.querySelectorAll("main table.table").forEach(function (table) {
+
+    const frame = document.createElement("div");
+
+    frame.className = "table-scroll";
+
+    table.before(frame);
+
+    frame.append(table);
+
+    const update = function () {
+
+      const wide = frame.scrollWidth > frame.clientWidth + 1;
+
+      frame.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        frame.tabIndex = 0;
+
+        frame.setAttribute("role", "region");
+
+        frame.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 표" : "Horizontally scrollable table");
+
+      } else {
+
+        frame.removeAttribute("tabindex");
+
+        frame.removeAttribute("role");
+
+        frame.removeAttribute("aria-label");
+
+      }
+
+    };
+
+    const resize = new ResizeObserver(update);
+
+    resize.observe(frame);
+
+    resize.observe(table);
+
+  });
+
+
+
+  // Enable horizontal scrolling on math only when an expression actually overflows horizontally.
+
+  var mathRaf = 0;
+
+  var updateWideMath = function () {
+
+    mathRaf = 0;
+
+    document.querySelectorAll("main.content .math.display").forEach(function (el) {
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var available = el.clientWidth;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+      if (wide) {
+
+        el.tabIndex = 0;
+
+        el.setAttribute("role", "region");
+
+        el.setAttribute("aria-label", isKo ? "좌우로 스크롤할 수 있는 수식" : "Horizontally scrollable equation");
+
+      } else {
+
+        el.removeAttribute("tabindex");
+
+        el.removeAttribute("role");
+
+        el.removeAttribute("aria-label");
+
+      }
+
+    });
+
+
+
+    document.querySelectorAll("main.content .math.inline").forEach(function (el) {
+
+      if (el.closest("table")) {
+
+        el.classList.remove("is-wide");
+
+        return;
+
+      }
+
+      var math = el.querySelector("mjx-math") || el.querySelector("mjx-container");
+
+      if (!math) return;
+
+      var host = el.closest("p, li, .callout-body, figcaption") || el.parentElement;
+
+      if (!host) return;
+
+      var style = window.getComputedStyle(host);
+
+      var pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+
+      var available = host.clientWidth - pad;
+
+      var contentWidth = math.getBoundingClientRect().width;
+
+      var wide = available > 0 && contentWidth > available + 2;
+
+      el.classList.toggle("is-wide", wide);
+
+    });
+
+  };
+
+
+
+  var scheduleMathUpdate = function () {
+
+    if (!mathRaf) mathRaf = window.requestAnimationFrame(updateWideMath);
+
+  };
+
+
+
+  var mainEl = document.querySelector("main.content");
+
+  if (mainEl) {
+
+    new ResizeObserver(scheduleMathUpdate).observe(mainEl);
+
+    new MutationObserver(function (mutations) {
+
+      for (var i = 0; i < mutations.length; i++) {
+
+        if (mutations[i].addedNodes.length) {
+
+          scheduleMathUpdate();
+
+          break;
+
+        }
+
+      }
+
+    }).observe(mainEl, { childList: true, subtree: true });
+
+  }
+
+  if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+
+    window.MathJax.startup.promise.then(scheduleMathUpdate);
+
+  }
+
+  if (document.fonts && document.fonts.ready) {
+
+    document.fonts.ready.then(scheduleMathUpdate);
+
+  }
+
+  window.addEventListener("load", scheduleMathUpdate);
+
+  scheduleMathUpdate();
+
+});
+
+</script>
+
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/idlhy0218\.github\.io\/practical-causal-inference-r\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/03_causal_dags.html" class="pagination-link" aria-label="Causal Diagrams (DAGs) and Bad Controls">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Causal Diagrams (DAGs) and Bad Controls</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/05_regression_and_ovb.html" class="pagination-link" aria-label="Regression, Omitted Variable Bias, and the FWL Theorem">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regression, Omitted Variable Bias, and the FWL Theorem</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Heeyoung Lee · <a href="../copyright.html">Copyright and terms of use</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
