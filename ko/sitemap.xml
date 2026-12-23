@@ -2,58 +2,58 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/index.html</loc>
-    <lastmod>2026-12-23T07:57:10.716Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.516Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/01_causal_questions_and_selection_bias.html</loc>
-    <lastmod>2026-12-23T07:13:39.541Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.514Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/02_potential_outcomes_and_estimands.html</loc>
-    <lastmod>2026-12-23T07:20:29.544Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.514Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/03_causal_dags.html</loc>
-    <lastmod>2026-12-23T07:24:01.450Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.514Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/04_randomized_experiments.html</loc>
-    <lastmod>2026-12-23T07:13:39.771Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.514Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/05_regression_and_ovb.html</loc>
-    <lastmod>2026-12-23T07:13:39.837Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.515Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/06_matching_and_ipw.html</loc>
-    <lastmod>2026-12-23T07:19:52.337Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.515Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/07_instrumental_variables.html</loc>
-    <lastmod>2026-12-23T07:22:09.696Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.515Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/08_panel_and_fixed_effects.html</loc>
-    <lastmod>2026-12-23T07:21:31.380Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.515Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/09_difference_in_differences.html</loc>
-    <lastmod>2026-12-23T07:22:09.611Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.516Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/10_staggered_did.html</loc>
-    <lastmod>2026-12-23T07:20:29.494Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.516Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/11_synthetic_control.html</loc>
-    <lastmod>2026-12-23T07:47:46.916Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.516Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/chapters/12_regression_discontinuity.html</loc>
-    <lastmod>2026-12-23T07:47:46.956Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.516Z</lastmod>
   </url>
   <url>
     <loc>https://idlhy0218.github.io/practical-causal-inference-r/ko/copyright.html</loc>
-    <lastmod>2026-12-23T07:57:25.774Z</lastmod>
+    <lastmod>2026-12-23T08:06:48.516Z</lastmod>
   </url>
 </urlset>
