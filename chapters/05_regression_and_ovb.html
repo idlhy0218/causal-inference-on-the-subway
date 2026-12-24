@@ -390,6 +390,7 @@ Y_i &amp;= \alpha_{\text{long}} + \beta_{\text{long}}\,D_i + \gamma\,X_i + \vare
 Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \text{(short model: omits } X_i \text{)}
 \end{aligned}
 \]</span></p>
+<p>Compare the terms across the two models. Here <span class="math inline">\(\alpha_{\text{long}}\)</span> and <span class="math inline">\(\alpha_{\text{short}}\)</span> are intercepts (baseline lifespans), <span class="math inline">\(\beta_{\text{long}}\)</span> and <span class="math inline">\(\beta_{\text{short}}\)</span> are the college coefficients with and without controlling for childhood health <span class="math inline">\(X_i\)</span>, and <span class="math inline">\(\gamma\)</span> is the direct lifespan effect of childhood health holding college fixed. The crucial shift is in the error term, from <span class="math inline">\(\varepsilon_i\)</span> to <span class="math inline">\(u_i\)</span>: dropping <span class="math inline">\(X_i\)</span> from the short regression does not erase its contribution <span class="math inline">\(\gamma\,X_i\)</span>, which instead moves into the composite error (<span class="math inline">\(u_i = \gamma\,X_i + \varepsilon_i\)</span>) and becomes correlated with college attendance <span class="math inline">\(D_i\)</span>.</p>
 <p>Basic regression algebra connects the biased short estimate <span class="math inline">\(\hat{\beta}_{\text{short}}\)</span> to the true controlled estimate <span class="math inline">\(\hat{\beta}_{\text{long}}\)</span> through the famous <strong>Omitted Variable Bias (OVB) formula</strong>:</p>
 <p><span class="math display">\[\hat{\beta}_{\text{short}} = \hat{\beta}_{\text{long}} + \underbrace{\hat{\gamma} \cdot \hat{\delta}}_{\text{Omitted Variable Bias (OVB)}}\]</span></p>
 <p>Look closely at the two chunks multiplied together in the bias term <span class="math inline">\(\hat{\gamma} \cdot \hat{\delta}\)</span>:</p>
@@ -448,7 +449,14 @@ Table&nbsp;5.1: Direction of omitted variable bias (<span class="math inline">\(
 <h3 data-number="5.2.2" class="anchored" data-anchor-id="peeling-away-confounding-layer-by-layer-in-r"><span class="header-section-number">5.2.2</span> Peeling Away Confounding Layer by Layer in R</h3>
 <p>Let us simulate an observational cohort of <span class="math inline">\(N = 2{,}000\)</span> adults with <strong>two</strong> confounders, family SES (<span class="math inline">\(X_1\)</span>) and childhood health (<span class="math inline">\(X_2\)</span>), both standard normal <span class="math inline">\(\mathcal{N}(0, 1)\)</span>, and a true effect of +3.0 years on lifespan.</p>
 <p><span class="math display">\[Y_i = 76 + 3.0\,D_i + 3.0\,X_{1i} + 3.5\,X_{2i} + \varepsilon_i, \quad \varepsilon_i \sim \mathcal{N}(0, 6^2)\]</span></p>
-<p>As in the R code, let <span class="math inline">\(P(D_i=1\mid X_i)=\operatorname{logit}^{-1}(0.9X_{1i}+1.0X_{2i})\)</span>. Both advantages raise attendance chances and lifespan. A student one standard deviation above average on both traits has about an 87% chance of attending and an expected lifespan of <span class="math inline">\(76+3+3.5=82.5\)</span> years without college. What happens if we adjust for family background alone (<a href="#fig-ovb-anatomy" class="quarto-xref">Figure&nbsp;<span>5.1</span></a>)?</p>
+<p>Read how each term builds lifespan:</p>
+<ul>
+<li><strong><span class="math inline">\(76\)</span> (baseline lifespan):</strong> Expected lifespan (76 years) for a non-attendee with average family SES and average childhood health (<span class="math inline">\(X_{1i} = X_{2i} = 0\)</span>).</li>
+<li><strong><span class="math inline">\(3.0\,D_i\)</span> (true college effect):</strong> The causal longevity gain (+3.0 years) from attending college holding both background traits fixed.</li>
+<li><strong><span class="math inline">\(3.0\,X_{1i} + 3.5\,X_{2i}\)</span> (direct confounder gains):</strong> Each 1-standard-deviation increase in family SES adds 3.0 years, and each 1-standard-deviation increase in childhood health adds 3.5 years.</li>
+<li><strong><span class="math inline">\(\varepsilon_i \sim \mathcal{N}(0, 6^2)\)</span> (lifetime unpredictability):</strong> Normal individual variation with mean 0 and standard deviation 6 years, capturing lifespan differences unexplained by pre-college background.</li>
+</ul>
+<p>As in the R code, let <span class="math inline">\(P(D_i=1\mid X_i)=\operatorname{logit}^{-1}(0.9X_{1i}+1.0X_{2i})\)</span>. Because both coefficients (<span class="math inline">\(0.9\)</span> and <span class="math inline">\(1.0\)</span>) are positive, higher SES and stronger childhood health raise attendance chances alongside lifespan. A student one standard deviation above average on both traits has about an 87% chance of attending and an expected lifespan of <span class="math inline">\(76+3+3.5=82.5\)</span> years without college. What happens if we adjust for family background alone (<a href="#fig-ovb-anatomy" class="quarto-xref">Figure&nbsp;<span>5.1</span></a>)?</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
@@ -668,7 +676,7 @@ Table&nbsp;5.2: Attendance and lifespan in years. A hat marks the group predicti
 <li><strong>Compare the two residuals with a simple line:</strong> Regress <span class="math inline">\(\tilde{Y}_i\)</span> on <span class="math inline">\(\tilde{D}_i\)</span> alone:</li>
 </ol>
 <p><span class="math display">\[\hat{\beta}_{\text{FWL}}\text{ from }\bigl(\tilde{Y}_i \sim \tilde{D}_i\bigr) \;\equiv\; \hat{\beta}_{\text{OLS}}\text{ from }\bigl(Y_i \sim D_i + X_i\bigr)\]</span></p>
-<p>Both sides denote the coefficient on attendance. You can check the four observations in R.</p>
+<p>Here the tilde <span class="math inline">\(\sim\)</span> means regressing the variable on the left on the variables on the right, and the triple bar <span class="math inline">\(\equiv\)</span> marks an exact algebraic identity: the two estimates match to every decimal place in any sample, not merely as an approximation. Both sides denote the coefficient on attendance. You can check the four observations in R.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>

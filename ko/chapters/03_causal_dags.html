@@ -595,7 +595,7 @@ Y_i &amp;= 40 + 12\,D_i + 9\,X_i + \varepsilon_i, \quad \varepsilon_i \sim \math
 <p>각 항이 연봉 결정 구조(단위: 천 달러)에서 맡는 역할은 분명합니다.</p>
 <ul>
 <li><strong><span class="math inline">\(1.3\,X_i\)</span> (진학 선택 항):</strong> 가정의 사회경제적 지위가 높을수록 대학 졸업 확률이 커지는 선택 경로를 반영합니다.</li>
-<li><strong><span class="math inline">\(40\)</span>과 <span class="math inline">\(\varepsilon_i\)</span> (기본 연봉과 오차 항):</strong> 평균적인 가정 배경을 가진 비대졸자(<span class="math inline">\(D_i = 0, X_i = 0\)</span>)의 기준 연봉(4만 달러)과 노동시장 내 우연한 개인 변동(<span class="math inline">\(\varepsilon_i\)</span>)입니다.</li>
+<li><strong><span class="math inline">\(40\)</span>과 <span class="math inline">\(\varepsilon_i\)</span> (기본 연봉과 오차 항):</strong> 평균적인 가정 배경을 가진 비대졸자(<span class="math inline">\(D_i = 0, X_i = 0\)</span>)의 기준 연봉(4만 달러)과, 평균 0·표준편차 5천 달러인 정규분포에서 뽑은 노동시장 내 우연한 개인 변동(<span class="math inline">\(\varepsilon_i\)</span>)입니다.</li>
 <li><strong><span class="math inline">\(12\,D_i\)</span> (대학 학위의 참 인과효과):</strong> 다른 조건이 같을 때 학위 자체가 올려 주는 순수 연봉 상승분(+1만 2천 달러)입니다.</li>
 <li><strong><span class="math inline">\(9\,X_i\)</span> (가정 배경의 직접 효과):</strong> 대학 졸업 여부와 무관하게 가정 배경이 높을수록 추가로 얻는 연봉 이득(1표준편차당 +9천 달러)입니다. 모형에서 <span class="math inline">\(X_i\)</span>를 빠뜨리면 분기 <span class="math inline">\(D \leftarrow X \to Y\)</span>가 열려 있어, 가정 배경이 만든 이 항의 일부가 대학 학위 계수로 잘못 흡수됩니다.</li>
 </ul>
@@ -609,7 +609,8 @@ M_i &amp;= 1.2\,D_i + \nu_i, \quad \nu_i \sim \mathcal{N}(0, 0.8^2) \\
 Y_i &amp;= 40 + 4.8\,D_i + 6.0\,M_i + \varepsilon_i, \quad \varepsilon_i \sim \mathcal{N}(0, 4^2)
 \end{aligned}
 \]</span></p>
-<p>직종 숙련도 식(<span class="math inline">\(M_i\)</span>)을 연봉 식(<span class="math inline">\(Y_i\)</span>)에 대입하면 대학 학위의 <strong>참 총 인과효과</strong>가 두 경로로 나뉩니다.</p>
+<p>두 식의 나머지 항도 연봉 단위(천 달러)로 읽어 봅시다. 첫째 식의 <span class="math inline">\(\nu_i\)</span>(’뉴 <span class="math inline">\(i\)</span>’라고 읽습니다)는 평균 0·표준편차 0.8점인 정규분포 오차로, 같은 학력이라도 전공이나 구직 운에 따라 달라지는 직종 숙련도의 개인차입니다. 둘째 식의 <span class="math inline">\(40\)</span>은 평균 숙련도(<span class="math inline">\(M_i = 0\)</span>)를 가진 비대졸자(<span class="math inline">\(D_i = 0\)</span>)의 기본 연봉(4만 달러)이고, <span class="math inline">\(\varepsilon_i\)</span>는 학위와 직종이 같아도 남는 표준편차 4천 달러의 연봉 개인차입니다.</p>
+<p>이제 직종 숙련도 식(<span class="math inline">\(M_i\)</span>)을 연봉 식(<span class="math inline">\(Y_i\)</span>)에 대입하면 대학 학위의 <strong>참 총 인과효과</strong>가 두 경로로 나뉩니다.</p>
 <p><span class="math display">\[\text{총 효과} = \underbrace{4.8}_{\text{직접 효과 } (D \to Y)} + \underbrace{1.2 \times 6.0}_{\text{간접 효과 } (D \to M \to Y)} = 4.8 + 7.2 = +12.0\]</span></p>
 <ul>
 <li><strong><span class="math inline">\(4.8\)</span> (직접 경로 항):</strong> 완전히 같은 직종에 취업한 두 근로자 사이에서도(<span class="math inline">\(M_i\)</span>를 고정하더라도) 대학 학위 자체가 만들어 내는 연봉 프리미엄(+4,800달러)입니다.</li>
@@ -936,8 +937,8 @@ C_i &amp;= \mathbb{1}(0.8\,D_i + 0.14\,(Y_i - 45) + \omega_i &gt; 1.0) &amp;&amp
 <ul>
 <li><strong>사전 특성 (<span class="math inline">\(X_i, P_i\)</span>):</strong> 대학 진학 이전에 결정되는 서로 독립인 두 배경 변수로, 가정 배경(<span class="math inline">\(X_i\)</span>, 교란변수)과 입학 전 학업 역량(<span class="math inline">\(P_i\)</span>, 순수 연봉 예측변수)입니다.</li>
 <li>대학 졸업 (<span class="math inline">\(D_i \sim \text{Bernoulli}(\text{logit}^{-1}(1.3\,X_i))\)</span>): <span class="math inline">\(\text{Bernoulli}(p)\)</span>는 확률 <span class="math inline">\(p\)</span>로 <code>1</code>(졸업), <span class="math inline">\(1 - p\)</span>로 <code>0</code>(미졸업)이 결정되는 베르누이 분포입니다. 졸업 확률에 <span class="math inline">\(1.3\,X_i\)</span>만 들어가므로 <span class="math inline">\(X_i\)</span>는 백도어 경로를 열지만 <span class="math inline">\(P_i\)</span>는 열지 않습니다.</li>
-<li>직종 숙련도 매개변수 (<span class="math inline">\(M_i = 1.2\,D_i + 0.5\,X_i + \nu_i\)</span>): 대학 졸업(<span class="math inline">\(1.2\,D_i\)</span>)과 가정 배경(<span class="math inline">\(0.5\,X_i\)</span>)이 각각 고숙련 직종 진입을 높이는 경로를 나타냅니다.</li>
-<li>연봉 (<span class="math inline">\(Y_i = 40 + 4.8\,D_i + 6.0\,M_i + 6.0\,X_i + 7.5\,P_i + \varepsilon_i\)</span>): 기본 연봉 4만 달러에 대학 학위 직접 효과(<span class="math inline">\(4.8\,D_i\)</span>), 직종 숙련도 보상(<span class="math inline">\(6.0\,M_i\)</span>), 가정 배경의 직접 이득(<span class="math inline">\(6.0\,X_i\)</span>), 입학 전 역량의 보상(<span class="math inline">\(7.5\,P_i\)</span>)이 각각 더해집니다. <span class="math inline">\(M_i\)</span> 식을 대입하면 대학 학위의 <strong>참 총 인과효과</strong>는 정확히 <span class="math inline">\(4.8 + 6.0(1.2) = \mathbf{+12.0}\)</span>(연 1만 2천 달러)입니다.</li>
+<li>직종 숙련도 매개변수 (<span class="math inline">\(M_i = 1.2\,D_i + 0.5\,X_i + \nu_i\)</span>): 대학 졸업(<span class="math inline">\(1.2\,D_i\)</span>)과 가정 배경(<span class="math inline">\(0.5\,X_i\)</span>)이 각각 고숙련 직종 진입을 높이는 경로에, 표준편차 0.8점의 개인별 직종 변동(<span class="math inline">\(\nu_i\)</span>)이 더해집니다.</li>
+<li>연봉 (<span class="math inline">\(Y_i = 40 + 4.8\,D_i + 6.0\,M_i + 6.0\,X_i + 7.5\,P_i + \varepsilon_i\)</span>): 기본 연봉 4만 달러에 대학 학위 직접 효과(<span class="math inline">\(4.8\,D_i\)</span>), 직종 숙련도 보상(<span class="math inline">\(6.0\,M_i\)</span>), 가정 배경의 직접 이득(<span class="math inline">\(6.0\,X_i\)</span>), 입학 전 역량의 보상(<span class="math inline">\(7.5\,P_i\)</span>), 그리고 표준편차 4천 달러의 연봉 오차(<span class="math inline">\(\varepsilon_i\)</span>)가 각각 더해집니다. <span class="math inline">\(M_i\)</span> 식을 대입하면 대학 학위의 <strong>참 총 인과효과</strong>는 정확히 <span class="math inline">\(4.8 + 6.0(1.2) = \mathbf{+12.0}\)</span>(연 1만 2천 달러)입니다.</li>
 <li><strong>임원 승진 <span class="math inline">\(C_i\)</span></strong>. 학위가 있으면 승진 점수에 0.8점이 더해집니다. 연봉에 따른 점수 <span class="math inline">\(0.14(Y_i-45)\)</span>와 다른 요인 <span class="math inline">\(\omega_i \sim \mathcal{N}(0, 0.6^2)\)</span>까지 합쳐 1점을 넘으면 승진합니다. 학위와 연봉이 모두 승진에 영향을 주므로 승진 여부는 충돌변수입니다(<span class="math inline">\(D\to C\leftarrow Y\)</span>). 다른 요인이 같다면 학위 없이 승진하려면 그만큼 연봉이 높아야 합니다. 승진 여부를 통제하면 이 선발 기준 때문에 학위에 따른 연봉 차이가 작아 보일 수 있습니다.</li>
 </ul>
 <p>이제 단일 표본(<span class="math inline">\(N = 2{,}000\)</span>)과 500회 몬테카를로 반복으로 여섯 가지 회귀 모형을 비교해 봅시다(<a href="#fig-kitchen-sink" class="quarto-xref">그림&nbsp;<span>3.4</span></a>).</p>

@@ -390,6 +390,7 @@ Y_i &amp;= \alpha_{\text{long}} + \beta_{\text{long}}\,D_i + \gamma\,X_i + \vare
 Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \text{(짧은 모형: } X_i \text{ 누락)}
 \end{aligned}
 \]</span></p>
+<p>두 식의 각 항이 맡는 역할을 비교해 봅시다. <span class="math inline">\(\alpha_{\text{long}}\)</span>과 <span class="math inline">\(\alpha_{\text{short}}\)</span>은 절편(기준 수명), <span class="math inline">\(\beta_{\text{long}}\)</span>과 <span class="math inline">\(\beta_{\text{short}}\)</span>은 각각 유년기 건강 <span class="math inline">\(X_i\)</span>를 통제했을 때와 통제하지 않았을 때의 대학 진학 계수이며, <span class="math inline">\(\gamma\)</span>는 진학 여부가 같을 때 유년기 건강 <span class="math inline">\(X_i\)</span>가 수명에 주는 직접 효과입니다. 가장 중요한 차이는 오차항이 <span class="math inline">\(\varepsilon_i\)</span>에서 <span class="math inline">\(u_i\)</span>로 바뀐 점입니다. 짧은 모형에서 <span class="math inline">\(X_i\)</span>를 빼 버리면 그 몫 <span class="math inline">\(\gamma\,X_i\)</span>가 사라지는 것이 아니라 오차항 <span class="math inline">\(u_i\)</span> 안으로 고스란히 흡수되므로(<span class="math inline">\(u_i = \gamma\,X_i + \varepsilon_i\)</span>), 오차항이 진학 여부 <span class="math inline">\(D_i\)</span>와 상관관계를 갖게 됩니다.</p>
 <p>간단한 회귀 대수를 적용하면 짧은 모형의 추정치 <span class="math inline">\(\hat{\beta}_{\text{short}}\)</span>와 긴 모형의 추정치 <span class="math inline">\(\hat{\beta}_{\text{long}}\)</span> 사이에 유명한 <strong>누락변수 편향(Omitted Variable Bias, OVB) 공식</strong>이 정확히 성립합니다.</p>
 <p><span class="math display">\[\hat{\beta}_{\text{short}} = \hat{\beta}_{\text{long}} + \underbrace{\hat{\gamma} \cdot \hat{\delta}}_{\text{누락변수 편향 (OVB)}}\]</span></p>
 <p>편향을 결정하는 두 조각 <span class="math inline">\(\hat{\gamma}\)</span>와 <span class="math inline">\(\hat{\delta}\)</span>의 의미를 대학 진학–수명 사례로 풀어 보면 다음과 같습니다.</p>
@@ -448,7 +449,14 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 <h3 data-number="5.2.2" class="anchored" data-anchor-id="r-시뮬레이션으로-편향-한-겹씩-벗겨-내기"><span class="header-section-number">5.2.2</span> R 시뮬레이션으로 편향 한 겹씩 벗겨 내기</h3>
 <p>이제 <span class="math inline">\(N = 2{,}000\)</span>명의 관찰 코호트에 <strong>가정 SES(<span class="math inline">\(X_1\)</span>)</strong>와 유년기 건강(<span class="math inline">\(X_2\)</span>) 두 교란변수(모두 표준정규분포 <span class="math inline">\(\mathcal{N}(0, 1)\)</span>)를 함께 두고, 참 대학 효과가 +3.0년인 데이터를 생성해 봅시다.</p>
 <p><span class="math display">\[Y_i = 76 + 3.0\,D_i + 3.0\,X_{1i} + 3.5\,X_{2i} + \varepsilon_i, \quad \varepsilon_i \sim \mathcal{N}(0, 6^2)\]</span></p>
-<p>진학 확률은 <span class="math inline">\(P(D_i=1\mid X_i)=\operatorname{logit}^{-1}(0.9X_{1i}+1.0X_{2i})\)</span>로 둡니다. 두 특성이 모두 평균보다 1표준편차 높은 학생은 진학 확률이 약 87%이고, 대학에 가지 않아도 기대 수명이 <span class="math inline">\(76+3+3.5=82.5\)</span>년입니다. 가정 형편만 통제하면 어떤 차이가 남을까요(<a href="#fig-ovb-anatomy" class="quarto-xref">그림&nbsp;<span>5.1</span></a>)?</p>
+<p>각 항이 수명을 어떻게 조립하는지 차례로 짚어 봅시다.</p>
+<ul>
+<li><strong><span class="math inline">\(76\)</span> (기본 수명):</strong> 가정 형편과 유년기 건강이 모두 평균(<span class="math inline">\(X_{1i} = X_{2i} = 0\)</span>)인 비진학자의 기대 수명(76년)입니다.</li>
+<li><strong><span class="math inline">\(3.0\,D_i\)</span> (대학 진학의 참 효과):</strong> 두 배경 특성이 같을 때 대학 진학이 올려 주는 순수 수명 상승분(+3.0년)입니다.</li>
+<li><strong><span class="math inline">\(3.0\,X_{1i} + 3.5\,X_{2i}\)</span> (두 교란변수의 직접 이득):</strong> 가정 SES가 1표준편차 높을수록 3.0년, 유년기 건강이 1표준편차 좋을수록 3.5년씩 수명이 늘어납니다.</li>
+<li><strong><span class="math inline">\(\varepsilon_i \sim \mathcal{N}(0, 6^2)\)</span> (생애 개인 변동):</strong> 평균 0·표준편차 6년인 정규분포 오차로, 사전 배경으로 설명되지 않는 개인별 수명 차이입니다.</li>
+</ul>
+<p>진학 확률은 <span class="math inline">\(P(D_i=1\mid X_i)=\operatorname{logit}^{-1}(0.9X_{1i}+1.0X_{2i})\)</span>로 둡니다. 두 양수 계수(<span class="math inline">\(0.9\)</span>와 <span class="math inline">\(1.0\)</span>) 때문에 가정 형편이 넉넉하고 유년기에 건강할수록 대학 진학 확률도 함께 높아집니다. 두 특성이 모두 평균보다 1표준편차 높은 학생은 진학 확률이 약 87%이고, 대학에 가지 않아도 기대 수명이 <span class="math inline">\(76+3+3.5=82.5\)</span>년입니다. 가정 형편만 통제하면 어떤 차이가 남을까요(<a href="#fig-ovb-anatomy" class="quarto-xref">그림&nbsp;<span>5.1</span></a>)?</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
@@ -669,7 +677,7 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 <li><strong>두 잔차끼리 단순 회귀:</strong> 다른 변수 없이 <span class="math inline">\(\tilde{Y}_i\)</span>를 <span class="math inline">\(\tilde{D}_i\)</span>에 단순 회귀합니다.</li>
 </ol>
 <p><span class="math display">\[\hat{\beta}_{\text{FWL}}\;(\tilde{Y}_i \sim \tilde{D}_i\text{의 기울기}) \;\equiv\; \hat{\beta}_{\text{OLS}}\;(Y_i \sim D_i + X_i\text{의 계수})\]</span></p>
-<p>양변은 모두 진학에 해당하는 회귀계수입니다. 네 사람의 자료로 두 기울기를 확인해 봅시다.</p>
+<p>여기서 물결표 <span class="math inline">\(\sim\)</span>는 왼쪽 결과변수를 오른쪽 설명변수에 회귀한다는 뜻이고, 삼중 등호 <span class="math inline">\(\equiv\)</span>는 두 추정치가 근사적으로 비슷한 것이 아니라 어떤 표본 자료를 넣어도 소수점 끝까지 수학적으로 항등(완전히 동일)임을 뜻합니다. 양변은 모두 진학에 해당하는 회귀계수입니다. 네 사람의 자료로 두 기울기를 확인해 봅시다.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
