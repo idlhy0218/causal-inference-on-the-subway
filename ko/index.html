@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="이희영 (Heeyoung Lee)">
-<meta name="dcterms.date" content="2026-12-23">
+<meta name="dcterms.date" content="2026-12-24">
 
 <title>지하철에서 읽는 인과추론</title>
 <style>
@@ -79,7 +79,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -279,6 +279,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#머리말" id="toc-머리말" class="nav-link active" data-scroll-target="#머리말">머리말</a>
   <ul class="collapse">
+  <li><a href="#왜-지하철에서-읽는-인과추론일까요" id="toc-왜-지하철에서-읽는-인과추론일까요" class="nav-link" data-scroll-target="#왜-지하철에서-읽는-인과추론일까요">왜 ‘지하철에서 읽는’ 인과추론일까요?</a></li>
   <li><a href="#이-책의-구성-방식" id="toc-이-책의-구성-방식" class="nav-link" data-scroll-target="#이-책의-구성-방식">이 책의 구성 방식</a></li>
   <li><a href="#전체-목차-및-집필-로드맵-총-4부-15장" id="toc-전체-목차-및-집필-로드맵-총-4부-15장" class="nav-link" data-scroll-target="#전체-목차-및-집필-로드맵-총-4부-15장">전체 목차 및 집필 로드맵 (총 4부 15장)</a>
   <ul class="collapse">
@@ -315,7 +316,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">공개</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-12-23</p>
+      <p class="date">2026-12-24</p>
     </div>
   </div>
   
@@ -331,6 +332,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 class="unnumbered">머리말</h1>
 <p><strong>《지하철에서 읽는 인과추론: R 시뮬레이션과 시각화로 익히는 인과추론 입문》</strong>은 누구나 온라인에서 무료로 읽을 수 있습니다. 경제학, 사회학, 공공정책, 인구학, 보건학 분야의 학생과 연구자를 위해 구체적인 질문에서 출발해 수식과 R 시뮬레이션, 그림으로 인과추론의 원리를 설명합니다. 인용 방법과 R 예제의 이용 범위는 <a href="./copyright.html">저작권 및 이용 안내</a>에서 확인할 수 있습니다.</p>
 <p>대부분의 기초 통계학 강의는 데이터를 요약하고 두 변수가 함께 움직이는지(상관관계)를 검정하는 데 집중합니다. 그러나 실제 경제·사회과학 연구에서 우리가 답하고자 하는 핵심 질문은 인과적 질문입니다. 직업훈련 프로그램이 근로자 임금을 높였는지, 자율 튜터링이 시험 점수를 끌어올렸는지, 학교 스마트폰 제한 정책이 학생 시험 점수를 높였는지 판단하려면 처치가 없었을 <strong>반사실적 세계(counterfactual world)</strong>를 설득력 있게 구성해야 합니다.</p>
+<section id="왜-지하철에서-읽는-인과추론일까요" class="level2">
+<h2 class="anchored" data-anchor-id="왜-지하철에서-읽는-인과추론일까요">왜 ‘지하철에서 읽는’ 인과추론일까요?</h2>
+<p>인과추론은 수식과 용어가 낯설어 책상 앞에 단단히 마음먹고 앉아도 첫 장을 넘기기가 쉽지 않습니다. 이 책은 각 잡고 공부하는 시간뿐 아니라, 지하철에서 몇 정거장 이동하는 사이 가볍고 재미있게 스크롤을 내리며 읽어도 핵심 원리가 머리에 남도록 구성했습니다.</p>
+<ul>
+<li><strong>이동 중에는 이야기와 그림만 쭉 읽기:</strong> R 코드는 기본으로 접혀 있습니다. 처음부터 끝까지 부담 없이 내려 읽으며 “왜 이 비교가 어긋나는지”, “어떤 가정이 필요한지” 직관부터 챙겨 보세요.</li>
+<li><strong>책상에서는 코드를 펼쳐 직접 만져 보기:</strong> 여유가 생겼을 때 “R 코드 보기”를 열어 시뮬레이션 조건을 바꿔 보면, 방금 읽은 그림과 추정치가 내 손에서 어떻게 달라지는지 바로 확인할 수 있습니다.</li>
+</ul>
+</section>
 <section id="이-책의-구성-방식" class="level2">
 <h2 class="anchored" data-anchor-id="이-책의-구성-방식">이 책의 구성 방식</h2>
 <p>모든 장은 개념적 이해와 실전 R 코딩 능력을 함께 기를 수 있도록 일관된 4단계 흐름으로 구성됩니다.</p>

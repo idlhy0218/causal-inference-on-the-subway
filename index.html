@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Heeyoung Lee">
-<meta name="dcterms.date" content="2026-12-23">
+<meta name="dcterms.date" content="2026-12-24">
 
 <title>Causal Inference on the Subway</title>
 <style>
@@ -79,7 +79,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -279,6 +279,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#preface" id="toc-preface" class="nav-link active" data-scroll-target="#preface">Preface</a>
   <ul class="collapse">
+  <li><a href="#why-on-the-subway" id="toc-why-on-the-subway" class="nav-link" data-scroll-target="#why-on-the-subway">Why “on the Subway”?</a></li>
   <li><a href="#how-this-book-works" id="toc-how-this-book-works" class="nav-link" data-scroll-target="#how-this-book-works">How This Book Works</a></li>
   <li><a href="#full-book-outline-4-parts-15-chapters" id="toc-full-book-outline-4-parts-15-chapters" class="nav-link" data-scroll-target="#full-book-outline-4-parts-15-chapters">Full Book Outline (4 Parts, 15 Chapters)</a>
   <ul class="collapse">
@@ -315,7 +316,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-12-23</p>
+      <p class="date">2026-12-24</p>
     </div>
   </div>
   
@@ -331,6 +332,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 class="unnumbered">Preface</h1>
 <p>Welcome to <strong>Causal Inference on the Subway</strong>. This book is free to read online. It introduces causal inference from first principles for students and applied researchers in economics, sociology, public policy, demography, and population health. Every chapter pairs a concrete question with essential mathematics, R simulations and visual explanations. See <a href="./copyright.html">Copyright and terms of use</a> for guidance on citation and use of the R examples.</p>
 <p>Most introductory statistics courses focus on describing data and testing whether two variables move together. In applied social science, however, the central questions are causal. We want to know whether a job-training program raised worker earnings, whether voluntary tutoring improved exam scores, or whether a school smartphone ban raised student test scores. Answering these questions requires constructing a credible counterfactual for what would have happened without the treatment.</p>
+<section id="why-on-the-subway" class="level2">
+<h2 class="anchored" data-anchor-id="why-on-the-subway">Why “on the Subway”?</h2>
+<p>Causal inference can feel intimidating when dense proofs and unfamiliar notation greet you on page one. This book is designed to work both at a study desk and on a short train ride, when you only have ten minutes to scroll through a chapter on your phone and enjoy following the logic step by step.</p>
+<ul>
+<li><strong>Read straight down on the move:</strong> Every R code chunk starts folded, so you can scroll smoothly through the policy question, small hand calculation, and figures without breaking your stride.</li>
+<li><strong>Experiment when you have a keyboard:</strong> Expand any “Show R code” block later to change a simulation setting, break an assumption, and watch the figure and estimate respond.</li>
+</ul>
+</section>
 <section id="how-this-book-works" class="level2">
 <h2 class="anchored" data-anchor-id="how-this-book-works">How This Book Works</h2>
 <p>Every chapter follows a consistent pedagogical sequence designed to build both conceptual intuition and practical coding fluency in R:</p>

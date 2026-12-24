@@ -10,6 +10,16 @@
     ]
   },
   {
+    "objectID": "index.html#why-on-the-subway",
+    "href": "index.html#why-on-the-subway",
+    "title": "Causal Inference on the Subway",
+    "section": "Why “on the Subway”?",
+    "text": "Why “on the Subway”?\nCausal inference can feel intimidating when dense proofs and unfamiliar notation greet you on page one. This book is designed to work both at a study desk and on a short train ride, when you only have ten minutes to scroll through a chapter on your phone and enjoy following the logic step by step.\n\nRead straight down on the move: Every R code chunk starts folded, so you can scroll smoothly through the policy question, small hand calculation, and figures without breaking your stride.\nExperiment when you have a keyboard: Expand any “Show R code” block later to change a simulation setting, break an assumption, and watch the figure and estimate respond.",
+    "crumbs": [
+      "Preface"
+    ]
+  },
+  {
     "objectID": "index.html#how-this-book-works",
     "href": "index.html#how-this-book-works",
     "title": "Causal Inference on the Subway",
