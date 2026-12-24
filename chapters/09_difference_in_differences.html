@@ -930,7 +930,7 @@ Figure&nbsp;9.4: Two violations of parallel trends in the same 60 districts. In 
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Even if the leads are statistically insignificant, ask whether their confidence intervals allow for a trend difference large enough to change the policy conclusion (Roth, 2022). Check whether tutoring, funding or the curriculum also changed when the ban began (<span class="math inline">\(k=0\)</span>).</p>
+<p>Even if the leads are statistically insignificant, ask whether their confidence intervals allow for a trend difference large enough to change the policy conclusion (Roth, 2022). Check whether tutoring, funding or the curriculum also changed when the ban began (<span class="math inline">\(k=0\)</span>). Watch as well for <strong>Ashenfelter’s dip</strong> (Ashenfelter &amp; Card, 1985): if districts adopt a ban in reaction to a temporary test-score slump the year before, natural rebound toward normal scores can create a spurious positive DiD estimate even when the policy has zero effect.</p>
 </div>
 </div>
 <section id="conditional-parallel-trends-adjusting-for-pre-policy-district-mix" class="level3" data-number="9.4.1">
@@ -987,10 +987,12 @@ Table&nbsp;9.4: Why compositional differences break unconditional parallel trend
 </figure>
 </div>
 <p>Check the numbers in <a href="#tbl-did-composition" class="quarto-xref">Table&nbsp;<span>9.4</span></a> directly. Adding the +4.0-point ban effect yields gains of <span class="math inline">\(3.0 + 4.0 = +7.0\)</span> points in urban adopting districts and <span class="math inline">\(1.0 + 4.0 = +5.0\)</span> points in rural adopting districts. Averaging across the four adopting districts (three urban, one rural) gives <span class="math inline">\(0.75(7.0) + 0.25(5.0) = +6.5\)</span> points (including an untreated trend average of <span class="math inline">\(0.75(3.0) + 0.25(1.0) = +2.5\)</span> points), whereas the four comparison districts (one urban, three rural) average <span class="math inline">\(0.25(3.0) + 0.75(1.0) = +1.5\)</span> points. Raw DiD therefore yields <span class="math inline">\(6.5 - 1.5 = +5.0\)</span> points, overstated by the 1.0-point gap in untreated trends (<span class="math inline">\(2.5 - 1.5\)</span>), while averaging the within-setting DiD estimates (+4.0 each) by the adopters’ 75%/25% mix recovers +4.0 points.</p>
-<p>Two practical cautions follow directly from <a href="#tbl-did-composition" class="quarto-xref">Table&nbsp;<span>9.4</span></a> and Chapter 3:</p>
+<p>Four practical cautions follow directly from <a href="#tbl-did-composition" class="quarto-xref">Table&nbsp;<span>9.4</span></a> and Chapter 3:</p>
 <ol type="1">
 <li><strong>Allow setting-specific time trends (or reweight by adopters’ pre-policy mix):</strong> Including only a fixed urban/rural dummy accomplishes nothing because it disappears inside district fixed effects <span class="math inline">\(\alpha_i\)</span>. Instead, interact pre-policy setting with year indicators (setting-by-year fixed effects) or reweight comparison districts so they match the adopting districts’ 75%/25% urban/rural split (requiring overlap and parallel trends <em>within</em> each stratum).</li>
 <li><strong>Never control for post-policy outcomes (bad control):</strong> Use <em>pre-ban</em> district characteristics—adjusting for post-ban classroom engagement or tutoring enrollment would distort channels affected by the phone ban itself.</li>
+<li><strong>Check for compositional shifts in imbalanced panels:</strong> When the same students are not followed every year, lower-scoring students transferring out or changing exam-attendance rates after a ban can raise average district scores even without real learning gains.</li>
+<li><strong>Strengthen credibility with two falsification checks:</strong> Beyond pre-trends, verify that the DiD estimate stays near zero for an unaffected <strong>placebo group</strong> (such as nearby private schools) and for a <strong>negative control outcome</strong> that a phone ban should not change (such as physical-fitness scores or dental checkups; Chapter 13 develops falsification tests in full).</li>
 </ol>
 </section>
 </section>

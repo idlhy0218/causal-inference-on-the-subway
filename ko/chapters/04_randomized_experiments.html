@@ -693,6 +693,22 @@ Y_i(1) &amp;= Y_i(0) + 3.0
 <li><strong>네이만 표준오차:</strong> <span class="math inline">\(\widehat{\text{SE}}_{\text{Neyman}} = \sqrt{16.0/3 + 16.0/3} = \sqrt{10.67} \approx \mathbf{3.27}\)</span>년입니다.</li>
 </ol>
 <p>이 표본에서는 추정값이 참값인 +3년과 일치합니다. 하지만 학생이 6명뿐이라 표준오차가 3.27년입니다. 이 정도로 불확실성이 크면 효과가 0년이라는 가설도 기각하기 어렵습니다.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>6명 추첨 표로 보는 피셔 무작위 추론 맛보기
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>표본이 6명처럼 아주 작을 때는 정규분포 근사 대신 가능한 모든 추첨 조합을 직접 세어 볼 수 있습니다. 대학 진학이 <strong>누구에게도</strong> 수명 효과를 주지 않는다면(강한 귀무가설), 관찰된 여섯 수명 <span class="math inline">\(\{72, 75, 76, 79, 80, 83\}\)</span>은 추첨을 어떻게 다시 돌려도 변하지 않습니다. 6명 중 3명을 당첨자로 뽑는 총 20가지 조합 가운데 평균 차이가 <span class="math inline">\(+3.0\)</span>년 이상 나오는 경우는 5번(단측 정확 <span class="math inline">\(p\)</span>값 <span class="math inline">\(= 5/20 = 0.25\)</span>), 절댓값이 <span class="math inline">\(3.0\)</span>년 이상인 경우는 10번(양측 정확 <span class="math inline">\(p\)</span>값 <span class="math inline">\(= 10/20 = 0.50\)</span>)이므로 우연으로 보기 충분합니다. 소표본 무작위 추론은 13장에서 본격적으로 다룹니다.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="몇-명이나-모여야-참-효과를-포착할까-통계적-검정력" class="level3" data-number="4.2.2">
 <h3 data-number="4.2.2" class="anchored" data-anchor-id="몇-명이나-모여야-참-효과를-포착할까-통계적-검정력"><span class="header-section-number">4.2.2</span> 몇 명이나 모여야 참 효과를 포착할까? 통계적 검정력</h3>
@@ -1028,7 +1044,7 @@ Y_i(1) &amp;= Y_i(0) + 3.0
 </ul>
 <p>재단이 알고 싶은 장학금 제공 효과는 ITT입니다. 당첨되면 진학률이 <span class="math inline">\(0.65-0.20=0.45\)</span>, 즉 45%p 높아진다고 합시다. 나머지 55%(원래 진학하는 20% + 원래 미진학하는 35%)는 당첨 여부와 무관하게 선택이 바뀌지 않아 수명 변화가 0년이고, 당첨 덕분에 새로 진학한 45%만 3년씩 늘어나므로 전체 평균 효과는 <span class="math inline">\(0.45 \times 3 + 0.55 \times 0 = 1.35\)</span>년입니다. 추첨 사업의 성과를 보고할 때 어느 값을 써야 할까요?</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1037,7 +1053,7 @@ Y_i(1) &amp;= Y_i(0) + 3.0
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>추첨은 무작위이고 진학률을 바꿉니다. 당첨이 진학을 통해서만 수명에 영향을 주고, 미당첨이라면 진학할 사람이 당첨 때문에 진학을 포기하는 일은 없다고 가정합니다. 그러면 <span class="math inline">\(1.35/0.45=3\)</span>년은 당첨 덕분에 진학한 <strong>순응자</strong>의 평균 진학 효과입니다. 어차피 진학할 학생도 장학금 덕분에 부채가 줄어 건강이 좋아진다면 이 해석은 성립하지 않습니다. 7장에서 왈드 추정량과 LATE를 자세히 다룹니다.</p>
 </div>
@@ -1198,6 +1214,7 @@ Y_i(1) &amp;= Y_i(0) + 3.0
 </div>
 </div>
 </div>
+<p>실제 현장에서도 관찰 데이터와 무작위 실험의 결론은 극적으로 갈립니다. 예를 들어 eBay 브랜드 검색광고의 대규모 현장 실험(Blake, Nosko &amp; Tadelis, 2015)에서는 관찰 자료의 높은 광고 수익률과 달리 실제 인과적 매출 증가는 거의 0으로 나타났습니다. 한편 장기 추적에서 선택 탈락을 완전히 막기 어렵다면, 탈락률 차이만큼 한쪽 집단의 상위·하위 관측치를 잘라 참 효과의 가능한 상·하한을 제시하는 절단 경계(리 경계, Lee bounds)로 민감도를 함께 보고합니다.</p>
 </section>
 <section id="실전-참고-rct-분석의-r과-stata-명령어-대조" class="level3" data-number="4.4.3">
 <h3 data-number="4.4.3" class="anchored" data-anchor-id="실전-참고-rct-분석의-r과-stata-명령어-대조"><span class="header-section-number">4.4.3</span> 실전 참고: RCT 분석의 R과 Stata 명령어 대조</h3>
@@ -1275,7 +1292,7 @@ Y_i(1) &amp;= Y_i(0) + 3.0
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1284,7 +1301,7 @@ Y_i(1) &amp;= Y_i(0) + 3.0
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>1번에서 필요한 표본 크기는 분산에 비례하므로 약 503명으로 늘어납니다. 4번에서는 진학의 효과가 3년으로 같아도 순응자가 줄면 장학금 제공 효과는 작아집니다.</p>
 </div>

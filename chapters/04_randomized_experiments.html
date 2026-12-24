@@ -693,6 +693,22 @@ Table&nbsp;4.1: Six-person college-scholarship lottery walkthrough. Shaded cells
 <li><strong>Neyman standard error:</strong> <span class="math inline">\(\widehat{\text{SE}}_{\text{Neyman}} = \sqrt{16.0/3 + 16.0/3} = \sqrt{10.67} \approx \mathbf{3.27}\)</span> years.</li>
 </ol>
 <p>The estimate happens to equal the true gain of three years. With only six students, however, the standard error is 3.27 years. The data leave substantial uncertainty about the size of the effect and are compatible with no effect at all.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Previewing Fisher randomization inference on the six-person table
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>With only six applicants, we can count every possible lottery draw directly instead of relying on normal approximations. Under the sharp null that college changes <strong>no one’s</strong> lifespan, the six observed lifespans <span class="math inline">\(\{72, 75, 76, 79, 80, 83\}\)</span> stay fixed regardless of who wins. Out of all 20 ways to pick three winners, 5 produce a difference of at least <span class="math inline">\(+3.0\)</span> years (one-sided exact <span class="math inline">\(p = 5/20 = 0.25\)</span>) and 10 produce a difference of at least <span class="math inline">\(3.0\)</span> years in magnitude (two-sided exact <span class="math inline">\(p = 10/20 = 0.50\)</span>), confirming that <span class="math inline">\(+3.0\)</span> years could easily arise by chance. Chapter 13 develops randomization inference in full.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="how-big-does-the-trial-need-to-be-statistical-power" class="level3" data-number="4.2.2">
 <h3 data-number="4.2.2" class="anchored" data-anchor-id="how-big-does-the-trial-need-to-be-statistical-power"><span class="header-section-number">4.2.2</span> How Big Does the Trial Need to Be? Statistical Power</h3>
@@ -1026,7 +1042,7 @@ Figure&nbsp;4.3: Stratification tightens precision while unclustered SEs inflate
 </ul>
 <p>The ITT answers the foundation’s question about offering scholarships. Suppose an offer raises attendance by <span class="math inline">\(0.65-0.20=0.45\)</span>, or 45 percentage points. The remaining 55% (20% who attend either way plus 35% who never attend) do not change enrollment and gain zero years from the offer, while the 45% induced to attend each gain three years, giving an overall average of <span class="math inline">\(0.45 \times 3 + 0.55 \times 0 = 1.35\)</span> years. Which number would you use to evaluate a lottery?</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1035,7 +1051,7 @@ Figure&nbsp;4.3: Stratification tightens precision while unclustered SEs inflate
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The lottery is random and changes attendance. Assume it affects lifespan only through enrollment and nobody would attend after losing but stay out after winning. Then the ratio <span class="math inline">\(1.35/0.45=3\)</span> identifies the average attendance effect for <strong>compliers</strong>, those who enroll because they win. If winning reduces debt and improves health even for students who would enroll anyway, this interpretation fails. Chapter 7 develops the Wald estimator and LATE.</p>
 </div>
@@ -1195,6 +1211,7 @@ Figure&nbsp;4.4: A. Circles compare selected groups. The square estimates the of
 </div>
 </div>
 </div>
+<p>Field experiments frequently overturn strong observational patterns in practice. In a large-scale randomized experiment at eBay, Blake, Nosko &amp; Tadelis (2015) found that brand-keyword search ads generated nearly zero incremental sales even though observational returns looked huge. When long-term follow-up still suffers uneven attrition, researchers commonly report trimming bounds (Lee bounds) that drop the top and bottom shares of the less-attrited arm to bracket the plausible treatment effect.</p>
 </section>
 <section id="applied-reference-r-and-stata-equivalents-for-rct-analysis" class="level3" data-number="4.4.3">
 <h3 data-number="4.4.3" class="anchored" data-anchor-id="applied-reference-r-and-stata-equivalents-for-rct-analysis"><span class="header-section-number">4.4.3</span> Applied Reference: R and Stata Equivalents for RCT Analysis</h3>
@@ -1272,7 +1289,7 @@ Table&nbsp;4.2: Quick reference mapping core RCT estimation commands between R a
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1281,7 +1298,7 @@ Table&nbsp;4.2: Quick reference mapping core RCT estimation commands between R a
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>In exercise 1, the required sample size rises in proportion to the variance. The new size is about 503 students. For exercise 4, fewer compliers means a smaller average offer effect, even with an unchanged three-year attendance effect.</p>
 </div>

@@ -396,7 +396,7 @@ Table&nbsp;1.1: Comparing descriptive, predictive, and causal questions in appli
 </div>
 </figure>
 </div>
-<p>In a predictive problem, a strong correlation is an asset. If attending tutoring strongly predicts low exam scores, an early-warning algorithm can still flag tutored students as needing academic support. In a causal problem, treating that same correlation as an effect of the program leads straight to the wrong policy decision.</p>
+<p>In a predictive problem, a strong correlation is an asset. If attending tutoring strongly predicts low exam scores, an early-warning algorithm can still flag tutored students as needing academic support. In a causal problem, treating that same correlation as an effect of the program leads straight to the wrong policy decision. Nor does coming first in time establish causation: just as checking a rain forecast prompts people to carry an umbrella, anticipating the future often shapes present choices.</p>
 </section>
 <section id="who-signed-up-for-tutoring" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="who-signed-up-for-tutoring"><span class="header-section-number">1.2</span> Who signed up for tutoring?</h2>
@@ -611,6 +611,7 @@ E[Y_i \mid D_i = 1] - E[Y_i \mid D_i = 0]
 <li>If struggling students enroll at higher rates, then <span class="math inline">\(E[Y_i(0) \mid D_i = 1] &lt; E[Y_i(0) \mid D_i = 0]\)</span>, creating <strong>negative selection bias</strong>.</li>
 <li>If motivated or high-achieving students enroll at higher rates (for example, in an optional exam-prep seminar), then <span class="math inline">\(E[Y_i(0) \mid D_i = 1] &gt; E[Y_i(0) \mid D_i = 0]\)</span>, creating <strong>positive selection bias</strong>.</li>
 <li>Whenever negative selection bias exceeds the true treatment benefit (<span class="math inline">\(\text{ATT} &gt; 0\)</span>) in magnitude, the naive difference flips sign and makes a helpful program look harmful.</li>
+<li>Conversely, an observed difference of zero does not prove the causal effect is zero. Assigning a +8-point tutoring program specifically to students who would otherwise score 8 points lower equalizes the two group averages, masking a real benefit behind offsetting selection bias.</li>
 </ul>
 </div>
 </div>

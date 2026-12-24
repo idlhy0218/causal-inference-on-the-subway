@@ -920,6 +920,7 @@ Table&nbsp;3.2: Complete path audit of the college earnings DAG in <a href="#fig
 </div>
 </figure>
 </div>
+<p>In richer real-world DAGs, more than one set of pre-treatment controls can block every backdoor path. Choose sets measured with less error and fewer missing values, and add pure outcome predictors (<span class="math inline">\(P\)</span>) only to tighten precision rather than to remove bias.</p>
 <section id="simulating-six-regression-specifications-in-r" class="level3" data-number="3.4.1">
 <h3 data-number="3.4.1" class="anchored" data-anchor-id="simulating-six-regression-specifications-in-r"><span class="header-section-number">3.4.1</span> Simulating Six Regression Specifications in R</h3>
 <p>Let us simulate <span class="math inline">\(N = 2{,}000\)</span> workers from <a href="#fig-college-dag" class="quarto-xref">Figure&nbsp;<span>3.3</span></a> where the true total causal return to college is exactly +12.0 ($12,000/year):</p>
@@ -1204,6 +1205,7 @@ Table&nbsp;3.3: Practical classification of control variables for applied regres
 </div>
 </figure>
 </div>
+<p>In practice, a single variable often acts as both a mediator and a collider at the same time. Suppose gender discrimination (<span class="math inline">\(D\)</span>) affects earnings (<span class="math inline">\(Y\)</span>) partly through occupational sorting (<span class="math inline">\(M\)</span>), while unobserved ability (<span class="math inline">\(U\)</span>) affects both occupation and earnings (<span class="math inline">\(D \to M \leftarrow U \to Y\)</span>). Adjusting for occupation <span class="math inline">\(M\)</span> then distorts the estimated discrimination gap twice: it blocks the indirect career channel and opens the non-causal collider path through <span class="math inline">\(U\)</span>.</p>
 </section>
 </section>
 <section id="what-if-ability-is-missing" class="level2" data-number="3.5">

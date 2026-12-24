@@ -1089,7 +1089,7 @@ Figure&nbsp;8.5: Express service saves 6 minutes in every scenario (dashed line)
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>County effects remove stable influences such as terrain. Year effects remove common changes. Local shocks can remain, so check route selection rules alongside commuting records from the years before launch.</p>
+<p>County effects remove stable influences such as terrain. Year effects remove common changes. Local shocks can remain, so check route selection rules alongside commuting records from the years before launch. Two additional pitfalls deserve care with fixed effects: when a regressor is measured with error, demeaning removes much of the true signal and can worsen attenuation bias toward zero; and in short panels, adding a lagged outcome (<span class="math inline">\(Y_{i,t-1}\)</span>) alongside unit fixed effects introduces dynamic panel bias by correlating the lagged variable with the demeaned error.</p>
 </div>
 </div>
 <section id="applied-reference-r-and-stata-equivalents-for-panel-models" class="level3" data-number="8.5.1">

@@ -939,6 +939,12 @@ Table&nbsp;10.3: Practical comparison of the four modern heterogeneity-robust st
 </div>
 </figure>
 </div>
+<p>Keep three common applied extensions in mind as well:</p>
+<ul>
+<li><strong>Treatments that switch on and off:</strong> When districts can repeal a ban or vary its intensity over time, use an estimator built around status switchers rather than absorbing cohorts (de Chaisemartin &amp; D’Haultfœuille, 2020).</li>
+<li><strong>District-specific trends (Triple Differences, DDD):</strong> When treated and comparison districts follow different trends, subtracting the change for an unaffected within-district subgroup (such as elementary students who were never allowed phones) can cancel district-specific trends (Gruber, 1994).</li>
+<li><strong>Adding covariates linearly to TWFE:</strong> When conditional parallel trends are needed, simply adding control variables linearly into a standard TWFE regression can still introduce bias under covariate-specific trends or heterogeneous effects; doubly robust adjustment (as in Callaway &amp; Sant’Anna) is safer.</li>
+</ul>
 </section>
 </section>
 <section id="five-estimates-from-the-same-60-districts" class="level2" data-number="10.4">
@@ -1255,7 +1261,7 @@ Figure&nbsp;10.5: The first-year gain stays at 1.2 points in a panel of 50 adopt
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Start by plotting adoption dates as in <a href="#fig-stag-rollout" class="quarto-xref">Figure&nbsp;<span>10.1</span></a>. If dates vary, identify which districts can serve as controls each year. If every district eventually adopts, no untreated controls remain once the last cohort adopts. For years with a comparison group, check how estimates change when the baseline uses several pre-ban years instead of the year just before adoption.</p>
+<p>Start by plotting adoption dates as in <a href="#fig-stag-rollout" class="quarto-xref">Figure&nbsp;<span>10.1</span></a>. If dates vary, identify which districts can serve as controls each year. If every district eventually adopts, no untreated controls remain once the last cohort adopts. For years with a comparison group, check how estimates change when the baseline uses several pre-ban years instead of the year just before adoption. When plotting an event study, keep the reference period consistent across pre- and post-policy horizons: mixing one-year short pre-policy gaps with long post-policy cumulative differences can make gradual pre-trends look deceptively flat (Roth, 2024). Finally, pair pre-trend checks with sensitivity intervals showing how much parallel-trends violation your conclusion can withstand (Rambachan &amp; Roth, 2023; see Chapter 13).</p>
 </div>
 </div>
 </section>

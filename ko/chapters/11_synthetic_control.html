@@ -911,7 +911,7 @@ Y_{1t}(1) &amp;= Y_{1t}(0) + \tau_t \qquad (t \in \{2024, \dots, 2027\},\ \tau_t
 </div>
 </div>
 </div>
-<p><a href="#fig-scm-sdid" class="quarto-xref">그림&nbsp;<span>11.5</span></a> 에서 별솔의 점수만 매년 같은 폭으로 바꾸면 SCM 추정값은 3.23점에서 10.79점으로 달라집니다. 반면 SDID는 도입 전부터 있던 수준 차이를 반영하므로 두 패널에서 모두 3.32점입니다.</p>
+<p><a href="#fig-scm-sdid" class="quarto-xref">그림&nbsp;<span>11.5</span></a> 에서 별솔의 점수만 매년 같은 폭으로 바꾸면 SCM 추정값은 3.23점에서 10.79점으로 달라집니다. 반면 SDID는 도입 전부터 있던 수준 차이를 반영하므로 두 패널에서 모두 3.32점입니다. SDID 외에도 불완전한 사전 적합을 보완하는 두 가지 현대적 대안이 널리 쓰입니다. <strong>보강 합성 대조군</strong>(Ben-Michael, Feller &amp; Rothstein, 2021)은 6장의 이중 강건(AIPW)처럼 순수 SCM으로 못 맞춘 사전 잔차를 릿지 회귀로 한 번 더 보정하며, <strong>행렬 완성</strong>(Athey et al., 2021)은 패널을 결측 칸이 있는 행렬로 보고 저차원 요인 구조로 반사실을 채웁니다.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -922,7 +922,7 @@ Y_{1t}(1) &amp;= Y_{1t}(0) + \tau_t \qquad (t \in \{2024, \dots, 2027\},\ \tau_t
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>먼저 비교 지역에서 비슷한 정책을 시행했거나 별솔의 정책으로 영향을 받은 곳이 있는지 확인합니다. 다음으로 도입 전 기간이 충분히 길고 점수 추세가 잘 맞는지 살펴봅니다. 마지막으로, 일정한 수준 차이가 남는다면 SDID로 조정했을 때 결과가 얼마나 달라지는지 비교합니다.</p>
+<p>먼저 비교 지역에서 비슷한 정책을 시행했거나 별솔의 정책으로 영향을 받은 곳이 있는지 확인합니다. 다음으로 도입 전 기간이 충분히 길고 점수 추세가 잘 맞는지, 그리고 도입 전 모든 연도의 결과값만 매칭 변수로 넣어 다른 사전 공변량의 가중치가 사실상 0으로 밀리지는 않았는지 함께 살펴봅니다. 마지막으로, 일정한 수준 차이가 남는다면 SDID로 조정했을 때 결과가 얼마나 달라지는지 비교합니다.</p>
 </div>
 </div>
 <section id="실전-참고-통제집단-합성법과-sdid의-r과-stata-명령어-대조" class="level3" data-number="11.4.1">

@@ -909,7 +909,7 @@ Figure&nbsp;11.5: Simple DiD, SCM and synthetic DiD (SDID) with a true ATT of +3
 </div>
 </div>
 </div>
-<p>In <a href="#fig-scm-sdid" class="quarto-xref">Figure&nbsp;<span>11.5</span></a>, shifting Metro Central’s scores by the same amount every year changes the SCM estimate from 3.23 to 10.79 points. SDID accounts for the pre-existing level difference and gives 3.32 points in both panels.</p>
+<p>In <a href="#fig-scm-sdid" class="quarto-xref">Figure&nbsp;<span>11.5</span></a>, shifting Metro Central’s scores by the same amount every year changes the SCM estimate from 3.23 to 10.79 points. SDID accounts for the pre-existing level difference and gives 3.32 points in both panels. Two other modern extensions also address imperfect pre-treatment fit: <strong>augmented synthetic control</strong> (Ben-Michael, Feller &amp; Rothstein, 2021) uses a ridge outcome model to bias-correct remaining pre-policy residuals much like Chapter 6’s doubly robust AIPW, while <strong>matrix completion</strong> (Athey et al., 2021) treats missing counterfactuals as blank cells in a panel matrix and recovers them via a low-rank factor model.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -920,7 +920,7 @@ Figure&nbsp;11.5: Simple DiD, SCM and synthetic DiD (SDID) with a true ATT of +3
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Check whether donors introduced similar policies or experienced spillovers. Then assess the length of the pre-policy period and the quality of the fit. If a persistent difference in levels remains, compare the result with SDID.</p>
+<p>Check whether donors introduced similar policies or experienced spillovers. Then assess the length of the pre-policy period, the quality of the fit, and whether matching on every individual pre-policy outcome year crowded out other pre-policy covariates. If a persistent difference in levels remains, compare the result with SDID.</p>
 </div>
 </div>
 <section id="applied-reference-r-and-stata-equivalents-for-scm-and-sdid" class="level3" data-number="11.4.1">
