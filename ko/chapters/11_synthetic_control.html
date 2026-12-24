@@ -346,7 +346,7 @@ window.Quarto = {
 
 <p>9장과 10장에서는 수십 개 교육구가 교내 스마트폰 사용을 제한했습니다. 이번에는 전국 26개 지역 가운데 가상의 도시인 별솔특별시만 2024년에 이 정책을 시범 도입했다고 합시다. 정책의 효과를 평가하려면 나머지 25개 지역 중 어디와 비교하면 좋을까요?</p>
 <p>별솔과 도입 전 성적 추세가 비슷한 지역이 한 곳도 없다면, 여러 지역의 점수를 가중평균해 별솔의 추세에 가깝게 만들 수 있습니다. 이렇게 만든 비교 대상이 <strong>합성 대조군</strong>입니다.</p>
-<p>Abadie, Diamond, Hainmueller(2010)는 캘리포니아주의 담배세 인상안인 주민발의안 제99호의 효과를 분석할 때 <strong>통제집단 합성법(synthetic control method, SCM)</strong>을 사용했습니다. 이 장에서는 교육구 자료로 가중치를 구하고, 도입 지역이 한 곳뿐일 때 추정 결과를 어떻게 평가할지 살펴봅니다. 가중치 계산에는 quadprog를, 합성 이중차분법(SDID) 실습에는 synthdid를 씁니다.</p>
+<p>Abadie, Diamond, Hainmueller(2010)는 캘리포니아주의 담배세 인상안인 주민발의안 제99호의 효과를 분석할 때 <strong>통제집단 합성법(synthetic control method, SCM)</strong>을 사용했습니다. 이 장에서는 교육구 자료로 가중치를 구하고, 도입 지역이 한 곳뿐일 때 추정 결과를 어떻게 평가할지 살펴봅니다. 가중치 계산에는 <code>quadprog</code>를, 합성 이중차분법(SDID) 실습에는 <code>synthdid</code>를 씁니다.</p>
 <section id="여러-지역의-점수로-비교-대상-만들기" class="level2" data-number="11.1">
 <h2 data-number="11.1" class="anchored" data-anchor-id="여러-지역의-점수로-비교-대상-만들기"><span class="header-section-number">11.1</span> 여러 지역의 점수로 비교 대상 만들기</h2>
 <p>별솔을 <span class="math inline">\(i=1\)</span>로 두고, 정책을 도입하지 않아 비교 대상으로 쓸 수 있는 나머지 <span class="math inline">\(J\)</span>개 지역을 <strong>공여 집단(donor pool)</strong>이라고 부릅니다. 각 공여 지역 <span class="math inline">\(j\)</span>의 점수에 가중치 <span class="math inline">\(w_j\)</span>를 곱해 더하면 시점 <span class="math inline">\(t\)</span>의 합성 대조군 점수가 됩니다.</p>
