@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -484,7 +484,7 @@ E[\Delta Y(0) \mid G = 1] &amp;= E[\Delta Y(0) \mid G = 0],\\
 \]</span></p>
 <p>첫 줄은 정책이 없을 때의 변화를, 둘째 줄은 우리가 추정하려는 효과를 나타냅니다.</p>
 <ul>
-<li><strong>첫째 줄은 평행 추세 가정입니다.</strong> <span class="math inline">\(\Delta Y(0)\)</span>은 스마트폰 제한이 없었을 때의 점수 변화입니다. 별솔교육구가 정책을 도입하지 않았을 때의 평균 변화(좌변)를 해안교육구에서 관찰한 평균 변화(우변)인 +2점으로 대신할 수 있다고 가정합니다. 어떤 척도로 측정하는지도 중요합니다. 똑같이 2점이 올라도 68점에서 출발하면 <span class="math inline">\(2.94\%\)</span>, 74점에서 출발하면 <span class="math inline">\(2.70\%\)</span> 오릅니다. 따라서 점수의 변화가 같아도 로그 점수의 변화는 다를 수 있습니다.</li>
+<li><strong>첫째 줄은 평행 추세 가정입니다.</strong> <span class="math inline">\(\Delta Y(0)\)</span>은 스마트폰 제한이 없었을 때의 점수 변화입니다. 별솔교육구가 정책을 도입하지 않았을 때의 평균 변화(좌변)를 해안교육구에서 관찰한 평균 변화(우변)인 +2점으로 대신할 수 있다고 가정합니다. 어떤 척도로 측정하는지도 중요합니다. 똑같이 2점이 올라도 68점에서 출발하면 <span class="math inline">\(2/68 \approx 2.94\%\)</span>, 74점에서 출발하면 <span class="math inline">\(2/74 \approx 2.70\%\)</span> 오릅니다. 로그 척도의 변화는 대략 백분율 변화에 해당하므로, 점수의 변화가 같아도 로그 점수의 변화는 다를 수 있습니다.</li>
 <li><strong>둘째 줄은 추정하려는 효과(ATT)입니다.</strong> <span class="math inline">\(| G = 1\)</span>은 스마트폰 제한을 도입한 교육구에서 평균을 구한다는 뜻입니다. 도입 전부터 학생들이 행동을 바꾸거나 전학으로 다른 교육구에 영향을 미치는 일은 없다고 가정합니다. 별솔의 점수가 제한 없이도 3점 올랐을 경우 반사실 점수는 71점이고, 참 ATT는 <span class="math inline">\(74 - 71 = +3\)</span>점입니다.</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -512,8 +512,8 @@ E[\Delta Y(0) \mid G = 1] &amp;= E[\Delta Y(0) \mid G = 0],\\
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><a href="#tbl-did-four" class="quarto-xref">표&nbsp;<span>9.1</span></a> 의 네 칸에 집단 지표 <span class="math inline">\(G_i\)</span>, 도입 후 지표 <span class="math inline">\(P_t\)</span>, 두 지표의 상호작용항 <span class="math inline">\(G_i\times P_t\)</span>를 넣어 회귀분석을 해 봅시다. 절편은 해안의 도입 전 점수 74점입니다. 집단 계수는 별솔과 해안의 원래 격차인 −6점이고, 도입 후 계수는 해안의 상승분인 2점입니다.</p>
-<p>세 항을 더하면 별솔의 도입 후 예상 점수는 <span class="math inline">\(74-6+2=70\)</span>점입니다. 실제 점수와의 차이 <span class="math inline">\(74-70=4\)</span>점이 상호작용항의 계수입니다. 관측값과 모수가 각각 네 개라 잔차 자유도가 없어 이 표만으로는 표준오차를 구할 수 없습니다.</p>
+<p><a href="#tbl-did-four" class="quarto-xref">표&nbsp;<span>9.1</span></a> 의 네 칸에 회귀식 <span class="math inline">\(Y = \beta_0 + \beta_1 G_i + \beta_2 P_t + \beta_3 (G_i \times P_t)\)</span>를 맞춰 봅시다. 해안·도입 전(<span class="math inline">\(G=0, P=0\)</span>)을 넣으면 절편 <span class="math inline">\(\beta_0 = 74\)</span>점입니다. 별솔·도입 전(<span class="math inline">\(G=1, P=0\)</span>)은 <span class="math inline">\(74 + \beta_1 = 68\)</span>점이므로 집단 계수 <span class="math inline">\(\beta_1 = -6\)</span>점(원래 격차)이고, 해안·도입 후(<span class="math inline">\(G=0, P=1\)</span>)는 <span class="math inline">\(74 + \beta_2 = 76\)</span>점이므로 도입 후 계수 <span class="math inline">\(\beta_2 = +2\)</span>점(해안의 상승분)입니다.</p>
+<p>마지막으로 별솔·도입 후(<span class="math inline">\(G=1, P=1\)</span>)를 넣으면 앞선 세 항의 합 <span class="math inline">\(74-6+2=70\)</span>점이 정책이 없을 때의 예상 점수가 되고, 실제 점수 74점과의 나머지 차이 <span class="math inline">\(\beta_3 = 74-70=+4\)</span>점이 상호작용항 계수이자 DiD 추정치입니다. 관측값과 모수가 각각 네 개라 잔차 자유도가 없어 이 표만으로는 표준오차를 구할 수 없습니다.</p>
 </div>
 </div>
 </div>
@@ -585,6 +585,7 @@ E[\Delta Y(0) \mid G = 1] &amp;= E[\Delta Y(0) \mid G = 0],\\
 </div>
 </figure>
 </div>
+<p>모든 연도의 계수는 그해 두 교육구의 점수 차이 <span class="math inline">\(B_k\)</span>에서 기준 해(<span class="math inline">\(k = -1\)</span>)의 격차 <span class="math inline">\(B_{-1} = -6.0\)</span>점을 빼서 구합니다(음수 <span class="math inline">\(-6.0\)</span>을 빼므로 실제로는 <span class="math inline">\(6.0\)</span>을 더하는 셈입니다). 따라서 <span class="math inline">\(k = -2\)</span>에서는 <span class="math inline">\((-5.0) - (-6.0) = +1.0\)</span>점(기준 해보다 격차가 1점 덜 벌어져 있었음), <span class="math inline">\(k = +1\)</span>에서는 <span class="math inline">\((-2.0) - (-6.0) = +4.0\)</span>점(기준 해 대비 격차가 누적 4점 좁혀짐)이 됩니다.</p>
 <p>이 계산을 이원 고정효과 회귀식으로 옮겨 적으면 표준 <strong>사건연구 모형</strong>이 됩니다.</p>
 <p><span class="math display">\[
 \begin{aligned}
@@ -858,7 +859,7 @@ Y_{it}(1) &amp;= Y_{it}(0) + \tau_t, \qquad (\tau_0, \tau_1, \tau_2, \tau_3) = (
 <p><a href="#fig-did-event" class="quarto-xref">그림&nbsp;<span>9.3</span></a> 에서 선행 계수는 0에 가깝습니다. 하지만 도입 전 추세 차이가 작아 검정에서 드러나지 않았을 수도 있습니다. 정책과 같은 해에 시작된 다른 사업은 아예 도입 전 기록에 나타나지 않습니다.</p>
 <p>두 가지 위반을 60개 교육구 패널에서 직접 실험해 봅시다(<a href="#fig-did-threats" class="quarto-xref">그림&nbsp;<span>9.4</span></a>).</p>
 <ul>
-<li><strong>패널 A에서는 도입 전부터 격차가 벌어집니다.</strong> 교사가 늘거나 지역 소득이 높아져 도입 교육구의 점수가 정책이 없어도 해마다 0.35점씩 더 오른다고 해 봅시다(<span class="math inline">\(+0.35\,G_i(k+1)\)</span>).</li>
+<li><strong>패널 A에서는 도입 전부터 격차가 벌어집니다.</strong> 교사가 늘거나 지역 소득이 높아져 도입 교육구의 점수가 정책이 없어도 해마다 0.35점씩 더 오른다고 해 봅시다(<span class="math inline">\(+0.35\,G_i(k+1)\)</span>, 기준 해 <span class="math inline">\(k=-1\)</span>에서 0이 되도록 <span class="math inline">\(k+1\)</span>을 곱함).</li>
 <li><strong>패널 B에서는 두 정책을 동시에 도입합니다.</strong> 스마트폰 사용을 제한한 해(<span class="math inline">\(k=0\)</span>)부터 무료 방과 후 보충수업도 시작해 매년 점수가 제한만 시행했을 때보다 2점씩 높습니다(<span class="math inline">\(+2\,D_{it}\)</span>). 도입 전 점수는 그대로입니다.</li>
 </ul>
 <div class="cell">
@@ -988,6 +989,7 @@ Y_{it}(1) &amp;= Y_{it}(0) + \tau_t, \qquad (\tau_0, \tau_1, \tau_2, \tau_3) = (
 </div>
 </figure>
 </div>
+<p><a href="#tbl-did-composition" class="quarto-xref">표&nbsp;<span>9.4</span></a> 의 숫자를 검산해 봅시다. 참 효과 +4.0점이 더해지면 도심 도입 교육구는 <span class="math inline">\(3.0 + 4.0 = +7.0\)</span>점, 농어촌 도입 교육구는 <span class="math inline">\(1.0 + 4.0 = +5.0\)</span>점 오릅니다. 도입 교육구 4곳(도심 3, 농어촌 1)의 평균 상승분은 <span class="math inline">\(0.75(7.0) + 0.25(5.0) = +6.5\)</span>점(그중 미처치 추세 평균 <span class="math inline">\(0.75(3.0) + 0.25(1.0) = +2.5\)</span>점)이고, 비교 교육구 4곳(도심 1, 농어촌 3)의 평균 상승분은 <span class="math inline">\(0.25(3.0) + 0.75(1.0) = +1.5\)</span>점입니다. 따라서 단순 DiD는 <span class="math inline">\(6.5 - 1.5 = +5.0\)</span>점이 되어 두 집단의 미처치 추세 차이(<span class="math inline">\(2.5 - 1.5 = +1.0\)</span>점)만큼 과대추정되지만, 유형별 DiD(+4.0점)를 도입 교육구 비중(75%, 25%)으로 가중평균하면 참값 +4.0점이 복원됩니다.</p>
 <p><a href="#tbl-did-composition" class="quarto-xref">표&nbsp;<span>9.4</span></a> 에서 두 가지를 확인할 수 있습니다.</p>
 <ol type="1">
 <li><strong>지역 유형별로 추세를 따로 추정하거나 도입 전 구성 비율로 가중평균합니다.</strong> 도심과 농어촌을 구분하는 지표는 시간이 지나도 변하지 않으므로 교육구 고정효과에 흡수됩니다. 지역 유형과 학년도의 상호작용을 모형에 넣으면 두 유형의 추세가 달라도 됩니다. 각 유형 안에서 평행 추세를 만족하는 비교 교육구를 찾을 수 있다면, 유형별 추정값을 도입 교육구의 구성 비율(75%와 25%)로 가중평균할 수도 있습니다.</li>

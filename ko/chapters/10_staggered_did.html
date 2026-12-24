@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -465,12 +465,12 @@ window.Quarto = {
 </div>
 </figure>
 </div>
-<p><a href="#tbl-stag-hand-calc" class="quarto-xref">표&nbsp;<span>10.1</span></a> 에서 네 가지 2×2 비교를 할 수 있습니다. 앞의 세 비교에서는 비교 대상이 해당 기간에 아직 정책을 시행하지 않았습니다. 마지막 비교에서는 이미 정책을 시행한 교육구를 비교 대상으로 쓰는데, 이를 <strong>금지된 비교(forbidden comparison)</strong>라고 합니다.</p>
+<p><a href="#tbl-stag-hand-calc" class="quarto-xref">표&nbsp;<span>10.1</span></a> 에서 네 가지 2×2 비교를 할 수 있습니다. 9장의 이중차분 원리대로 각 비교는 <strong>(처치군의 도입 후 − 도입 전) − (비교군의 같은 기간 후 − 전)</strong>을 계산합니다. 첫 번째 괄호에는 정책 효과와 공통 추세가 함께 들어 있으므로, 같은 기간 정책 상태가 바뀌지 않은 비교군의 변화(두 번째 괄호)를 빼 공통 추세를 없애려는 것입니다. 앞의 세 비교에서는 비교군이 아직 미도입 상태라 공통 추세만 깔끔하게 빠지지만, 마지막 비교에서는 이미 정책을 시행 중인 조기 집단을 비교군으로 쓰는데 이를 <strong>금지된 비교(forbidden comparison)</strong>라고 합니다.</p>
 <ol type="1">
-<li><strong>조기 도입과 미도입</strong>. 첫해와 이후 두 해의 평균을 비교하면 <span class="math inline">\((76.5-70)-(71.5-70)=5\)</span>점입니다. 조기 도입 효과 2점과 8점의 평균입니다.</li>
-<li><strong>후발 도입과 미도입</strong>. 앞의 두 해 평균과 마지막 해를 비교하면 <span class="math inline">\((74-70.5)-(72-70.5)=2\)</span>점입니다.</li>
-<li><strong>조기 도입과 도입 전의 후발 집단</strong>. 첫해에서 둘째 해까지는 후발 집단이 아직 정책을 시행하지 않았습니다. 따라서 <span class="math inline">\((73-70)-(71-70)=2\)</span>점입니다.</li>
-<li><strong>후발 도입과 이미 도입한 조기 집단</strong>. 둘째 해에서 셋째 해 사이 후발 집단은 3점, 조기 집단은 7점 올랐습니다. 차이는 <span class="math inline">\((74-71)-(80-73)=-4\)</span>점입니다. 후발 집단의 실제 효과는 2점인데, 조기 집단에서 추가로 나타난 효과 6점까지 뺐기 때문입니다.</li>
+<li><strong>조기 도입과 미도입.</strong> 조기 집단은 둘째·셋째 해에 정책을 시행하므로 도입 후 평균은 <span class="math inline">\((73+80)/2=76.5\)</span>점, 도입 전은 70점입니다. 미도입 집단의 같은 기간 평균은 <span class="math inline">\((71+72)/2=71.5\)</span>점입니다. 조기 집단의 상승분에서 미도입 집단의 공통 추세를 빼면 <span class="math inline">\((76.5-70)-(71.5-70)=6.5-1.5=5\)</span>점입니다. 조기 도입 효과 2점과 8점의 평균입니다.</li>
+<li><strong>후발 도입과 미도입.</strong> 후발 집단은 앞의 두 해가 도입 전이므로 평균은 <span class="math inline">\((70+71)/2=70.5\)</span>점, 도입 후 셋째 해는 74점입니다. 미도입 집단의 같은 기간 상승분(<span class="math inline">\(72-70.5\)</span>)을 빼면 <span class="math inline">\((74-70.5)-(72-70.5)=3.5-1.5=2\)</span>점입니다.</li>
+<li><strong>조기 도입과 도입 전의 후발 집단.</strong> 첫해에서 둘째 해까지는 후발 집단이 아직 정책을 시행하지 않아 공통 추세의 기준이 됩니다. 조기 집단의 상승분에서 후발 집단의 상승분을 빼면 <span class="math inline">\((73-70)-(71-70)=3-1=2\)</span>점입니다.</li>
+<li><strong>후발 도입과 이미 도입한 조기 집단.</strong> 둘째 해에서 셋째 해 사이 후발 집단은 3점(<span class="math inline">\(74-71\)</span>: 공통 추세 1점 + 효과 2점) 올랐고, 조기 집단은 7점(<span class="math inline">\(80-73\)</span>: 공통 추세 1점 + 추가 효과 6점) 올랐습니다. 공통 추세를 없애려고 두 변화를 빼면 <span class="math inline">\((74-71)-(80-73)=3-7=-4\)</span>점이 됩니다. 공통 추세 1점만 빠져야 하는데 조기 집단에서 추가로 커진 효과 6점까지 함께 빼 버렸기 때문입니다.</li>
 </ol>
 <div class="cell">
 <details class="code-fold">
@@ -560,7 +560,7 @@ window.Quarto = {
 <p><span class="math display">\[\widehat\beta_{\text{TWFE}} = s_{EU}\,\widehat\beta_{EU} + s_{LU}\,\widehat\beta_{LU} + s_{EL}\,\widehat\beta_{EL}^{\text{전}} + s_{LE}\,\widehat\beta_{LE}^{\text{후}}\]</span></p>
 <p>각 항이 무엇을 뜻하고 왜 이 분해가 결정적인지 하나씩 짚어 봅시다.</p>
 <ul>
-<li><strong><span class="math inline">\(s_{EU}, s_{LU}, s_{EL}, s_{LE}\)</span> (베이컨 가중치):</strong> 네 가중치는 모두 양수이고 합이 <span class="math inline">\(1\)</span>입니다(<span class="math inline">\(s_{EU} + s_{LU} + s_{EL} + s_{LE} = 1\)</span>). 각 2×2 쌍에 포함된 교육구 수가 많을수록, 그리고 그 구간에서 처치 변수 <span class="math inline">\(D_{it}\)</span>의 분산(즉 처치 기간과 미처치 기간이 절반씩 고르게 섞인 정도)이 클수록 더 큰 가중치를 받습니다.</li>
+<li><strong><span class="math inline">\(s_{EU}, s_{LU}, s_{EL}, s_{LE}\)</span> (베이컨 가중치):</strong> 네 가중치는 모두 양수이고 합이 <span class="math inline">\(1\)</span>입니다(<span class="math inline">\(s_{EU} + s_{LU} + s_{EL} + s_{LE} = 1\)</span>). 각 2×2 쌍에 포함된 교육구 수가 많을수록, 그리고 5장에서 본 OLS의 <span class="math inline">\(p(1-p)\)</span> 분산 가중 원리와 마찬가지로 관찰 기간의 절반쯤을 처치 상태로 보낸 비교일수록 더 큰 가중치를 받습니다.</li>
 <li><strong>앞의 세 항 (<span class="math inline">\(\widehat\beta_{EU}, \widehat\beta_{LU}, \widehat\beta_{EL}^{\text{전}}\)</span> — 미처치군과 비교):</strong> 미도입 교육구(<span class="math inline">\(U\)</span>) 또는 아직 도입 전인 후발 교육구(<span class="math inline">\(L\)</span>)를 대조군으로 쓰므로 평행 추세 아래 무편향입니다.</li>
 <li><strong>마지막 항</strong>은 후발 집단의 도입 전후 변화에서 조기 집단의 같은 기간 변화를 뺍니다. 조기 집단의 효과가 계속 커진다면 이 항은 후발 집단의 효과를 과소평가합니다.</li>
 </ul>
@@ -568,7 +568,7 @@ window.Quarto = {
 <p><span class="math display">\[\widehat\beta_{\text{TWFE}} = \sum_{D_{it} = 1} w_{it}\,\tau_{it} + \text{잡음}, \qquad w_{it} = \frac{\widetilde D_{it}}{\sum_{j,s}\widetilde D_{js}^{\,2}}\]</span></p>
 <p>이 식의 핵심을 말로 풀어 봅시다.</p>
 <ul>
-<li><strong>교육구·연도별 가중치</strong> <span class="math inline">\(w_{it}\)</span>의 부호는 분자인 <span class="math inline">\(\widetilde D_{it}\)</span>가 결정합니다. 60개 교육구를 10년간 관찰하면 정책이 시행된 칸은 <span class="math inline">\(25\times8+25\times3=275\)</span>개입니다. 2025년 조기 도입 교육구의 잔차는 <span class="math inline">\(1-0.80-50/60+275/600=-0.175\)</span>입니다.</li>
+<li><strong>교육구·연도별 가중치</strong> <span class="math inline">\(w_{it}\)</span>의 부호는 분자인 이중 평균제거 잔차 <span class="math inline">\(\widetilde D_{it} = D_{it} - \bar D_i - \bar D_t + \bar D\)</span>가 결정합니다. 60개 교육구를 10년간 관찰하면 총 600칸 중 정책 시행 칸은 <span class="math inline">\(25\times8+25\times3=275\)</span>개(전체 평균 <span class="math inline">\(\bar D = 275/600\)</span>)입니다. 2025년 조기 도입 교육구는 현재 시행 중(<span class="math inline">\(D_{it} = 1\)</span>)이고, 10년 중 8년 시행(<span class="math inline">\(\bar D_i = 0.80\)</span>), 2025년에는 60곳 중 조기 25곳과 후발 25곳을 합친 50곳이 시행 중(<span class="math inline">\(\bar D_t = 50/60\)</span>)이므로 두 평균을 빼고 두 번 빠진 전체 평균을 더해 주면 <span class="math inline">\(1-0.80-50/60+275/600=-0.175\)</span>가 됩니다. 오래 시행한 집단이면서 대부분이 이미 도입한 연도라 두 평균의 합이 커져, 정작 처치 중인 칸(<span class="math inline">\(D_{it} = 1\)</span>)인데도 잔차가 음수로 뒤집힙니다.</li>
 <li><strong>음의 가중치</strong>가 붙은 칸에서는 실제 효과가 커질수록 TWFE 추정값이 낮아집니다. 가중치의 합이 1이어도 추정값이 개별 효과의 범위를 벗어날 수 있습니다.</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -600,7 +600,7 @@ Y_{it}(1) &amp;= Y_{it}(0) + 1 + 10\,\mathbb{1}(t-G_i \ge 5) \qquad (t \ge G_i).
 <li><strong>공통 배경 추세 <span class="math inline">\(+0.5(t - 2018)\)</span>와 지속 오차 <span class="math inline">\(e_{it}\)</span>:</strong> 전국 모든 교육구가 해마다 공통으로 0.5점씩 오르며(연도 고정효과 <span class="math inline">\(\lambda_t\)</span>가 제거), 작년 충격의 절반(<span class="math inline">\(0.5\)</span>)이 올해로 이어지는 계열상관 오차가 붙습니다.</li>
 <li><strong>정책 효과</strong>. <span class="math inline">\(G_i\)</span>는 도입 연도이고 <span class="math inline">\(t-G_i\)</span>는 도입 후 지난 연수입니다. 2025년에 조기 집단은 <span class="math inline">\(2025-2020=5\)</span>이므로 지시함수가 1이 되어 효과가 <span class="math inline">\(1+10=11\)</span>점입니다. 후발 집단은 <span class="math inline">\(2025-2025=0\)</span>이므로 효과가 1점입니다.</li>
 </ul>
-<p>2020~2024년과 2025~2027년을 비교해 봅시다. 공통 추세를 제외하면 후발 집단은 1점, 조기 집단은 10점 오릅니다. 조기 집단을 대조군으로 쓰면 잡음이 없을 때 추정값은 <span class="math inline">\(1-10=-9\)</span>점입니다. 이 비교가 전체 추정값을 얼마나 바꾸는지 확인해 봅시다(<a href="#tbl-stag-bacon" class="quarto-xref">표&nbsp;<span>10.2</span></a>, <a href="#fig-stag-bacon" class="quarto-xref">그림&nbsp;<span>10.3</span></a>).</p>
+<p>2020~2024년과 2025~2027년을 비교해 봅시다. 공통 추세를 제외하면 후발 집단은 미도입(0점)에서 첫해 효과(1점)로 +1점, 조기 집단은 기존 효과 1점에서 11점으로 +10점 더 오릅니다. 조기 집단을 대조군으로 삼아 이 상승분을 빼면 잡음이 없을 때 추정값은 <span class="math inline">\(1-10=-9\)</span>점입니다. 이 비교가 전체 추정값을 얼마나 바꾸는지 확인해 봅시다(<a href="#tbl-stag-bacon" class="quarto-xref">표&nbsp;<span>10.2</span></a>, <a href="#fig-stag-bacon" class="quarto-xref">그림&nbsp;<span>10.3</span></a>).</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
@@ -814,7 +814,7 @@ Y_{it}(1) &amp;= Y_{it}(0) + 1 + 10\,\mathbb{1}(t-G_i \ge 5) \qquad (t \ge G_i).
 </div>
 </div>
 <p><a href="#tbl-stag-bacon" class="quarto-xref">표&nbsp;<span>10.2</span></a> 에서 처음 세 추정값은 양수입니다. 마지막 비교의 추정값은 -9.14점이고 가중치는 37.7%로 가장 큽니다. 이 한 항의 기여분이 -3.44점이어서 정적 TWFE 추정값은 -2.16점으로 음수가 됩니다.</p>
-<p>반면 25개씩인 두 집단에서 관찰한 처치 기간은 각각 8년과 3년입니다. 11개 집단·연도 조합 중 8개는 효과가 1점이고 3개는 11점이므로 참 ATT는 <span class="math inline">\((8\times1+3\times11)/11\approx3.73\)</span>점입니다. <a href="#fig-stag-bacon" class="quarto-xref">그림&nbsp;<span>10.3</span></a> 패널 B에서 효과가 11점인 세 해의 막대가 모두 0 아래에 있습니다.</p>
+<p>반면 25개씩으로 규모가 같은 두 집단에서 관찰한 처치 기간은 각각 8년과 3년입니다. 총 11개 집단·연도 조합 중 8개(조기 집단 첫 5년 + 후발 집단 3년)는 효과가 1점이고 3개(조기 집단 뒤 3년)는 11점이므로 참 ATT는 <span class="math inline">\((8\times1+3\times11)/11\approx3.73\)</span>점입니다. <a href="#fig-stag-bacon" class="quarto-xref">그림&nbsp;<span>10.3</span></a> 패널 B에서 효과가 11점인 세 해의 막대가 모두 0 아래에 있습니다.</p>
 </section>
 </section>
 <section id="도입-시점과-경과-기간에-따라-효과가-다르면-어떻게-추정할까" class="level2" data-number="10.3">
@@ -844,7 +844,7 @@ Y_{it}(1) &amp;= Y_{it}(0) + 1 + 10\,\mathbb{1}(t-G_i \ge 5) \qquad (t \ge G_i).
 <li><p><strong>기준과 오차</strong>. <span class="math inline">\(\alpha_i\)</span>는 교육구의 고유한 수준, <span class="math inline">\(\lambda_t\)</span>는 모든 교육구에 공통인 연도별 변화입니다. 모형으로 설명되지 않는 차이가 <span class="math inline">\(e_{it}\)</span>입니다.</p></li>
 <li><p><strong>두 지시함수</strong>. <span class="math inline">\(\mathcal G\)</span>는 도입 연도의 집합입니다. 두 합 기호는 도입 연도 <span class="math inline">\(g\)</span>와 경과 연수 <span class="math inline">\(k\)</span>의 조합을 훑습니다. 2020년 도입 교육구의 2025년 기록에서는 <span class="math inline">\(G_i=2020\)</span>과 <span class="math inline">\(t-g=5\)</span>가 동시에 맞아 <span class="math inline">\(\beta_{2020,5}\)</span>만 남습니다. <span class="math inline">\(k=-1\)</span>을 빼는 이유는 도입 직전 해를 비교 기준으로 삼기 위해서입니다.</p></li>
 <li><p><strong>코호트별 계수 <span class="math inline">\(\beta_{g,k}\)</span></strong>. 2020년과 2025년에 도입한 교육구의 효과를 도입 직전 해(<span class="math inline">\(k=-1\)</span>)를 기준으로 각각 추정합니다. 관찰 기간 내내 도입하지 않은 교육구를 비교 집단으로 씁니다. 마지막 도입 집단을 비교 대상으로 쓸 때는 그 집단이 도입하기 전까지만 비교합니다.</p></li>
-<li><p><strong>표본 비중 재가중 (<span class="math inline">\(\widehat\beta_k^{\text{IW}} = \sum_g \hat{w}_{g,k}\,\widehat\beta_{g,k}\)</span>):</strong> 각 경과 시점 <span class="math inline">\(k\)</span>에 관측되는 코호트들의 실제 표본 비율을 가중치로 써서 <span class="math inline">\(\widehat\beta_{g, k}\)</span>를 합산합니다. 모든 가중치는 0 이상이고 합이 1이므로 음의 가중치가 생기지 않습니다.</p></li>
+<li><p><strong>표본 비중 재가중 (<span class="math inline">\(\widehat\beta_k^{\text{IW}} = \sum_g \hat{w}_{g,k}\,\widehat\beta_{g,k}\)</span>):</strong> 각 경과 시점 <span class="math inline">\(k\)</span>에 관측되는 코호트들의 실제 표본 비율을 가중치로 써서 <span class="math inline">\(\widehat\beta_{g, k}\)</span>를 합산합니다. 예컨대 도입 첫 3년(<span class="math inline">\(k=0\sim2\)</span>)에는 조기·후발 두 집단을 절반씩 평균하지만, 6년 차(<span class="math inline">\(k=5\)</span>) 이상에서는 조기 집단만 관찰되므로 조기 집단 비중이 100%가 됩니다. 모든 가중치는 0 이상이고 합이 1이므로 음의 가중치가 생기지 않습니다.</p></li>
 <li><p><strong>캘러웨이–산타나와의 비교</strong>. 이 예에서는 두 방법 모두 공변량 없이 미도입 집단과 비교하므로 같은 점추정값을 얻습니다. 선–에이브러햄은 하나의 선형 회귀식에서 도입 전후의 계수를 함께 추정하며, 지역별로 연도 고정효과를 따로 둘 수도 있습니다.</p></li>
 </ul>
 </section>

@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -623,7 +623,7 @@ w_i^{\text{ATE}} =
 \dfrac{1}{1 - e(X_i)} &amp; (D_i = 0,\ \text{비진학자})
 \end{cases}
 \]</span></p>
-<p>진학 확률이 다른 두 집단에서 진학자 한 명이 각각 몇 명을 대표하는지 계산해 봅시다.</p>
+<p>왜 확률의 역수를 곱할까요? 같은 배경에서 5명 중 1명(20%)만 대학에 갔다면, 진학자 1명이 원래 집단 5명을 대표하도록 5배(<span class="math inline">\(1/0.20\)</span>)로 키워 주어야 진학 집단 안의 배경 구성이 원래 비율을 되찾습니다. 반대로 5명 중 4명(80%)이 진학했다면 1명당 1.25명분(<span class="math inline">\(1/0.80\)</span>)만 대표하도록 줄여 줍니다. 비진학자도 똑같이 자신이 비진학할 확률 <span class="math inline">\(1 - e(X)\)</span>의 역수를 곱해 원래 인원 규모를 복원합니다. 두 집단으로 직접 확인해 봅시다.</p>
 <ul>
 <li><strong>진학률이 20%인 집단</strong>. 저소득층 100명 중 20명이 진학했습니다. 진학자 한 명의 가중치는 <span class="math inline">\(1/0.20=5\)</span>이고, 20명의 가중치 합은 <span class="math inline">\(20\times5=100\)</span>입니다.</li>
 <li><strong>진학률이 80%인 집단</strong>. 고소득층 100명 중 80명이 진학했습니다. 진학자 한 명의 가중치는 <span class="math inline">\(1/0.80=1.25\)</span>로 더 작지만 가중치 합은 <span class="math inline">\(80\times1.25=100\)</span>으로 같습니다.</li>

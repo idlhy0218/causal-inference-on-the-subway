@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -594,7 +594,7 @@ Figure&nbsp;5.1: A. Attendees have better childhood health on average. B. The go
 </div>
 </div>
 </div>
-<p>The two terms, 1.74 and 2.89 years, explain the entire difference between the short and long models. For a different comparison, hold SES fixed in both models. Omitting health then changes the college coefficient by 3.28 years. This is a difference between fitted coefficients. The simulation benchmark of three years answers a separate question about estimation error.</p>
+<p>The two terms, 1.74 and 2.89 years, explain the entire difference between the short and long models. For a different comparison, hold SES fixed in both models. Omitting health then changes the college coefficient by 3.28 years. The OVB formula is an exact algebraic identity decomposing the difference between the short and long coefficients within the same sample. Because the long model itself still carries small sampling error, measuring estimation error against the simulated truth requires comparing against the three-year benchmark instead.</p>
 </section>
 </section>
 <section id="how-do-we-compare-people-with-the-same-background-the-fwl-theorem" class="level2" data-number="5.3">
@@ -660,7 +660,7 @@ Table&nbsp;5.2: Attendance and lifespan in years. A hat marks the group predicti
 </div>
 </figure>
 </div>
-<p>C’s attendance residual is <span class="math inline">\(1-0.5=0.5\)</span> and the lifespan residual is <span class="math inline">\(76-74=2\)</span> years. In every row the second residual is four times the first. The slope is 4, just like the within-group gaps <span class="math inline">\(83-79\)</span> and <span class="math inline">\(76-72\)</span>. This checks the calculation. Whether the coefficient is causal still depends on the assumptions.</p>
+<p>C’s attendance residual is <span class="math inline">\(1-0.5=0.5\)</span> and the lifespan residual is <span class="math inline">\(76-74=2\)</span> years. Why subtract group means from attendance (<span class="math inline">\(D\)</span>) as well as lifespan (<span class="math inline">\(Y\)</span>)? Subtracting group lifespan means (81 and 74) removes the 7-year baseline gap between groups, while subtracting group attendance rates also purges any difference in college rates driven by background. Once the background-predicted part is stripped from both variables, the lifespan residual equals four times the attendance residual in every row, giving a slope of 4 just like the within-group gaps <span class="math inline">\(83-79\)</span> and <span class="math inline">\(76-72\)</span>. This checks the calculation. Whether the coefficient is causal still depends on the assumptions.</p>
 <p>The <strong>Frisch-Waugh-Lovell (FWL) Theorem</strong> (Frisch &amp; Waugh, 1933; Lovell, 1963) proves that running a multiple regression controlling for <span class="math inline">\(X\)</span> is mathematically identical to that exact 3-step residualization recipe:</p>
 <ol type="1">
 <li><strong>Strip <span class="math inline">\(X\)</span> out of treatment <span class="math inline">\(D\)</span>:</strong> Regress <span class="math inline">\(D\)</span> on <span class="math inline">\(X\)</span> and save the residual <span class="math inline">\(\tilde{D}_i = D_i - \hat{D}_i\)</span> (<em>unexpected college attendance</em>).</li>
@@ -815,7 +815,7 @@ Figure&nbsp;5.2: From raw outcomes to residuals. The last slope equals the colle
 <section id="trap-1-forcing-a-straight-line-onto-a-curve-extrapolation-risk" class="level3" data-number="5.4.1">
 <h3 data-number="5.4.1" class="anchored" data-anchor-id="trap-1-forcing-a-straight-line-onto-a-curve-extrapolation-risk"><span class="header-section-number">5.4.1</span> Trap 1: Forcing a Straight Line onto a Curve (Extrapolation Risk)</h3>
 <p>In a new simulation the relationship between family resources <span class="math inline">\(X\)</span> and lifespan is steep below average and flatter above it. College attendance is concentrated at the high end. How would we predict nonattendance outcomes there, with so few examples?</p>
-<p>We use <span class="math inline">\(P(D=1\mid X)=\operatorname{logit}^{-1}(1.9X)\)</span> and <span class="math inline">\(Y(0)=78+X-3.6\max(-X,0)^2+\varepsilon\)</span>, with noise of standard deviation 4.5 years. At <span class="math inline">\(X=-1,0,1\)</span> the expected lifespans are 73.4, 78 and 79 years. Attendance adds three years at each level. A simple linear regression fits two parallel straight lines. A cubic can approximate this bend, but the true curve changes form at zero (<a href="#fig-ols-extrapolation" class="quarto-xref">Figure&nbsp;<span>5.3</span></a>).</p>
+<p>We use <span class="math inline">\(P(D=1\mid X)=\operatorname{logit}^{-1}(1.9X)\)</span> and <span class="math inline">\(Y(0)=78+X-3.6\max(-X,0)^2+\varepsilon\)</span>, with noise of standard deviation 4.5 years. Here <span class="math inline">\(\max(-X,0)\)</span> equals zero above average (<span class="math inline">\(X \ge 0\)</span>), turning off the quadratic term, and turns on below average (<span class="math inline">\(X &lt; 0\)</span>) so baseline lifespan drops sharply at lower SES. At <span class="math inline">\(X=-1,0,1\)</span> the expected lifespans are <span class="math inline">\(78-1-3.6=73.4\)</span>, 78 and 79 years, and attendance adds three years at every level. Because nonattendees cluster on the steep left slope while attendees cluster on the flat right side, forcing one common straight slope in linear OLS misattributes part of the curve’s bend to college attendance, creating bias even with zero omitted variables. A cubic can approximate this bend, but the true curve changes form at zero (<a href="#fig-ols-extrapolation" class="quarto-xref">Figure&nbsp;<span>5.3</span></a>).</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
@@ -996,7 +996,7 @@ Figure&nbsp;5.3: The solid curves show the simulated means. The dashed fits miss
 <p><span class="math display">\[\text{OLS weight for group } x \;\propto\; \underbrace{P(X = x)}_{\text{population share}} \times \underbrace{p(x)\bigl(1 - p(x)\bigr)}_{\text{treatment variance inside group } x}\]</span></p>
 <ul>
 <li><p><span class="math inline">\(P(X=x)\)</span> is the share of all students in group <span class="math inline">\(x\)</span>. Here each group accounts for half the population.</p></li>
-<li><p><span class="math inline">\(p(x)=P(D_i=1\mid X_i=x)\)</span> is the enrollment rate in that group. The variance <span class="math inline">\(p(x)(1-p(x))\)</span> is <span class="math inline">\(0.15\times0.85=0.1275\)</span> for low-income students and <span class="math inline">\(0.50\times0.50=0.25\)</span> for high-income students. If everyone or no one in a group enrolls, there is no within-group comparison and its weight is zero.</p></li>
+<li><p><span class="math inline">\(p(x)=P(D_i=1\mid X_i=x)\)</span> is the enrollment rate in that group. The variance <span class="math inline">\(p(x)(1-p(x))\)</span> reaches its maximum (<span class="math inline">\(0.50\times0.50=0.25\)</span>) when a group splits 50/50 between attendees and nonattendees and thus offers the richest set of within-group comparisons. By contrast, low-income students split 15/85, giving <span class="math inline">\(0.15\times0.85=0.1275\)</span> (roughly half as much comparison information), and OLS automatically assigns larger weight to groups with more treatment variation to minimize estimation variance. If everyone or no one in a group enrolls, there is no within-group comparison and its weight is zero.</p></li>
 </ul>
 <p>In <a href="#tbl-hand-calc-ch5" class="quarto-xref">Table&nbsp;<span>5.3</span></a>, rescale the two weights so that they sum to one.</p>
 <div id="tbl-hand-calc-ch5" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -1046,7 +1046,7 @@ Table&nbsp;5.3: Why additive OLS drifts from the population ATE even with zero o
 </div>
 </figure>
 </div>
-<p>Weighting by population shares gives <span class="math inline">\(0.50(5)+0.50(1)=3\)</span> years. OLS gives low-income students a weight of <span class="math inline">\(0.1275/(0.1275+0.25)\approx0.338\)</span>. High-income students, who gain less, receive about 66.2% of the weight. The common coefficient is therefore <strong>about +2.35 years</strong>.</p>
+<p>Weighting by population shares gives <span class="math inline">\(0.50(5)+0.50(1)=3\)</span> years. Because both groups share the same 0.50 population share, that common factor cancels out and OLS gives low-income students a weight of <span class="math inline">\(0.1275/(0.1275+0.25)\approx0.338\)</span> (33.8%) and high-income students 66.2%. Because high-income students gain less yet receive nearly twice the weight, the common coefficient falls to <span class="math inline">\(0.338(5) + 0.662(1) \approx\)</span> <strong>+2.35 years</strong>.</p>
 <p>Adding a treatment-by-tier interaction lets each tier have its own effect. Average these effects using the group shares in the target sample. This is regression adjustment (g-computation). Now use three tiers, with shares 45%, 35% and 20% and gains of 5.5, 1.5 and 0.5 years. The population ATE is <span class="math inline">\(0.45(5.5)+0.35(1.5)+0.20(0.5)=3.10\)</span> years (<a href="#fig-ols-weights" class="quarto-xref">Figure&nbsp;<span>5.4</span></a>).</p>
 <div class="cell">
 <details class="code-fold">

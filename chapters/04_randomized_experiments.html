@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -797,7 +797,7 @@ Figure&nbsp;4.2: Power for a two-sided 5% test with a lifespan standard deviatio
 </div>
 </div>
 </div>
-<p>With a standard deviation of nine years, the normal approximation gives a total of 283 applicants for 80% power to detect three years. For equal-sized arms round up to 284 and assign 142 to each arm.</p>
+<p>Why does halving the target effect quadruple the required sample rather than double it? Detecting half as large an effect requires cutting the standard error in half, and because the standard error shrinks as <span class="math inline">\(1/\sqrt{N}\)</span>, cutting it in half demands <span class="math inline">\(2^2 = 4\)</span> times as many applicants. With a 50/50 split, the standard error is <span class="math inline">\(2\sigma/\sqrt{N}\)</span>; clearing both a 5% two-sided cutoff (1.96) and 80% power (0.84) requires the 3-year effect to exceed <span class="math inline">\(1.96 + 0.84 = 2.80\)</span> standard errors (<span class="math inline">\(\text{SE} \le 3 / 2.80 \approx 1.07\)</span> years). Plugging in <span class="math inline">\(\sigma = 9\)</span> years yields 283 total applicants under the normal approximation; for equal-sized arms round up to 284 and assign 142 to each arm.</p>
 </section>
 </section>
 <section id="stratifying-applicants-and-randomizing-schools" class="level2" data-number="4.3">
@@ -811,7 +811,7 @@ Figure&nbsp;4.2: Power for a two-sided 5% test with a lifespan standard deviatio
 <section id="cluster-randomization-why-school-level-lotteries-require-clustered-ses" class="level3" data-number="4.3.2">
 <h3 data-number="4.3.2" class="anchored" data-anchor-id="cluster-randomization-why-school-level-lotteries-require-clustered-ses"><span class="header-section-number">4.3.2</span> Cluster Randomization: Why School-Level Lotteries Require Clustered SEs</h3>
 <p>If scholarship recipients adopt healthier habits in college, their friends from school might follow suit. An individual lottery could then affect students who receive no offer. Suppose a state follows 25 students in each of 40 high schools, for a total of 1,000. It randomly selects 20 schools and offers scholarships to every participating student in those schools. Assume there are no spillovers across schools.</p>
-<p>Students from the same school often share living conditions and access to health care, so their lifespans may be correlated. The <strong>intraclass correlation coefficient (ICC)</strong> measures this similarity. As the ICC rises, each additional student in the same school contributes less independent information.</p>
+<p>Students from the same school often share living conditions and access to health care, so their lifespans may be correlated. The <strong>intraclass correlation coefficient (ICC)</strong> measures this similarity. In the extreme case where all 25 students in a school had identical lifespans (<span class="math inline">\(\text{ICC} = 1\)</span>), surveying all 25 would yield only one independent observation per school, turning a 1,000-student sample into an effective sample of 40. As ICC grows, the effective sample shrinks rapidly from 1,000 toward 40 schools, yet individual-level standard errors still divide by 1,000 and severely understate uncertainty.</p>
 <p>The lottery assigns offers to 40 schools. Treating all 1,000 observations as independent can produce confidence intervals that are too narrow and lead us to report effects when the true effect is zero. In panel B of <a href="#fig-strat-cluster-mc" class="quarto-xref">Figure&nbsp;<span>4.3</span></a>, compare how often that happens with and without clustering standard errors by school.</p>
 <div class="cell">
 <details class="code-fold">
@@ -1022,7 +1022,7 @@ Figure&nbsp;4.3: Stratification tightens precision while unclustered SEs inflate
 <li><span class="math inline">\(E[Y_i \mid Z_i = 1]\)</span> (lottery winners’ average lifespan): Includes <em>everyone</em> who won the lottery, even the 35% who did not attend.</li>
 <li><span class="math inline">\(E[Y_i \mid Z_i = 0]\)</span> (lottery losers’ average lifespan): Includes <em>everyone</em> who lost the lottery, even the 20% who attended anyway.</li>
 </ul>
-<p>The ITT answers the foundation’s question about offering scholarships. Suppose an offer raises attendance by <span class="math inline">\(0.65-0.20=0.45\)</span>, or 45 percentage points. If attendance adds three years for each new attendee, the offer adds <span class="math inline">\(0.45\times3=1.35\)</span> years on average. Which number would you use to evaluate a lottery?</p>
+<p>The ITT answers the foundation’s question about offering scholarships. Suppose an offer raises attendance by <span class="math inline">\(0.65-0.20=0.45\)</span>, or 45 percentage points. The remaining 55% (20% who attend either way plus 35% who never attend) do not change enrollment and gain zero years from the offer, while the 45% induced to attend each gain three years, giving an overall average of <span class="math inline">\(0.45 \times 3 + 0.55 \times 0 = 1.35\)</span> years. Which number would you use to evaluate a lottery?</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">

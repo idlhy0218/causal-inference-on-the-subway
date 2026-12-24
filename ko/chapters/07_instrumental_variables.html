@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -709,7 +709,7 @@ window.Quarto = {
 Y_i &amp;= \widehat c + \widehat\beta\,\widehat D_i + \widehat v_i.
 \end{aligned}
 \]</span></p>
-<p>먼저 추첨 결과로 진학률을 예측한 뒤, 그 예측값을 이용해 수명 차이를 설명합니다. 위 식은 도구변수가 하나이고 다른 공변량이 없는 경우입니다. 기호 위의 모자는 표본에서 추정한 값임을 뜻합니다.</p>
+<p>실제 진학 여부 <span class="math inline">\(D_i\)</span>에는 미관찰 건강 위험 <span class="math inline">\(U_i\)</span>가 섞여 있지만, 1단계에서 무작위 추첨 <span class="math inline">\(Z_i\)</span>만으로 예측한 진학률 <span class="math inline">\(\widehat D_i\)</span>에는 추첨이 만든 깨끗한 변동만 남고 건강 차이는 걸러집니다. 2단계에서는 이 예측값으로 수명 차이를 설명합니다. 위 식은 도구변수가 하나이고 다른 공변량이 없는 경우입니다. 기호 위의 모자는 표본에서 추정한 값임을 뜻합니다.</p>
 <ul>
 <li><strong>1단계</strong>. 진학 여부 <span class="math inline">\(D_i\)</span>를 당첨 여부 <span class="math inline">\(Z_i\)</span>에 회귀합니다. 절편 <span class="math inline">\(\widehat a\)</span>는 미당첨자의 진학률 0.20이고, 기울기 <span class="math inline">\(\widehat b\)</span>는 두 집단의 진학률 차이 0.45입니다. 따라서 예측 진학률 <span class="math inline">\(\widehat D_i\)</span>는 미당첨자에게 0.20, 당첨자에게 0.65입니다.</li>
 <li><strong>2단계</strong>. 수명 <span class="math inline">\(Y_i\)</span>를 예측 진학률 <span class="math inline">\(\widehat D_i\)</span>에 회귀합니다. <span class="math inline">\(\widehat c\)</span>는 절편, <span class="math inline">\(\widehat v_i\)</span>는 잔차입니다. 두 점 <span class="math inline">\((0.20,76.00)\)</span>과 <span class="math inline">\((0.65,77.35)\)</span>를 잇는 직선의 기울기 <span class="math inline">\(\widehat\beta\)</span>는 <span class="math inline">\(1.35/0.45=3\)</span>년으로 왈드 추정값과 같습니다.</li>
@@ -733,9 +733,9 @@ Y_i(1) &amp;= Y_i(0) + 2 + 3\,\mathbb{1}(0.20 \le U_i &lt; 0.65).
 </ul>
 <p>오차 <span class="math inline">\(\varepsilon_i = 0\)</span>일 때 세 명의 대표 학생을 넣어 숫자로 확인해 봅시다.</p>
 <ul>
-<li><strong>항상 진학자(<span class="math inline">\(U_i=0.10\)</span>)</strong>는 대학에 가지 않으면 79.2년, 진학하면 81.2년을 삽니다. 당첨 여부와 관계없이 진학하므로 어느 쪽에서도 81.2년만 관찰됩니다.</li>
-<li><strong>순응자(<span class="math inline">\(U_i=0.40\)</span>)</strong>는 미당첨이면 진학하지 않아 76.8년, 당첨이면 진학해 81.8년을 삽니다. 추첨 결과에 따라 수명이 5년 달라집니다.</li>
-<li><strong>항상 비진학자(<span class="math inline">\(U_i=0.80\)</span>)</strong>는 대학에 가지 않으면 73.6년, 진학하면 75.6년을 삽니다. 어느 쪽에서도 진학하지 않아 73.6년만 관찰됩니다.</li>
+<li><strong>항상 진학자(<span class="math inline">\(U_i=0.10\)</span>)</strong>는 대학에 가지 않으면 <span class="math inline">\(80 - 8(0.10) = 79.2\)</span>년, 진학하면 <span class="math inline">\(+2\)</span>년이 더해져 81.2년을 삽니다. 당첨 여부와 관계없이 진학하므로 어느 쪽에서도 81.2년만 관찰됩니다.</li>
+<li><strong>순응자(<span class="math inline">\(U_i=0.40\)</span>)</strong>는 미당첨이면 진학하지 않아 <span class="math inline">\(80 - 8(0.40) = 76.8\)</span>년, 당첨이면 진학해 <span class="math inline">\(+2 + 3 = +5\)</span>년이 더해져 81.8년을 삽니다. 추첨 결과에 따라 수명이 5년 달라집니다.</li>
+<li><strong>항상 비진학자(<span class="math inline">\(U_i=0.80\)</span>)</strong>는 대학에 가지 않으면 <span class="math inline">\(80 - 8(0.80) = 73.6\)</span>년, 진학하면 <span class="math inline">\(+2\)</span>년이 더해져 75.6년을 삽니다. 어느 쪽에서도 진학하지 않아 73.6년만 관찰됩니다.</li>
 </ul>
 <p>모집단에서 순응자 45%의 진학 효과는 모두 5년입니다. 나머지 55%의 진학 효과는 2년이므로 전체 평균은 <span class="math inline">\(0.45\times5+0.55\times2=3.35\)</span>년입니다. 왈드 추정값은 순응자의 <strong>5년</strong>과 지원자 전체의 <strong>3.35년</strong> 중 어느 쪽에 가까울까요?</p>
 <div class="cell">
@@ -976,7 +976,7 @@ Y_i(1) &amp;= Y_i(0) + 2 + 3\,\mathbb{1}(0.20 \le U_i &lt; 0.65).
 </div>
 <p>당첨자 모두가 진학 여부와 관계없이 <span class="math inline">\(0.45\)</span>년의 혜택을 받으면 왈드 추정량은 얼마나 달라질까요? 당첨자와 미당첨자의 평균 수명 차이는 진학을 통해 늘어난 <span class="math inline">\(1.35\)</span>년에 직접효과 <span class="math inline">\(0.45\)</span>년을 더한 <span class="math inline">\(1.80\)</span>년입니다. 분모인 진학률 차이 <span class="math inline">\(\Delta_Z D\)</span>는 여전히 <span class="math inline">\(0.45\)</span>입니다. 아래에서 <span class="math inline">\(\text{plim}\)</span>은 표본이 커질수록 추정량이 확률적으로 수렴하는 값인 <strong>확률극한</strong>을 뜻합니다.</p>
 <p><span class="math display">\[\text{plim}\;\hat{\beta}_{\text{IV}} = \frac{1.35 + h}{0.45} = \text{LATE} + \frac{h}{\Delta_Z D} = 3.0 + \frac{0.45}{0.45} = 4.0\text{년}\]</span></p>
-<p>모든 당첨자가 받는 직접효과를 순응자의 진학 효과로 해석하면 <span class="math inline">\(h/\Delta_Z D\)</span>만큼 편향이 생깁니다. 이 예에서는 <span class="math inline">\(0.45/0.45=1\)</span>년입니다. 지원자 수가 늘어도 이 편향은 남습니다.</p>
+<p>왜 직접효과 <span class="math inline">\(0.45\)</span>년이 그 두 배가 넘는 <span class="math inline">\(1\)</span>년 편향으로 커질까요? 당첨자 100% 모두가 받은 직접효과 <span class="math inline">\(0.45\)</span>년을 분모인 순응자 45%(<span class="math inline">\(\Delta_Z D = 0.45\)</span>)의 진학 효과로 몰아 나누기 때문입니다. 따라서 편향은 <span class="math inline">\(h/\Delta_Z D = 0.45/0.45 = 1\)</span>년으로 약 2.22배 증폭되며, 지원자 수가 늘어도 사라지지 않습니다.</p>
 <p>이제 진학 효과를 +3.0년으로 고정해 두 함정을 R 시뮬레이션으로 확인해 봅시다(<a href="#fig-iv-strength" class="quarto-xref">그림&nbsp;<span>7.4</span></a>, <a href="#tbl-iv-weak" class="quarto-xref">표&nbsp;<span>7.4</span></a>, <a href="#fig-iv-exclusion" class="quarto-xref">그림&nbsp;<span>7.5</span></a>).</p>
 <div class="cell">
 <details class="code-fold">

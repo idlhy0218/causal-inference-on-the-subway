@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -360,7 +360,7 @@ window.Quarto = {
 <ul>
 <li><p><strong>합성 점수 <span class="math inline">\(\widehat Y_{1t}^{\text{SC}}\)</span></strong>. 첫째 줄의 <span class="math inline">\(Y_{jt}\)</span>는 공여 지역 <span class="math inline">\(j\)</span>의 <span class="math inline">\(t\)</span>년 점수이고, <span class="math inline">\(w_j\)</span>는 그 점수에 주는 비중입니다. <span class="math inline">\(\sum_{j=2}^{J+1}\)</span>은 별솔을 제외한 모든 공여 지역의 몫을 더하라는 뜻입니다.</p></li>
 <li><p><strong>가중치의 조건</strong>. 각 가중치는 0 이상이고 합은 1입니다. 이런 가중평균을 <strong>볼록 조합(convex combination)</strong>이라고 합니다. 예를 들어 A에 60%, B에 30%, C에 10%를 주면 매년 합성 점수는 세 지역의 최저점과 최고점 사이에 놓입니다.</p></li>
-<li><p><strong>가중치 선택</strong>. <span class="math inline">\(\arg\min\)</span>은 도입 전 <span class="math inline">\(T_0\)</span>개 연도에 걸쳐 별솔의 실제 점수와 합성 점수의 차이를 제곱해 더한 값이 가장 작아지는 가중치를 찾으라는 뜻입니다. 도입 후 점수는 이 계산에 쓰지 않습니다.</p></li>
+<li><p><strong>가중치 선택</strong>. <span class="math inline">\(\arg\min\)</span>은 도입 전 <span class="math inline">\(T_0\)</span>개 연도에 걸쳐 별솔의 실제 점수와 합성 점수의 차이를 제곱해 더한 값이 가장 작아지는 가중치를 찾으라는 뜻입니다. 양수 오차와 음수 오차가 서로 상쇄되지 않고 큰 오차에 더 큰 벌점을 주도록 차이를 제곱해 더하며, 도입 후 점수는 이 계산에 쓰지 않습니다.</p></li>
 <li><p><strong>도입 후 효과</strong>. 도입 전 자료로 정한 가중치 <span class="math inline">\(\widehat{\mathbf{w}}\)</span>를 도입 후에도 그대로 씁니다. 도입 후 각 연도(<span class="math inline">\(t&gt;T_0\)</span>)에 별솔의 실제 점수에서 합성 점수를 빼면 그해의 효과 추정값 <span class="math inline">\(\widehat\tau_{1t}=Y_{1t}-\widehat Y_{1t}^{\text{SC}}\)</span>를 얻습니다.</p></li>
 </ul>
 <p>왜 도입 후에는 가중치를 바꾸지 않을까요? 정책 덕분에 별솔의 성적이 올랐다고 해 봅시다. 오른 점수에 맞춰 성적이 높은 지역의 비중을 늘리면 합성 별솔의 점수도 따라 올라가서, 우리가 재려던 효과의 일부가 사라집니다.</p>
@@ -450,7 +450,7 @@ window.Quarto = {
 <ul>
 <li><strong>합성 별솔의 도입 전 적합:</strong> 1년 차 <span class="math inline">\(0.6(70) + 0.3(68) + 0.1(66) = 69.0\)</span>점, 2년 차 <span class="math inline">\(71.0\)</span>점, 3년 차 <span class="math inline">\(73.0\)</span>점으로 별솔특별시의 출발 수준과 기울기(+2.0점/년)를 오차 0으로 재현합니다.</li>
 <li><strong>SCM 추정치:</strong> 4년 차 반사실은 <span class="math inline">\(0.6(77.5) + 0.3(72.5) + 0.1(67.5) = \mathbf{75.0}\)</span>점이므로 정책 효과는 <span class="math inline">\(79.0 - 75.0 = \mathbf{+4.0\text{점}}\)</span>입니다.</li>
-<li><strong>세 지역에 같은 가중치를 준 DiD</strong>. 도입 직전 해만 기준으로 잡으면 세 지역의 평균은 71점에서 72.5점으로 1.5점 오릅니다. 별솔은 6점 올랐으므로 추정값은 <span class="math inline">\(6-1.5=4.5\)</span>점입니다. 뒤의 시뮬레이션처럼 도입 전 기간 전체를 기준으로 삼으면 별솔의 평균은 71점, 세 지역의 평균은 69.5점입니다. 이때는 <span class="math inline">\((79-71)-(72.5-69.5)=5\)</span>점입니다.</li>
+<li><strong>세 지역에 같은 가중치를 준 DiD</strong>. 도입 직전 3년 차만 기준으로 잡으면 세 지역 평균은 71점에서 72.5점으로 1.5점 오르고 별솔은 6점(<span class="math inline">\(79-73\)</span>) 올랐으므로 추정값은 <span class="math inline">\(6-1.5=4.5\)</span>점입니다. 별솔의 자연 추세(+2.0점/년)가 비교군 평균(+1.5점/년)보다 매년 0.5점 빨라 1년치 추세 차이(+0.5점)가 편향으로 붙은 것입니다. 도입 전 1~3년 차 전체 평균(별솔 <span class="math inline">\((69+71+73)/3=71\)</span>점, 비교군 <span class="math inline">\((68+69.5+71)/3=69.5\)</span>점)을 기준으로 삼으면 2년 차 수준에서 4년 차까지 2년 간격의 추세 차이(+1.0점)가 쌓여 <span class="math inline">\((79-71)-(72.5-69.5)=8-3=5.0\)</span>점으로 편향이 더 커집니다.</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -483,7 +483,7 @@ Y_{1t}(1) &amp;= Y_{1t}(0) + \tau_t \qquad (t \in \{2024, \dots, 2027\},\ \tau_t
 <li><p><strong>지역별 민감도 <span class="math inline">\(\gamma_{i1},\gamma_{i2}\)</span></strong>. 같은 추세도 지역에 따라 영향이 다릅니다. 예를 들어 <span class="math inline">\(f_{1t}\)</span>가 1만큼 커지면 다른 조건이 같을 때 별솔의 점수는 <span class="math inline">\(\gamma_{11}=1.6\)</span>점 오릅니다.</p></li>
 <li><p><strong>오차와 정책 효과</strong>. <span class="math inline">\(\varepsilon_{it}\)</span>는 지역과 연도에 따라 달라지는 평균 0, 표준편차 0.30점의 정규분포 오차입니다. 둘째 줄의 <span class="math inline">\(\tau_t\)</span>는 별솔에서 정책으로 더해진 점수입니다. 2024년부터 차례로 1.5점, 2.5점, 3.5점, 4.5점이므로 4년 평균은 3점입니다.</p></li>
 </ul>
-<p>한 해의 점수가 같은 두 지역도 교육과정이 바뀌면 성적이 서로 다르게 움직일 수 있습니다. 여러 해에 걸쳐 별솔과 비슷하게 오르내린 지역 조합을 찾는 이유는 앞으로도 공통된 변화에 비슷하게 반응할 것이라고 기대하기 때문입니다.</p>
+<p>8~9장의 일반 DiD는 전국 공통 변화가 모든 지역에 똑같은 크기로 작용한다고 보지만, 여기서는 지역마다 민감도 <span class="math inline">\(\gamma_i\)</span>가 달라 단순 평균 비교가 무너집니다. 반면 공여 지역의 가중평균 민감도가 별솔과 맞도록 여러 해의 점수를 맞추면, 앞으로도 보이지 않는 공통 요인의 영향 차이까지 상쇄할 수 있습니다.</p>
 <p>이제 도입 전 8년간 점수 차이의 제곱합을 최소화하는 가중치를 구해 봅시다. 비교 지역에 같은 비중을 두는 DiD와 결과가 얼마나 다를까요(<a href="#fig-scm-paths" class="quarto-xref">그림&nbsp;<span>11.1</span></a>, <a href="#fig-scm-weights" class="quarto-xref">그림&nbsp;<span>11.2</span></a>)?</p>
 <div class="cell">
 <details class="code-fold">
@@ -689,7 +689,7 @@ Y_{1t}(1) &amp;= Y_{1t}(0) + \tau_t \qquad (t \in \{2024, \dots, 2027\},\ \tau_t
 </div>
 </div>
 </div>
-<p><a href="#fig-scm-weights" class="quarto-xref">그림&nbsp;<span>11.2</span></a> 패널 A에서 비교 지역 1의 가중치는 44.3%입니다. 가중치와 다른 지역의 점수가 그대로일 때 이 지역의 점수가 1점 오르면 합성 별솔의 점수는 0.44점 오릅니다.</p>
+<p><a href="#fig-scm-weights" class="quarto-xref">그림&nbsp;<span>11.2</span></a> 패널 A에서 비교 지역 1의 가중치는 44.3%입니다. 가중치와 다른 지역의 점수가 그대로일 때 이 지역의 점수가 1점 오르면 합성 별솔의 점수는 0.44점 오릅니다. 패널 B에서 공여 지역 점들의 바깥을 고무줄로 감싼 다각형이 볼록 껍질이며, 가중치가 0 이상이고 합이 1인 조합으로는 이 영역 안쪽만 만들 수 있습니다.</p>
 </section>
 <section id="도입-지역이-한-곳일-때-격차가-얼마나-이례적인지-판단하는-법" class="level2" data-number="11.3">
 <h2 data-number="11.3" class="anchored" data-anchor-id="도입-지역이-한-곳일-때-격차가-얼마나-이례적인지-판단하는-법"><span class="header-section-number">11.3</span> 도입 지역이 한 곳일 때 격차가 얼마나 이례적인지 판단하는 법</h2>
@@ -839,7 +839,7 @@ Y_{1t}(1) &amp;= Y_{1t}(0) + \tau_t \qquad (t \in \{2024, \dots, 2027\},\ \tau_t
 <h2 data-number="11.4" class="anchored" data-anchor-id="도입-전-점수-차이가-큰-경우의-합성-이중차분법sdid"><span class="header-section-number">11.4</span> 도입 전 점수 차이가 큰 경우의 합성 이중차분법(SDID)</h2>
 <p>별솔의 점수가 도입 전부터 모든 공여 지역보다 높다면 어떨까요? 가중치가 0 이상이고 합이 1이면 합성 점수는 공여 지역 중 가장 높은 점수를 넘을 수 없습니다. 이때 도입 후 격차에는 정책 시행 전부터 존재한 수준 차이도 남습니다.</p>
 <p>Arkhangelsky 등(2021)의 <strong>합성 이중차분법(synthetic difference-in-differences, SDID)</strong>은 지역과 시점에 각각 가중치를 주고, 지역마다 다른 출발점과 연도별 공통 변화를 고정효과로 조정합니다.</p>
-<p><a href="#tbl-scm-hand" class="quarto-xref">표&nbsp;<span>11.1</span></a> 에서 별솔의 점수에만 매년 8점을 더해 볼까요? A, B, C의 비중을 그대로 두면 별솔과 합성 별솔의 격차는 도입 전 8점, 도입 후 12점입니다. 도입 전부터 있던 격차를 빼면 <span class="math inline">\(12-8=4\)</span>점으로 원래 효과와 같습니다. SDID도 이렇게 가중치를 적용한 뒤 격차가 얼마나 달라졌는지 봅니다.</p>
+<p><a href="#tbl-scm-hand" class="quarto-xref">표&nbsp;<span>11.1</span></a> 에서 별솔의 점수에만 매년 8점을 더해 볼까요? A, B, C의 비중을 그대로 두면 별솔과 합성 별솔의 격차는 도입 전 8점, 도입 후 12점(기존 수준 차이 8점 + 참 효과 4점)이 됩니다. 순수 SCM은 볼록 가중치 제약 때문에 도입 전의 8점 차이를 없애지 못해 12점으로 과대추정하지만, SDID는 지역 고정효과로 도입 전부터 있던 격차 8점을 빼서 <span class="math inline">\(12-8=4\)</span>점으로 원래 효과를 복원합니다.</p>
 <p><span class="math display">\[(\widehat\tau^{\text{SDID}}, \hat\mu, \hat\alpha, \hat\beta) = \arg\min_{\tau, \mu, \alpha, \beta} \sum_{i=1}^{N}\sum_{t=1}^{T} \big(Y_{it} - \mu - \alpha_i - \beta_t - \tau\,D_{it}\big)^2\,\widehat\omega_i\,\widehat\lambda_t\]</span></p>
 <p>별솔의 2024년 점수를 식에 넣는다고 해 봅시다.</p>
 <ul>

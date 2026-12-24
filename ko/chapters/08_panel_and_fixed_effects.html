@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -407,7 +407,7 @@ window.Quarto = {
 <p>똑같은 네 숫자를 놓고 세 가지 회귀 모형이 얼마나 다른 답을 내놓는지 비교해 보세요.</p>
 <ul>
 <li><strong>통합 OLS(pooled OLS)</strong>는 지역과 연도를 구분하지 않고 네 관측치를 한데 모읍니다. 급행버스가 다니는 산동의 도입 후 통근 시간은 32분입니다. 나머지 세 관측치의 평균은 <span class="math inline">\((40+24+22)/3=28.67\)</span>분이므로 차이는 +3.33분입니다.</li>
-<li><strong>집단 간 추정(between):</strong> 지역별 2년 평균(산동 36분·운행 비율 0.5, 호동 23분·운행 비율 0.0)끼리 비교합니다. 13분 차이를 운행 비율 차이 0.5로 나누면 <span class="math inline">\((36 - 23) / 0.5 = +26.0\)</span>분으로 오차가 더 크게 벌어집니다.</li>
+<li><strong>집단 간 추정(between):</strong> 지역별 2년 평균(산동 36분·운행 비율 0.5, 호동 23분·운행 비율 0.0)끼리 비교합니다. 회귀 기울기는 운행 비율이 0에서 1로 한 단위 바뀔 때의 통근 시간 변화이므로, 운행 비율 0.5 차이에서 생긴 13분 격차를 1단위로 환산하려고 0.5로 나누면 <span class="math inline">\((36 - 23) / 0.5 = +26.0\)</span>분으로 오차가 두 배 더 커집니다.</li>
 <li><strong>집단 내 추정(within, 지역 고정효과)</strong>은 같은 지역의 변화를 비교합니다. 운행 여부가 바뀐 곳은 산동뿐이므로 추정값은 산동의 통근 시간 변화인 <strong>−8.0분</strong>입니다. 그런데 버스가 다니지 않는 호동에서도 통근 시간이 2분 줄었습니다. 두 지역에 공통된 변화를 어떻게 반영할지는 8.3절에서 살펴봅니다.</li>
 </ul>
 <div class="cell">
@@ -570,7 +570,7 @@ Y_{it} - \bar Y_i &amp;= \beta\,(D_{it} - \bar D_i) + (e_{it} - \bar e_i).
 <p>이제 첫째 줄에서 지역 <span class="math inline">\(i\)</span>의 여러 해 평균식(<span class="math inline">\(\bar Y_i = \alpha_i + \beta\,\bar D_i + \bar e_i\)</span>)을 그대로 빼면 둘째 줄(<strong>집단 내 변환, within transformation</strong>)이 됩니다. 이때 일어나는 핵심 변화는 두 가지입니다.</p>
 <ul>
 <li><strong>지역 고정효과</strong>. 산동의 지형이 해마다 통근 시간을 똑같이 늘린다면 그만큼 지역 평균도 높아집니다. 지역 평균을 빼면 이 차이는 사라집니다.</li>
-<li><strong>지역 내 이탈(<span class="math inline">\(D_{it} - \bar D_i\)</span>, <span class="math inline">\(Y_{it} - \bar Y_i\)</span>)만으로 기울기 추정:</strong> 두 괄호는 ’그 지역 평소 평균보다 올해 얼마나 높거나 낮았는가’를 잽니다. 산동(<span class="math inline">\(\bar Y_i = 36, \bar D_i = 0.5\)</span>)은 도입 전 <span class="math inline">\((-0.5, +4)\)</span>에서 도입 후 <span class="math inline">\((+0.5, -4)\)</span>로 이동해 기울기가 <span class="math inline">\(-8\)</span>분이 됩니다. 반면 호동은 두 해 모두 <span class="math inline">\(D_{it} = 0\)</span>이어서 <span class="math inline">\(D_{it} - \bar D_i = 0\)</span>이 되므로 일원 지역 FE만의 기울기 계산에는 기여하지 않습니다.</li>
+<li><strong>지역 내 이탈(<span class="math inline">\(D_{it} - \bar D_i\)</span>, <span class="math inline">\(Y_{it} - \bar Y_i\)</span>)만으로 기울기 추정:</strong> 두 괄호는 ’그 지역 평소 평균보다 올해 얼마나 높거나 낮았는가’를 잽니다. 산동(평균 <span class="math inline">\(\bar Y_i = 36, \bar D_i = 0.5\)</span>)은 각 값에서 평균을 빼면 도입 전 <span class="math inline">\((0 - 0.5,\, 40 - 36) = (-0.5, +4)\)</span>에서 도입 후 <span class="math inline">\((1 - 0.5,\, 32 - 36) = (+0.5, -4)\)</span>로 이동해 기울기가 <span class="math inline">\((-4 - 4) / (0.5 - (-0.5)) = -8\)</span>분이 됩니다. 반면 호동은 두 해 모두 <span class="math inline">\(D_{it} = 0\)</span>이어서 <span class="math inline">\(D_{it} - \bar D_i = 0\)</span>이 되므로 일원 지역 FE만의 기울기 계산에는 기여하지 않습니다.</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -593,7 +593,7 @@ Y_{it} - \bar Y_i &amp;= \beta\,(D_{it} - \bar D_i) + (e_{it} - \bar e_i).
 <ul>
 <li><strong><span class="math inline">\(Y^*_{it}, D^*_{it}\)</span> (부분 변환된 변수):</strong> 원자료에서 지역 평균의 일부만 덜어낸 값으로, 실제 RE 회귀에 들어가는 입력값입니다.</li>
 <li><strong><span class="math inline">\(\theta\)</span></strong>는 지역 평균에서 얼마만큼을 뺄지 정하는 비율입니다. <span class="math inline">\(\theta=0\)</span>이면 통합 OLS와 같고, <span class="math inline">\(\theta=1\)</span>이면 지역 고정효과 모형과 같습니다.</li>
-<li><strong><span class="math inline">\(\theta\)</span>의 크기를 정하는 기준:</strong> 지역 간 고정 격차(<span class="math inline">\(\alpha_i\)</span>의 분산)가 연도별 잡음(<span class="math inline">\(e_{it}\)</span>의 분산)보다 크거나 관찰 연수 <span class="math inline">\(T\)</span>가 길수록 <span class="math inline">\(\theta\)</span>는 <span class="math inline">\(1\)</span>에 가까워집니다. 예컨대 <span class="math inline">\(\theta = 0.5\)</span>이면 산동은 <code>22</code>분·<code>14</code>분, 호동은 <code>12.5</code>분·<code>10.5</code>분으로 바뀌어 원래 지역 격차의 절반을 남깁니다.</li>
+<li><strong><span class="math inline">\(\theta\)</span>의 크기를 정하는 기준:</strong> 지역 간 고정 격차(<span class="math inline">\(\alpha_i\)</span>의 분산)가 연도별 잡음(<span class="math inline">\(e_{it}\)</span>의 분산)보다 크거나 관찰 연수 <span class="math inline">\(T\)</span>가 길수록 <span class="math inline">\(\theta\)</span>는 <span class="math inline">\(1\)</span>에 가까워집니다. 예컨대 <span class="math inline">\(\theta = 0.5\)</span>이면 각 연도 값에서 지역 평균의 절반(산동은 <span class="math inline">\(36 \times 0.5 = 18\)</span>분, 호동은 <span class="math inline">\(23 \times 0.5 = 11.5\)</span>분)만 뺍니다. 산동은 <span class="math inline">\(40 - 18 = 22\)</span>분과 <span class="math inline">\(32 - 18 = 14\)</span>분, 호동은 <span class="math inline">\(24 - 11.5 = 12.5\)</span>분과 <span class="math inline">\(22 - 11.5 = 10.5\)</span>분이 되어 지역 내 변화(−8분, −2분)는 그대로 두고 원래 평균 격차 13분의 절반(6.5분)만 남깁니다.</li>
 </ul>
 <p>확률효과 모형에서는 지역 고유 성분 <span class="math inline">\(\alpha_i\)</span>와 각 연도의 운행 여부 <span class="math inline">\(D_{it}\)</span>가 무상관이라고 가정합니다. 통근 시간이 긴 지역부터 노선을 배정했다면 이 가정을 믿기 어렵습니다. 하우스만 검정(Hausman test)은 두 모형의 추정값 차이가 표본 변동으로 설명할 수 있는 범위를 벗어나는지 살펴봅니다.</p>
 </section>
@@ -709,7 +709,7 @@ Y_{it} - \bar Y_i &amp;= \beta\,(D_{it} - \bar D_i) + (e_{it} - \bar e_i).
 </div>
 </figure>
 </div>
-<p><a href="#tbl-fe-hand-calc" class="quarto-xref">표&nbsp;<span>8.2</span></a> 의 마지막 행에서 <span class="math inline">\(\widehat\beta_{\text{TWFE}}=-1.50/0.25=-6\)</span>분을 얻습니다. 이 6분이 어디서 나왔는지 <a href="#fig-fe-residuals" class="quarto-xref">그림&nbsp;<span>8.3</span></a> 에서 찾아봅시다. 호동에서는 급행버스가 없어도 통근 시간이 24분에서 22분으로 줄었습니다. 산동에서도 버스가 없을 때 같은 폭으로 줄었다면 40분에서 <strong>38분</strong>이 됐을 겁니다.</p>
+<p><a href="#tbl-fe-hand-calc" class="quarto-xref">표&nbsp;<span>8.2</span></a> 의 첫 행(산동, 도입 전)을 공식에 직접 넣어 봅시다. 운행 잔차는 <span class="math inline">\(\widetilde D = 0 - 0.50 - (-0.25) = -0.25\)</span>, 통근 시간 잔차는 <span class="math inline">\(\widetilde Y = 40 - 36.0 - (+2.5) = +1.50\)</span>이며 둘을 곱하면 <span class="math inline">\(-0.375\)</span>입니다. 눈여겨볼 점은 급행버스를 한 번도 도입하지 않은 호동(<span class="math inline">\(D = 0, 0\)</span>)도 연도 이탈을 빼는 과정에서 0이 아닌 잔차(<span class="math inline">\(+0.25, -0.25\)</span>)를 얻어 공통 추세(−2분)를 제거하는 기준 역할을 한다는 것입니다. 네 칸의 잔차 곱 합(<span class="math inline">\(-1.50\)</span>)을 운행 잔차 제곱합(<span class="math inline">\(0.25\)</span>)으로 나누면 <span class="math inline">\(\widehat\beta_{\text{TWFE}}=-1.50/0.25=-6\)</span>분을 얻습니다. 이 6분이 어디서 나왔는지 <a href="#fig-fe-residuals" class="quarto-xref">그림&nbsp;<span>8.3</span></a> 에서 찾아봅시다. 호동에서는 급행버스가 없어도 통근 시간이 24분에서 22분으로 줄었습니다. 산동에서도 버스가 없을 때 같은 폭으로 줄었다면 40분에서 <strong>38분</strong>이 됐을 겁니다.</p>
 <p>산동에서 실제로 관찰한 값은 <strong>32분</strong>입니다. 빈 원과 삼각형의 차이 <span class="math inline">\(32-38=-6\)</span>분이 버스 도입 효과입니다. 일부 연도에 기록이 없는 불균형 패널에서는 평균을 한 번씩 빼는 계산이 일반적으로 맞지 않으므로 고정효과를 직접 추정합니다.</p>
 <div class="cell">
 <details class="code-fold">

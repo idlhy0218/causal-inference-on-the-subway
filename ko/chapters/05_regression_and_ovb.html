@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -595,7 +595,7 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 </div>
 </div>
 </div>
-<p>가정 SES와 유년기 건강에 해당하는 두 항은 각각 1.74년과 2.89년입니다. 두 항을 더하면 짧은 모형과 긴 모형의 계수 차이가 됩니다. 이번에는 두 모형 모두에서 SES를 통제해 봅시다. 건강만 빠뜨렸을 때 진학 계수의 변화는 3.28년입니다. 모형 간 차이를 구할 때는 긴 모형의 계수를 빼고, 추정 오차를 구할 때는 설정한 참값 3년을 뺍니다.</p>
+<p>가정 SES와 유년기 건강에 해당하는 두 항은 각각 1.74년과 2.89년입니다. 두 항을 더하면 짧은 모형과 긴 모형의 계수 차이가 됩니다. 이번에는 두 모형 모두에서 SES를 통제해 봅시다. 건강만 빠뜨렸을 때 진학 계수의 변화는 3.28년입니다. OVB 공식은 같은 표본 안에서 짧은 모형과 긴 모형의 계수 차이를 오차 없이 분해하는 항등식입니다. 반면 긴 모형 자체에도 표본 우연 오차가 조금 남아 있으므로 참효과와의 오차를 잴 때는 설정값 3년과 비교합니다.</p>
 </section>
 </section>
 <section id="배경이-같은-두-사람을-어떻게-비교할까-fwl-정리" class="level2" data-number="5.3">
@@ -661,7 +661,7 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 </div>
 </figure>
 </div>
-<p>C의 진학 잔차는 <span class="math inline">\(1-0.5=0.5\)</span>, 수명 잔차는 <span class="math inline">\(76-74=2\)</span>년입니다. 네 행 모두 수명 잔차가 진학 잔차의 네 배이므로 기울기는 4입니다. 집단 안에서 구한 수명 차이 <span class="math inline">\(83-79\)</span>와 <span class="math inline">\(76-72\)</span>도 각각 4년입니다. 두 계산이 일치해도 이 계수를 인과효과로 해석하려면 별도의 가정이 필요합니다.</p>
+<p>C의 진학 잔차는 <span class="math inline">\(1-0.5=0.5\)</span>, 수명 잔차는 <span class="math inline">\(76-74=2\)</span>년입니다. 왜 수명(<span class="math inline">\(Y\)</span>)뿐 아니라 진학 여부(<span class="math inline">\(D\)</span>)에서도 집단 평균을 뺄까요? 수명에서 집단 평균(81세, 74세)을 빼면 두 집단의 출발선 격차 7년이 지워지고, 진학 여부에서도 집단별 진학률을 빼면 배경 때문에 진학률이 달랐던 영향까지 걸러집니다. 이렇게 배경으로 예측되는 몫을 양쪽에서 모두 걷어 내고 나면, 네 행 모두 수명 잔차가 진학 잔차의 네 배가 되어 기울기 4를 얻습니다. 집단 안에서 구한 수명 차이 <span class="math inline">\(83-79\)</span>와 <span class="math inline">\(76-72\)</span>도 각각 4년입니다. 두 계산이 일치해도 이 계수를 인과효과로 해석하려면 별도의 가정이 필요합니다.</p>
 <p><strong>프리시-워-러벨(Frisch-Waugh-Lovell, FWL) 정리</strong>(Frisch &amp; Waugh, 1933; Lovell, 1963)는 <span class="math inline">\(X\)</span>를 통제한 다중 회귀가 바로 이 3단계 잔차화 절차와 수학적으로 완전히 똑같음을 증명합니다.</p>
 <ol type="1">
 <li><strong>처치 <span class="math inline">\(D\)</span>에서 배경 <span class="math inline">\(X\)</span> 제거:</strong> 대학 진학 <span class="math inline">\(D\)</span>를 배경 <span class="math inline">\(X\)</span>에 회귀해 잔차 <span class="math inline">\(\tilde{D}_i = D_i - \hat{D}_i\)</span>(<em>뜻밖의 대학 진학</em>)를 구합니다.</li>
@@ -815,7 +815,7 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 <section id="함정-1-곡선을-직선으로-억지-연결하기-비선형-외삽-위험" class="level3" data-number="5.4.1">
 <h3 data-number="5.4.1" class="anchored" data-anchor-id="함정-1-곡선을-직선으로-억지-연결하기-비선형-외삽-위험"><span class="header-section-number">5.4.1</span> 함정 1: 곡선을 직선으로 억지 연결하기 (비선형 외삽 위험)</h3>
 <p>이번에는 가정 형편 <span class="math inline">\(X\)</span>가 평균보다 낮은 구간에서 수명이 가파르게 늘고, 평균을 넘으면 완만하게 늘어난다고 가정합니다. 형편이 좋은 집단에는 진학자가 많습니다. 이 구간에서 비진학자가 드물다면 비진학 시 수명을 어떻게 예측할 수 있을까요?</p>
-<p>진학 확률은 <span class="math inline">\(P(D=1\mid X)=\operatorname{logit}^{-1}(1.9X)\)</span>, 비진학 시 수명은 <span class="math inline">\(Y(0)=78+X-3.6\max(-X,0)^2+\varepsilon\)</span>로 두고 오차의 표준편차는 4.5년으로 설정합니다. <span class="math inline">\(X=-1,0,1\)</span>일 때 기대 수명은 각각 73.4년, 78년, 79년입니다. 진학하면 각각 3년이 늘어납니다. 단순 선형 회귀는 두 평행선을 적합합니다. 3차 다항식은 곡선을 근사할 수 있지만 실제 식은 0을 경계로 형태가 달라집니다(<a href="#fig-ols-extrapolation" class="quarto-xref">그림&nbsp;<span>5.3</span></a>).</p>
+<p>진학 확률은 <span class="math inline">\(P(D=1\mid X)=\operatorname{logit}^{-1}(1.9X)\)</span>, 비진학 시 수명은 <span class="math inline">\(Y(0)=78+X-3.6\max(-X,0)^2+\varepsilon\)</span>로 두고 오차의 표준편차는 4.5년으로 설정합니다. 여기서 <span class="math inline">\(\max(-X, 0)\)</span>은 평균 이상 구간(<span class="math inline">\(X \ge 0\)</span>)에서는 0이 되어 제곱항을 끄고, 평균 이하 구간(<span class="math inline">\(X &lt; 0\)</span>)에서만 작동해 저소득층일수록 수명이 가파르게 꺾이게 만듭니다. 따라서 <span class="math inline">\(X=-1,0,1\)</span>일 때 기대 수명은 각각 <span class="math inline">\(78 - 1 - 3.6 = 73.4\)</span>년, 78년, 79년이며 진학하면 어디서나 3년이 늘어납니다. 그런데 비진학자는 왼쪽 급경사에, 진학자는 오른쪽 완만한 구간에 몰려 있어, 단순 선형 회귀가 양쪽에 똑같은 직선 기울기를 억지로 맞추면 꺾인 곡선의 차이를 진학 효과로 잘못 떠넘겨 누락변수가 없는데도 편향이 생깁니다. 3차 다항식은 곡선을 근사할 수 있지만 실제 식은 0을 경계로 형태가 달라집니다(<a href="#fig-ols-extrapolation" class="quarto-xref">그림&nbsp;<span>5.3</span></a>).</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
@@ -997,7 +997,7 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 <p><span class="math display">\[\text{계층 } x\text{의 OLS 가중치} \;\propto\; \underbrace{P(X = x)}_{\text{집단 인구 비중}} \times \underbrace{p(x)\bigl(1 - p(x)\bigr)}_{\text{계층 } x \text{ 안의 처치 분산}}\]</span></p>
 <ul>
 <li><p><span class="math inline">\(P(X=x)\)</span>는 전체 학생 중 계층 <span class="math inline">\(x\)</span>에 속한 비율입니다. 여기서는 두 계층 모두 0.5입니다.</p></li>
-<li><p><span class="math inline">\(p(x)=P(D_i=1\mid X_i=x)\)</span>는 그 계층의 진학률입니다. 진학 여부의 분산 <span class="math inline">\(p(x)(1-p(x))\)</span>는 저소득층에서 <span class="math inline">\(0.15\times0.85=0.1275\)</span>, 고소득층에서 <span class="math inline">\(0.50\times0.50=0.25\)</span>입니다. 한 계층에서 모두 진학하거나 아무도 진학하지 않으면 그 안에서 비교할 수 없으므로 가중치는 0입니다.</p></li>
+<li><p><span class="math inline">\(p(x)=P(D_i=1\mid X_i=x)\)</span>는 그 계층의 진학률입니다. 진학 여부의 분산 <span class="math inline">\(p(x)(1-p(x))\)</span>는 한 계층 안에서 진학자와 비진학자가 반반(50:50)으로 고르게 섞여 비교 짝이 가장 풍부할 때 최댓값(<span class="math inline">\(0.50 \times 0.50 = 0.25\)</span>)을 갖습니다. 반면 진학률이 15%로 한쪽에 치우친 저소득층은 <span class="math inline">\(0.15 \times 0.85 = 0.1275\)</span>로 비교 정보가 절반 가까이 줄어들며, OLS는 오차를 줄이려고 비교 정보가 많은 계층에 자동으로 더 큰 가중치를 줍니다. 한 계층에서 모두 진학하거나 아무도 진학하지 않으면 그 안에서 비교할 수 없으므로 가중치는 0입니다.</p></li>
 </ul>
 <p><a href="#tbl-hand-calc-ch5" class="quarto-xref">표&nbsp;<span>5.3</span></a> 에서 각 계층의 가중치를 합이 1이 되도록 조정해 봅시다.</p>
 <div id="tbl-hand-calc-ch5" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -1047,7 +1047,7 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 </div>
 </figure>
 </div>
-<p>인구 비중으로 평균하면 <span class="math inline">\(0.50(5)+0.50(1)=3\)</span>년입니다. OLS에서 저소득층에 주는 가중치는 <span class="math inline">\(0.1275/(0.1275+0.25)\approx0.338\)</span>입니다. 진학 효과가 작은 고소득층이 약 66.2%를 차지하므로 공통 회귀계수는 <strong>약 +2.35년</strong>입니다.</p>
+<p>인구 비중으로 평균하면 <span class="math inline">\(0.50(5)+0.50(1)=3\)</span>년입니다. 두 계층의 인구 비중이 모두 0.50으로 같아 약분되므로 OLS에서 저소득층 가중치는 <span class="math inline">\(0.1275/(0.1275+0.25)\approx0.338\)</span>(33.8%), 고소득층은 66.2%가 됩니다. 진학 효과가 작은 고소득층에 거의 두 배 비중이 실리므로 공통 회귀계수는 <span class="math inline">\(0.338(5) + 0.662(1) \approx\)</span> <strong>+2.35년</strong>으로 내려갑니다.</p>
 <p>대학 진학 여부와 계층의 상호작용항을 회귀식에 넣으면 계층별 효과를 따로 추정할 수 있습니다. 이 효과들을 대상 표본의 계층별 비중으로 평균 내는 방법이 회귀 조정(g-computation)입니다. 이번에는 세 계층의 비중을 45%, 35%, 20%로, 효과를 5.5년, 1.5년, 0.5년으로 둡니다. 모집단 ATE는 <span class="math inline">\(0.45(5.5)+0.35(1.5)+0.20(0.5)=3.10\)</span>년입니다(<a href="#fig-ols-weights" class="quarto-xref">그림&nbsp;<span>5.4</span></a>).</p>
 <div class="cell">
 <details class="code-fold">

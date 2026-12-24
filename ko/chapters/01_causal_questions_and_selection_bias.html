@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -581,7 +581,7 @@ window.Quarto = {
 <p>개별 반사실을 볼 수 없기 때문에 가장 흔히 시도하는 방법은 튜터링 참여 집단과 미참여 집단의 <strong>단순 평균 차이(naive difference in means)</strong>를 구하는 것입니다.</p>
 <p><span class="math display">\[\Delta_{\text{naive}} = E[Y_i \mid D_i = 1] - E[Y_i \mid D_i = 0]\]</span></p>
 <p><span class="math inline">\(E[\cdot]\)</span>은 모집단 평균이고 <span class="math inline">\(\mid\)</span>는 ’~인 사람 중에서’라고 읽습니다. 앞 항은 참여자 평균, 뒤 항은 미참여자 평균입니다. 표본에서 구한 차이는 <span class="math inline">\(\hat{\Delta}_{\text{naive}} = \bar Y_1 - \bar Y_0\)</span>로 씁니다. 모자는 추정치, 가로줄은 표본평균을 뜻합니다. 앞의 네 학생에게서 구한 값은 <span class="math inline">\(75 - 85 = -10\)</span>점입니다.</p>
-<p>이 단순 차이가 왜 우리를 속이는지 보기 위해 관찰 점수(<span class="math inline">\(D_i = 1\)</span>이면 <span class="math inline">\(Y_i(1)\)</span>, <span class="math inline">\(D_i = 0\)</span>이면 <span class="math inline">\(Y_i(0)\)</span>)를 대입한 뒤, 참여 집단의 미관찰 반사실 평균 <span class="math inline">\(E[Y_i(0) \mid D_i = 1]\)</span>을 한 번 <strong>빼고</strong> 한 번 더해 줍니다.</p>
+<p>이 단순 차이가 왜 우리를 속이는지 보려면 두 집단 사이에 징검다리를 하나 놓아 보면 됩니다. 관찰 점수(<span class="math inline">\(D_i = 1\)</span>이면 <span class="math inline">\(Y_i(1)\)</span>, <span class="math inline">\(D_i = 0\)</span>이면 <span class="math inline">\(Y_i(0)\)</span>)를 대입한 뒤, 참여 집단이 튜터링을 안 받았더라면 얻었을 반사실 평균 <span class="math inline">\(E[Y_i(0) \mid D_i = 1]\)</span>을 한 번 <strong>빼고</strong> 한 번 더해 줍니다. 같은 값을 빼고 더하면 전체 크기(<span class="math inline">\(75 - 85 = (75 - 67) + (67 - 85)\)</span>)는 변하지 않지만, 겉보기 10점 격차가 참여자의 실제 상승분과 원래 출발선 차이 두 조각으로 깔끔하게 갈라집니다.</p>
 <p><span class="math display">\[
 \begin{aligned}
 E[Y_i \mid D_i = 1] - E[Y_i \mid D_i = 0]
@@ -707,7 +707,7 @@ P(D_i = 1 \mid Z_i) &amp;= \text{logit}^{-1}(-0.2 - 1.6 Z_i) &amp;&amp; \text{(�
 <li><strong>사전 학습 준비도 (<span class="math inline">\(Z_i \sim \mathcal{N}(0, 1)\)</span>):</strong> 여기서 <span class="math inline">\(\sim\)</span>은 “다음 분포에서 무작위로 추출된다”는 기호이고, <span class="math inline">\(\mathcal{N}(0, 1)\)</span>은 평균이 0이고 분산과 표준편차가 모두 1인 표준정규분포를 뜻합니다. 즉 학생마다 종 모양 분포를 따르는 표준화된 사전 준비도를 부여하며, <span class="math inline">\(0\)</span>이 학급 평균이고 음수는 평균보다 기초가 부족한 학생, 양수는 준비도가 높은 학생을 의미합니다.</li>
 <li>미참여 시 잠재 점수 (<span class="math inline">\(Y_i(0) = 74 + 10 Z_i + \varepsilon_i\)</span>): 세 요소가 합쳐져 튜터링 없이 받을 점수를 결정합니다. <span class="math inline">\(74\)</span>는 평균 준비도 학생의 기본 점수, <span class="math inline">\(10 Z_i\)</span>는 사전 준비도에 따른 점수 격차(1표준편차당 10점), <span class="math inline">\(\varepsilon_i \sim \mathcal{N}(0, 5^2)\)</span>는 평균 0·분산 25·표준편차 5인 정규분포에서 뽑은 값으로 시험 당일 컨디션이나 운처럼 사전 준비도로 설명되지 않는 개인별 변동입니다.</li>
 <li><strong>참여 시 잠재 점수 (<span class="math inline">\(Y_i(1) = Y_i(0) + 8\)</span>):</strong> 상수 <span class="math inline">\(+8\)</span>은 학생 개인의 기저 점수 위에 튜터링이 균일하게 더해 주는 참 인과효과입니다.</li>
-<li>튜터링 참여 확률 (<span class="math inline">\(P(D_i = 1 \mid Z_i) = \text{logit}^{-1}(-0.2 - 1.6 Z_i)\)</span>): <span class="math inline">\(\text{logit}^{-1}(\cdot)\)</span>은 선형 지수를 0~100% 사이의 확률로 변환하는 로지스틱 함수입니다. <span class="math inline">\(-1.6 Z_i\)</span> 항이 음의 자기선택을 만들어 내며, 사전 준비도가 1표준편차 낮은 학생(<span class="math inline">\(Z_i = -1\)</span>)은 약 80%가 참여하는 반면 높은 학생(<span class="math inline">\(Z_i = +1\)</span>)은 약 14%만 참여합니다.</li>
+<li>튜터링 참여 확률 (<span class="math inline">\(P(D_i = 1 \mid Z_i) = \text{logit}^{-1}(-0.2 - 1.6 Z_i)\)</span>): <span class="math inline">\(\text{logit}^{-1}(\cdot)\)</span>은 선형 지수를 0~100% 사이의 확률로 변환하는 로지스틱 함수입니다. <span class="math inline">\(Z_i\)</span>에 음수(<span class="math inline">\(-1.6\)</span>)를 곱하므로 준비도가 낮을수록 괄호 안 값이 오히려 커져 참여 확률이 올라갑니다. 예를 들어 준비도가 1표준편차 낮은 학생(<span class="math inline">\(Z_i = -1\)</span>)은 <span class="math inline">\(-0.2 + 1.6 = +1.4\)</span>가 되어 약 80%가 참여하는 반면, 높은 학생(<span class="math inline">\(Z_i = +1\)</span>)은 <span class="math inline">\(-0.2 - 1.6 = -1.8\)</span>이 되어 약 14%만 참여합니다.</li>
 </ul>
 <div class="cell">
 <details class="code-fold">

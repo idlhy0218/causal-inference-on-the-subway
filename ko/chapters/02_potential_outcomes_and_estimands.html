@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -495,7 +495,7 @@ window.Quarto = {
 <li><strong><span class="math inline">\((1 - \pi) \cdot \text{ATU}\)</span> (미참여 집단의 몫):</strong> 참여하지 않은 학생 비율(<span class="math inline">\(1 - \pi = P(D_i = 0)\)</span>)에 그 학생들이 참여했을 때 얻을 잠재 평균 상승폭(ATU)을 반영한 값입니다.</li>
 </ul>
 <p><a href="#fig-estimands-diagram" class="quarto-xref">그림&nbsp;<span>2.1</span></a> 에서 참여한 여섯 명의 효과를 더하면 66점이고 미참여한 여섯 명의 효과를 더하면 30점입니다. 가중평균은 <span class="math inline">\(0.5(11)+0.5(5)=8\)</span>점입니다. 이제 S06이 추가로 신청하면 어떤 평균이 달라질까요?</p>
-<p>S06의 효과는 12점입니다. 참여자 일곱 명의 ATT는 <span class="math inline">\(78/7 \approx 11.14\)</span>점, 미참여자 다섯 명의 ATU는 <span class="math inline">\(18/5=3.6\)</span>점입니다. 열두 명의 잠재적 결과는 그대로이므로 <strong>ATE는 여전히 8점</strong>입니다. 두 집단의 효과를 합치면 <span class="math inline">\((78+18)/12=8\)</span>점이 됩니다.</p>
+<p>S06의 효과는 12점입니다. S06이 참여 집단으로 옮겨 가면 참여자 합계는 <span class="math inline">\(66 + 12 = 78\)</span>점, 미참여자 합계는 <span class="math inline">\(30 - 12 = 18\)</span>점이 됩니다. 기존 참여자 평균(11점)보다 효과가 큰 학생이 들어와 ATT는 <span class="math inline">\(78/7 \approx 11.14\)</span>점으로 오르고, 미참여자 가운데 효과가 가장 컸던 학생이 빠져나가 ATU는 <span class="math inline">\(18/5 = 3.6\)</span>점으로 크게 내려갑니다. 그러나 열두 명 전체의 효과 합계(<span class="math inline">\(78 + 18 = 96\)</span>점)는 그대로이므로 <strong>ATE는 여전히 <span class="math inline">\(96/12 = 8\)</span>점</strong>입니다.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -555,7 +555,7 @@ E[Y_i \mid D_i = 1] - E[Y_i \mid D_i = 0]
 <ul>
 <li><strong>참 ATE</strong>는 학급 전체 평균 점수 상승분입니다.</li>
 <li><strong>기저 선택편향</strong>은 튜터링이 <em>없었을 때</em>(<span class="math inline">\(Y_i(0)\)</span>) 두 집단 사이에 원래 존재했던 점수 차이입니다.</li>
-<li><strong>평균 효과의 차이</strong>가 만드는 항은 <span class="math inline">\((1-\pi)(\text{ATT}-\text{ATU})\)</span>입니다. 참여자의 평균 효과가 더 크면 양수, 작으면 음수입니다. 두 집단의 평균 효과가 같으면 이질적 처치효과(HTE)에 따른 편향은 없습니다.</li>
+<li><strong>평균 효과의 차이</strong>가 만드는 항은 <span class="math inline">\((1-\pi)(\text{ATT}-\text{ATU})\)</span>입니다. 왜 참여 비율 <span class="math inline">\(\pi\)</span>가 아니라 미참여 비율 <span class="math inline">\((1-\pi)\)</span>가 곱해질까요? 1장에서 보았듯 단순 차이는 원래 참여자만의 효과(ATT)에 기저 편향이 더해진 값입니다. 이 ATT가 학급 전체 평균(ATE)에서 벗어나는 크기는 참여에서 빠져 있는 미참여자 비중(<span class="math inline">\(1-\pi\)</span>)과 두 집단의 효과 격차(<span class="math inline">\(\text{ATT}-\text{ATU}\)</span>)의 곱으로 결정됩니다. 수강생 대부분이 이미 참여했다면(<span class="math inline">\(1-\pi \approx 0\)</span>) 참여자 평균이 곧 전체 평균에 가까워져 이 편향도 거의 사라지며, 두 집단의 평균 효과가 같아도 0이 됩니다.</li>
 </ul>
 <p><a href="#fig-two-biases-diagram" class="quarto-xref">그림&nbsp;<span>2.2</span></a> 에서 기저 점수만 다르면 어느 비교가 달라질까요? 상승폭만 다른 경우도 살펴보세요.</p>
 <div class="cell">

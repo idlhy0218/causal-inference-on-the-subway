@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -495,7 +495,7 @@ Figure&nbsp;2.1: The same 12 students appear in each panel. Filled dots count to
 <li><span class="math inline">\((1 - \pi) \cdot \text{ATU}\)</span> (the non-enrollees’ share): The remaining untutored fraction (<span class="math inline">\(1 - \pi = P(D_i = 0)\)</span>) weighted by what they <em>would</em> gain if tutored (ATU).</li>
 </ul>
 <p>In <a href="#fig-estimands-diagram" class="quarto-xref">Figure&nbsp;<span>2.1</span></a>, the six participants gain 66 points in total and the other six would gain 30. The weighted average is <span class="math inline">\(0.5(11)+0.5(5)=8\)</span> points. Suppose S06 joins. Before calculating, predict which averages will change.</p>
-<p>S06 gains 12 points. The ATT becomes <span class="math inline">\(78/7 \approx 11.14\)</span> and the ATU becomes <span class="math inline">\(18/5 = 3.6\)</span>. The same twelve students still have the same potential outcomes. Their <strong>ATE stays at 8 points</strong>, since <span class="math inline">\((78+18)/12=8\)</span>.</p>
+<p>S06 gains 12 points. Moving S06 into the tutored group raises the participants’ total to <span class="math inline">\(66 + 12 = 78\)</span> points and lowers the nonparticipants’ total to <span class="math inline">\(30 - 12 = 18\)</span> points. Because 12 points exceeds the earlier participant mean of 11, the ATT rises to <span class="math inline">\(78/7 \approx 11.14\)</span>; because the largest nonparticipant gain leaves that group, the ATU drops sharply to <span class="math inline">\(18/5 = 3.6\)</span>. Yet the total across all twelve students remains <span class="math inline">\(78 + 18 = 96\)</span> points, so the <strong>ATE stays at <span class="math inline">\(96/12 = 8\)</span> points</strong>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -555,7 +555,7 @@ E[Y_i \mid D_i = 1] - E[Y_i \mid D_i = 0]
 <ul>
 <li><strong>True ATE</strong> is the average tutoring gain across the whole class.</li>
 <li><strong>Baseline selection bias</strong> is the gap in what tutored and untutored students <em>would have scored without tutoring</em> (<span class="math inline">\(Y_i(0)\)</span>).</li>
-<li>The <strong>difference in average gains</strong> contributes <span class="math inline">\((1-\pi)(\text{ATT}-\text{ATU})\)</span>. This term is positive when participants gain more on average, negative when they gain less and zero when the two averages coincide.</li>
+<li>The <strong>difference in average gains</strong> contributes <span class="math inline">\((1-\pi)(\text{ATT}-\text{ATU})\)</span>. Why multiply by the untreated share <span class="math inline">\((1-\pi)\)</span> rather than the treated share <span class="math inline">\(\pi\)</span>? As Chapter 1 showed, the raw gap equals the participants’ average gain (ATT) plus baseline selection bias. How far ATT departs from the class-wide ATE depends on the untreated share left out of tutoring (<span class="math inline">\(1-\pi\)</span>) times how differently those two groups respond (<span class="math inline">\(\text{ATT}-\text{ATU}\)</span>). When nearly everyone enrolls (<span class="math inline">\(1-\pi \approx 0\)</span>), participants are nearly the whole class so this bias almost vanishes; it is also zero whenever both groups share the same average gain.</li>
 </ul>
 <p>In <a href="#fig-two-biases-diagram" class="quarto-xref">Figure&nbsp;<span>2.2</span></a>, which comparison changes when only the baseline scores differ? Which changes when only the gains differ?</p>
 <div class="cell">

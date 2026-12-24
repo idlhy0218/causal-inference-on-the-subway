@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -360,7 +360,7 @@ window.Quarto = {
 <ul>
 <li><p><strong>Synthetic score <span class="math inline">\(\widehat Y_{1t}^{\text{SC}}\)</span>.</strong> In the first line, <span class="math inline">\(Y_{jt}\)</span> is donor <span class="math inline">\(j\)</span>’s score in year <span class="math inline">\(t\)</span> and <span class="math inline">\(w_j\)</span> is its share. The sum <span class="math inline">\(\sum_{j=2}^{J+1}\)</span> adds up the contributions of all donors, leaving out Metro Central.</p></li>
 <li><p><strong>Weight constraints.</strong> Nonnegative weights that sum to one form a <strong>convex combination</strong>. With 60% on A, 30% on B and 10% on C, the synthetic score in each year lies between the lowest and highest donor scores.</p></li>
-<li><p><strong>Choosing weights.</strong> The <span class="math inline">\(\arg\min\)</span> selects the weights that minimize the sum of squared gaps between observed and synthetic scores over the <span class="math inline">\(T_0\)</span> pre-policy years. No post-policy scores enter this calculation.</p></li>
+<li><p><strong>Choosing weights.</strong> The <span class="math inline">\(\arg\min\)</span> selects the weights that minimize the sum of squared gaps between observed and synthetic scores over the <span class="math inline">\(T_0\)</span> pre-policy years. Squaring keeps positive and negative errors from canceling and penalizes larger mismatches more heavily; no post-policy scores enter this calculation.</p></li>
 <li><p><strong>Post-policy gap.</strong> Keep the weights <span class="math inline">\(\widehat{\mathbf{w}}\)</span> from the pre-policy years. In each year after adoption (<span class="math inline">\(t&gt;T_0\)</span>), subtract the synthetic score from Metro Central’s observed score to estimate that year’s effect, <span class="math inline">\(\widehat\tau_{1t}=Y_{1t}-\widehat Y_{1t}^{\text{SC}}\)</span>.</p></li>
 </ul>
 <p>Why keep the weights fixed? Suppose the ban raises Metro Central’s score. If we try to match that higher score by giving more weight to high-scoring donors, the synthetic score rises too. We would erase part of the very gain we want to measure.</p>
@@ -450,7 +450,7 @@ Table&nbsp;11.1: Four-region hand calculation comparing convex synthetic weights
 <ul>
 <li><strong>Synthetic Metro’s pre-ban match:</strong> <span class="math inline">\(0.6(70) + 0.3(68) + 0.1(66) = 69.0\)</span> in Year 1, <span class="math inline">\(71.0\)</span> in Year 2, and <span class="math inline">\(73.0\)</span> in Year 3—matching both Metro Central’s level and +2.0-point slope with zero error.</li>
 <li><strong>SCM estimate:</strong> Projecting forward gives <span class="math inline">\(0.6(77.5) + 0.3(72.5) + 0.1(67.5) = \mathbf{75.0}\)</span> points, so the policy gain is <span class="math inline">\(79.0 - 75.0 = \mathbf{+4.0\text{ points}}\)</span>.</li>
-<li><strong>Equal-weight DiD.</strong> Relative to year 3, Metro Central gains 6 points and the three donors gain 1.5 on average. The estimate is <span class="math inline">\(6-1.5=4.5\)</span> points. Using all three pre-ban years, as in the simulation below, gives baseline means of 71 for Metro Central and 69.5 for the donors. The estimate becomes <span class="math inline">\((79-71)-(72.5-69.5)=5\)</span> points.</li>
+<li><strong>Equal-weight DiD.</strong> Relative to year 3, Metro Central gains 6 points (<span class="math inline">\(79-73\)</span>) while the three donors average a 1.5-point gain (<span class="math inline">\(72.5-71\)</span>), giving <span class="math inline">\(6-1.5=4.5\)</span> points. Because Metro Central’s natural trend (+2.0 points/year) outpaces the equal-weight donor mean (+1.5 points/year) by 0.5 points/year, one year of trend gap adds +0.5 points of bias. Using all three pre-ban years as the baseline (averaging <span class="math inline">\((69+71+73)/3=71\)</span> for Metro Central and <span class="math inline">\((68+69.5+71)/3=69.5\)</span> for the donors) spans two years from the year-2 midpoint to year 4, doubling the trend bias to +1.0 point so <span class="math inline">\((79-71)-(72.5-69.5)=8-3=5.0\)</span> points.</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -482,7 +482,7 @@ Y_{1t}(1) &amp;= Y_{1t}(0) + \tau_t \qquad (t \in \{2024, \dots, 2027\},\ \tau_t
 <li><p><strong>Regional sensitivities <span class="math inline">\(\gamma_{i1},\gamma_{i2}\)</span>.</strong> The same trend affects regions differently. For example, a one-unit increase in <span class="math inline">\(f_{1t}\)</span> raises Metro Central’s score by <span class="math inline">\(\gamma_{11}=1.6\)</span> points, holding other terms fixed.</p></li>
 <li><p><strong>Noise and policy effects.</strong> The error <span class="math inline">\(\varepsilon_{it}\)</span> is a normal draw for each region and year with mean zero and standard deviation 0.30 points. In the second line, <span class="math inline">\(\tau_t\)</span> is the gain from the ban in Metro Central. Annual gains of 1.5, 2.5, 3.5 and 4.5 points starting in 2024 average 3 points.</p></li>
 </ul>
-<p>Why match several years of scores? Two regions can score equally well one year and respond quite differently to a curriculum change the next. A mix of regions that tracked Metro Central through several such changes gives us a basis for predicting how it would respond to the next one.</p>
+<p>Standard DiD in Chapters 8 and 9 assumes that shared time shocks affect every region equally, whereas here each region carries a different sensitivity <span class="math inline">\(\gamma_i\)</span> so equal-weight averages fail. Matching Metro Central’s trajectory over several pre-ban years chooses donor weights whose weighted average sensitivities match Metro Central’s, canceling differential exposure to those unobserved factors going forward.</p>
 <p>Use the eight pre-ban years to find the weights that minimize the sum of squared gaps. Then compare equal-weight DiD with SCM in <a href="#fig-scm-paths" class="quarto-xref">Figure&nbsp;<span>11.1</span></a> and <a href="#fig-scm-weights" class="quarto-xref">Figure&nbsp;<span>11.2</span></a>.</p>
 <div class="cell">
 <details class="code-fold">
@@ -688,7 +688,7 @@ Figure&nbsp;11.2: Composition of the synthetic control. A shows the largest weig
 </div>
 </div>
 </div>
-<p>In panel A of <a href="#fig-scm-weights" class="quarto-xref">Figure&nbsp;<span>11.2</span></a>, donor 1 carries 44.3% of the weight. Holding the weights and other scores fixed, a one-point rise in that region raises the synthetic score by 0.44 points.</p>
+<p>In panel A of <a href="#fig-scm-weights" class="quarto-xref">Figure&nbsp;<span>11.2</span></a>, donor 1 carries 44.3% of the weight. Holding the weights and other scores fixed, a one-point rise in that region raises the synthetic score by 0.44 points. In panel B, imagine stretching a rubber band around all donor points; the resulting polygon is the convex hull, and nonnegative weights summing to one can only reach points inside or on that boundary.</p>
 </section>
 <section id="how-unusual-is-the-gap-in-the-one-adopting-region" class="level2" data-number="11.3">
 <h2 data-number="11.3" class="anchored" data-anchor-id="how-unusual-is-the-gap-in-the-one-adopting-region"><span class="header-section-number">11.3</span> How unusual is the gap in the one adopting region?</h2>
@@ -837,7 +837,7 @@ Figure&nbsp;11.4: In-time placebo using only pre-ban data from 2016 to 2023. The
 <h2 data-number="11.4" class="anchored" data-anchor-id="synthetic-did-when-baseline-scores-differ"><span class="header-section-number">11.4</span> Synthetic DiD when baseline scores differ</h2>
 <p>What if Metro Central consistently scored above every donor before the ban? Nonnegative weights summing to one cannot produce a score higher than the highest donor score. The post-policy gap may then include a difference that predates the policy.</p>
 <p><strong>Synthetic difference-in-differences (SDID)</strong> assigns weights to both regions and time periods. Fixed effects account for stable differences across regions and changes common to a given year (Arkhangelsky et al., 2021).</p>
-<p>In <a href="#tbl-scm-hand" class="quarto-xref">Table&nbsp;<span>11.1</span></a>, add 8 points to Metro Central’s score every year. Keeping the weights on A, B and C fixed, the gap between Metro Central and its synthetic control is now 8 points before the ban and 12 afterward. Subtracting the initial gap gives the same estimate as before, <span class="math inline">\(12-8=4\)</span> points. SDID uses this same idea of measuring the change in a weighted gap.</p>
+<p>In <a href="#tbl-scm-hand" class="quarto-xref">Table&nbsp;<span>11.1</span></a>, add 8 points to Metro Central’s score every year. Keeping the weights on A, B and C fixed, the gap between Metro Central and its synthetic control is now 8 points before the ban and 12 points afterward (the 8-point baseline gap plus the 4-point policy effect). Pure SCM cannot remove that 8-point level shift under convex weights and overstates the effect as 12 points, whereas SDID uses unit fixed effects to subtract the pre-existing 8-point gap and recover <span class="math inline">\(12-8=4\)</span> points.</p>
 <p><span class="math display">\[(\widehat\tau^{\text{SDID}}, \hat\mu, \hat\alpha, \hat\beta) = \arg\min_{\tau, \mu, \alpha, \beta} \sum_{i=1}^{N}\sum_{t=1}^{T} \big(Y_{it} - \mu - \alpha_i - \beta_t - \tau\,D_{it}\big)^2\,\widehat\omega_i\,\widehat\lambda_t\]</span></p>
 <p>Consider Metro Central’s score in 2024.</p>
 <ul>

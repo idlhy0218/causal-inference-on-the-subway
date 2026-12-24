@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -444,8 +444,8 @@ window.Quarto = {
 </div>
 <p>같은 표에서 구간 평균을 비교할 때와 기준선에서 예측값을 비교할 때의 차이를 확인해 봅시다.</p>
 <ul>
-<li><strong>구간 평균 비교</strong>. 기준선 위 세 구간의 평균은 75.35점, 아래 세 구간의 평균은 66.65점입니다. 차이 8.70점에는 입학시험 점수가 평균 3점 높은 데 따른 차이 <span class="math inline">\(3\times0.9=2.7\)</span>점이 포함됩니다.</li>
-<li><strong>기준선에서 비교</strong>. 양쪽 직선을 각각 80점까지 연장하면 왼쪽 예측값은 68점, 오른쪽은 74점입니다. 같은 입학시험 점수에서 비교한 차이는 <span class="math inline">\(74-68=6\)</span>점입니다.</li>
+<li><strong>구간 평균 비교</strong>. 기준선 위 세 구간의 성취도 평균은 75.35점, 아래 세 구간의 평균은 66.65점입니다. 위 세 구간의 평균 입학시험 점수(81.5점)가 아래 세 구간(78.5점)보다 3점 높으므로, 차이 8.70점에는 시험 점수 차이만으로 생긴 <span class="math inline">\(3\times0.9=2.7\)</span>점이 섞여 있습니다.</li>
+<li><strong>기준선에서 비교</strong>. 79.5점 구간은 기준선 80점보다 0.5점 낮으므로 80점까지 올라가며 기울기 <span class="math inline">\(0.9\times0.5=0.45\)</span>점을 더해 <span class="math inline">\(67.55+0.45=68.0\)</span>점을 얻습니다. 반대로 80.5점 구간은 기준선보다 0.5점 높으므로 80점까지 내려오며 <span class="math inline">\(0.45\)</span>점을 빼 <span class="math inline">\(74.45-0.45=74.0\)</span>점을 얻습니다. 같은 80점에서 비교한 차이는 <span class="math inline">\(74-68=6\)</span>점입니다.</li>
 </ul>
 <p>기준선에 가장 가까운 두 줄만 비교해도 될까요? 79.5점과 80.5점 구간의 성취도 차이는 <span class="math inline">\(74.45-67.55=6.90\)</span>점입니다. 두 구간의 중심이 여전히 1점 떨어져 있어 기울기에 따른 차이 0.90점이 남습니다. 두 직선을 모두 80점까지 연장하는 이유입니다.</p>
 </section>
@@ -456,10 +456,10 @@ window.Quarto = {
 <p><span class="math display">\[Y_i = \alpha + \tau\,D_i + \beta_1\,(X_i - c) + \beta_2\,D_i\,(X_i - c) + \varepsilon_i, \qquad K_h(X_i) = \max\!\left(0,\,1 - \frac{|X_i - c|}{h}\right)\]</span></p>
 <p>입학시험 점수가 79점인 학생과 81점인 학생을 식에 넣어 봅시다.</p>
 <ul>
-<li><p><strong>성취도 <span class="math inline">\(Y_i\)</span>와 수혜 여부 <span class="math inline">\(D_i\)</span></strong>. 79점이면 <span class="math inline">\(D_i=0\)</span>이므로 예측값은 <span class="math inline">\(\alpha-\beta_1\)</span>입니다. 81점이면 <span class="math inline">\(D_i=1\)</span>이므로 <span class="math inline">\(\alpha+\tau+\beta_1+\beta_2\)</span>입니다. <span class="math inline">\(\varepsilon_i\)</span>는 실제 성취도와 회귀선이 예측하는 값의 차이입니다.</p></li>
+<li><p><strong>성취도 <span class="math inline">\(Y_i\)</span>와 수혜 여부 <span class="math inline">\(D_i\)</span></strong>. 79점이면 <span class="math inline">\(D_i=0\)</span>이고 기준선과의 거리 <span class="math inline">\(X_i-80=-1\)</span>이므로 예측값은 <span class="math inline">\(\alpha-\beta_1\)</span>입니다. 81점이면 <span class="math inline">\(D_i=1\)</span>이고 <span class="math inline">\(X_i-80=+1\)</span>이므로 <span class="math inline">\(\alpha+\tau+\beta_1+\beta_2\)</span>입니다. <span class="math inline">\(\varepsilon_i\)</span>는 실제 성취도와 회귀선이 예측하는 값의 차이입니다.</p></li>
 <li><p><strong>시험 점수에서 80을 빼는 이유</strong>. <span class="math inline">\(X_i=c\)</span>이면 기준선과의 거리 <span class="math inline">\(X_i-c\)</span>가 0입니다. 따라서 절편 <span class="math inline">\(\alpha\)</span>는 기준선 왼쪽에서 예측한 성취도(68점)를, 처치 계수 <span class="math inline">\(\tau\)</span>는 양쪽 예측값의 차이(+6점)를 나타냅니다.</p></li>
 <li><p><strong>기준선 양쪽의 기울기</strong>. 상호작용항 <span class="math inline">\(\beta_2 D_i(X_i-c)\)</span>를 넣으면 왼쪽 기울기는 <span class="math inline">\(\beta_1\)</span>, 오른쪽 기울기는 <span class="math inline">\(\beta_1+\beta_2\)</span>가 됩니다. 시험 점수가 1점 높아질 때 평균 성취도가 달라지는 폭이 양쪽에서 달라도 됩니다.</p></li>
-<li><p><strong>삼각 커널 가중치 <span class="math inline">\(K_h(X_i)\)</span></strong>. <span class="math inline">\(|X_i-c|\)</span>는 기준선까지의 거리입니다. 대역폭 <span class="math inline">\(h\)</span>가 4점이면 80점의 가중치는 1, 79점과 81점은 각각 <span class="math inline">\(1-1/4=0.75\)</span>입니다. <span class="math inline">\(\max\)</span>는 둘 중 큰 값을 고르므로 4점 이상 떨어지면 가중치가 0입니다.</p></li>
+<li><p><strong>삼각 커널 가중치 <span class="math inline">\(K_h(X_i)\)</span></strong>. 기준선에서 멀어질수록 곡률 오차가 섞이기 쉬우므로, 80점에 가까운 학생일수록 가장 큰 비중을 주고 멀어질수록 가중치를 직선으로 줄이는 장치입니다. <span class="math inline">\(|X_i-c|\)</span>는 기준선까지의 거리입니다. 대역폭 <span class="math inline">\(h\)</span>가 4점이면 80점의 가중치는 1, 79점과 81점은 각각 <span class="math inline">\(1-1/4=0.75\)</span>입니다. <span class="math inline">\(\max\)</span>는 둘 중 큰 값을 고르므로 4점 이상 떨어지면 가중치가 0입니다.</p></li>
 <li><p><strong>대역폭과 편향·분산의 관계</strong>. 기준선 양쪽 1점 이내로 좁히면 곡선을 직선으로 근사할 때의 오차가 줄어들 수 있지만, 학생 수가 적어 표준오차가 커집니다. 양쪽 15점까지 넓히면 학생 수는 늘지만 곡률 때문에 편향이 커질 수 있습니다. 여기서는 전체 구간에 고차 다항식을 적합하는 대신 국소 선형 회귀를 쓰고, 평균제곱오차(MSE)를 기준으로 대역폭을 선택한 뒤 편향을 보정한 강건 신뢰구간을 구합니다(Gelman &amp; Imbens, 2019; Calonico, Cattaneo &amp; Titiunik, 2014).</p></li>
 </ul>
 <section id="신입생-4000명의-자료로-대역폭-비교하기" class="level3" data-number="12.2.1">

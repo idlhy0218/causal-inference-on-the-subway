@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -634,7 +634,7 @@ w_i^{\text{ATE}} =
 \dfrac{1}{1 - e(X_i)} &amp; \text{if } D_i = 0 \quad \text{(nonattendee)}
 \end{cases}
 \]</span></p>
-<p>How many people does each college attendee represent in two groups with different attendance rates?</p>
+<p>Why multiply by the reciprocal of the probability? If only one in five students (20%) from a given background attends college, that single attendee must stand in for five students from their original group (weight <span class="math inline">\(1/0.20=5\)</span>) so the weighted college arm restores the original background mix. Conversely, when four in five (80%) attend, each attendee stands in for 1.25 students (weight <span class="math inline">\(1/0.80=1.25\)</span>). Nonattendees likewise receive the inverse of their nonattendance probability <span class="math inline">\(1-e(X)\)</span> to reconstruct the same full-group count. Check both groups directly:</p>
 <ul>
 <li><strong>20% attendance.</strong> Of 100 students from low-income families, 20 attend college. Each receives a weight of <span class="math inline">\(1/0.20=5\)</span>, so their weights sum to <span class="math inline">\(20\times5=100\)</span>.</li>
 <li><strong>80% attendance.</strong> Of 100 students from high-income families, 80 attend college. Each receives a smaller weight of <span class="math inline">\(1/0.80=1.25\)</span>, giving the same sum of <span class="math inline">\(80\times1.25=100\)</span>.</li>

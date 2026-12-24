@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4ec28242ac0c8f3bbb9f12a52d179cf3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -709,7 +709,7 @@ Table&nbsp;7.2: Exact 100-applicant accounting showing why the reduced-form offe
 Y_i &amp;= \widehat c + \widehat\beta\,\widehat D_i + \widehat v_i.
 \end{aligned}
 \]</span></p>
-<p>First predict enrollment from the draw. Then use those predictions to explain differences in lifespan. The equations show the case with one instrument and no other covariates. Hats denote sample estimates.</p>
+<p>Actual enrollment <span class="math inline">\(D_i\)</span> mixes in unobserved health risk <span class="math inline">\(U_i\)</span>, but stage 1 predicts enrollment <span class="math inline">\(\widehat D_i\)</span> using only the random lottery <span class="math inline">\(Z_i\)</span>, filtering out health differences so only lottery-driven variation remains. Stage 2 then uses those clean predictions to explain differences in lifespan. The equations show the case with one instrument and no other covariates. Hats denote sample estimates.</p>
 <ul>
 <li><strong>Stage 1.</strong> Regress enrollment <span class="math inline">\(D_i\)</span> on the offer <span class="math inline">\(Z_i\)</span>. The intercept <span class="math inline">\(\widehat a\)</span> is the enrollment rate among losers, 0.20. The slope <span class="math inline">\(\widehat b\)</span> is the enrollment gap, 0.45. The fitted probabilities <span class="math inline">\(\widehat D_i\)</span> are 0.20 for losers and 0.65 for winners.</li>
 <li><strong>Stage 2.</strong> Regress lifespan <span class="math inline">\(Y_i\)</span> on <span class="math inline">\(\widehat D_i\)</span>, with intercept <span class="math inline">\(\widehat c\)</span> and residual <span class="math inline">\(\widehat v_i\)</span>. The slope <span class="math inline">\(\widehat\beta\)</span> connecting <span class="math inline">\((0.20,76.00)\)</span> and <span class="math inline">\((0.65,77.35)\)</span> is <span class="math inline">\(1.35/0.45=3\)</span> years, exactly the Wald estimate.</li>
@@ -733,9 +733,9 @@ Y_i(1) &amp;= Y_i(0) + 2 + 3\,\mathbb{1}(0.20 \le U_i &lt; 0.65).
 </ul>
 <p>Plug three concrete applicants into these rules (setting noise <span class="math inline">\(\varepsilon_i = 0\)</span>):</p>
 <ul>
-<li><strong>Always-taker (<span class="math inline">\(U_i=0.10\)</span>).</strong> Lifespan would be 79.2 years without college and 81.2 with it. This student enrolls either way, so we observe 81.2 years regardless of the draw.</li>
-<li><strong>Complier (<span class="math inline">\(U_i=0.40\)</span>).</strong> Without an offer this student skips college and lives 76.8 years. With an offer the student enrolls and lives 81.8 years, a gain of five years.</li>
-<li><strong>Never-taker (<span class="math inline">\(U_i=0.80\)</span>).</strong> Lifespan would be 73.6 years without college and 75.6 with it. This student never enrolls, so we observe 73.6 years under either assignment.</li>
+<li><strong>Always-taker (<span class="math inline">\(U_i=0.10\)</span>).</strong> Lifespan would be <span class="math inline">\(80-8(0.10)=79.2\)</span> years without college and 81.2 with it (+2 years). This student enrolls either way, so we observe 81.2 years regardless of the draw.</li>
+<li><strong>Complier (<span class="math inline">\(U_i=0.40\)</span>).</strong> Without an offer this student skips college and lives <span class="math inline">\(80-8(0.40)=76.8\)</span> years. With an offer the student enrolls and lives 81.8 years, a gain of <span class="math inline">\(+2+3=+5\)</span> years.</li>
+<li><strong>Never-taker (<span class="math inline">\(U_i=0.80\)</span>).</strong> Lifespan would be <span class="math inline">\(80-8(0.80)=73.6\)</span> years without college and 75.6 with it (+2 years). This student never enrolls, so we observe 73.6 years under either assignment.</li>
 </ul>
 <p>In the population, the 45% who comply gain five years each. The remaining 55% would gain two years each, so the overall average is <span class="math inline">\(0.45\times5+0.55\times2=3.35\)</span> years. Should the Wald estimate be closer to the <strong>five years</strong> for compliers or the <strong>3.35 years</strong> for all applicants?</p>
 <div class="cell">
@@ -976,7 +976,7 @@ Figure&nbsp;7.3: The red arrow shows a direct effect of winning on lifespan. Thi
 </div>
 <p>How much does the Wald estimate change if every winner gains <span class="math inline">\(0.45\)</span> years regardless of enrollment? The gap in average lifespan rises to <span class="math inline">\(1.80\)</span> years, combining the <span class="math inline">\(1.35\)</span> years attributable to higher enrollment with the <span class="math inline">\(0.45\)</span>-year direct effect. The enrollment gap <span class="math inline">\(\Delta_Z D\)</span> stays at <span class="math inline">\(0.45\)</span>. Here <span class="math inline">\(\text{plim}\)</span> denotes the <strong>probability limit</strong>, the value the estimator approaches in probability as the sample grows.</p>
 <p><span class="math display">\[\text{plim}\;\hat{\beta}_{\text{IV}} = \frac{1.35 + h}{0.45} = \text{LATE} + \frac{h}{\Delta_Z D} = 3.0 + \frac{0.45}{0.45} = 4.0\text{ years}\]</span></p>
-<p>Attributing the direct benefit for all winners to enrollment among compliers adds a bias of <span class="math inline">\(h/\Delta_Z D\)</span>. Here it is <span class="math inline">\(0.45/0.45=1\)</span> year. A larger sample does not remove that bias.</p>
+<p>Why does a <span class="math inline">\(0.45\)</span>-year direct effect create a full <span class="math inline">\(1\)</span>-year bias? Because all 100% of lottery winners receive that direct benefit, yet the Wald ratio divides the entire lifespan gap by the 45% compliers (<span class="math inline">\(\Delta_Z D = 0.45\)</span>). Piling everyone’s direct gain onto compliers amplifies the bias to <span class="math inline">\(h/\Delta_Z D = 0.45/0.45 = 1\)</span> year (more than double), and a larger sample does not remove it.</p>
 <p>Let us test both traps in R, holding the true attendance effect fixed at <strong>+3.0 years</strong> so changing compliance thresholds never shifts the target (<a href="#fig-iv-strength" class="quarto-xref">Figure&nbsp;<span>7.4</span></a>, <a href="#tbl-iv-weak" class="quarto-xref">Table&nbsp;<span>7.4</span></a>, <a href="#fig-iv-exclusion" class="quarto-xref">Figure&nbsp;<span>7.5</span></a>).</p>
 <div class="cell">
 <details class="code-fold">
