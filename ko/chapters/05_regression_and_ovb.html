@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-f85753f8123cab1db682b0a03b96a341.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -456,7 +456,7 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 <li><strong><span class="math inline">\(3.0\,X_{1i} + 3.5\,X_{2i}\)</span> (두 교란변수의 직접 이득):</strong> 가정 SES가 1표준편차 높을수록 3.0년, 유년기 건강이 1표준편차 좋을수록 3.5년씩 수명이 늘어납니다.</li>
 <li><strong><span class="math inline">\(\varepsilon_i \sim \mathcal{N}(0, 6^2)\)</span> (생애 개인 변동):</strong> 평균 0·표준편차 6년인 정규분포 오차로, 사전 배경으로 설명되지 않는 개인별 수명 차이입니다.</li>
 </ul>
-<p>진학 확률은 <span class="math inline">\(P(D_i=1\mid X_i)=\operatorname{logit}^{-1}(0.9X_{1i}+1.0X_{2i})\)</span>로 둡니다. 두 양수 계수(<span class="math inline">\(0.9\)</span>와 <span class="math inline">\(1.0\)</span>) 때문에 가정 형편이 넉넉하고 유년기에 건강할수록 대학 진학 확률도 함께 높아집니다. 두 특성이 모두 평균보다 1표준편차 높은 학생은 진학 확률이 약 87%이고, 대학에 가지 않아도 기대 수명이 <span class="math inline">\(76+3+3.5=82.5\)</span>년입니다. 가정 형편만 통제하면 어떤 차이가 남을까요(<a href="#fig-ovb-anatomy" class="quarto-xref">그림&nbsp;<span>5.1</span></a>)?</p>
+<p>진학 확률은 <span class="math inline">\(P(D_i=1\mid X_i)=\operatorname{logit}^{-1}(0.9X_{1i}+1.0X_{2i})\)</span>로 둡니다. 두 양수 계수(<span class="math inline">\(0.9\)</span>와 <span class="math inline">\(1.0\)</span>) 때문에 가정 형편이 넉넉하고 유년기에 건강할수록 대학 진학 확률도 함께 높아집니다. 두 특성이 모두 평균보다 1표준편차 높은 학생은 진학 확률이 약 87%이고, 대학에 가지 않아도 기대 수명이 <span class="math inline">\(76+3+3.5=82.5\)</span>년입니다. <a href="#fig-ovb-confounding" class="quarto-xref">그림&nbsp;<span>5.1</span></a> 은 유년기 건강에 따른 두 집단의 수명 분포를 보여 주고, <a href="#fig-ovb-anatomy" class="quarto-xref">그림&nbsp;<span>5.2</span></a> 는 가정 형편만 통제하거나 두 교란변수를 모두 빠뜨렸을 때 편향이 어떻게 분해되는지 보여 줍니다.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
@@ -546,64 +546,82 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">ends =</span> <span class="st">"both"</span>, <span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.16</span>, <span class="st">"cm"</span>)),</span>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">1.0</span>) <span class="sc">+</span></span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.18</span>, <span class="at">y =</span> <span class="fu">mean</span>(at_zero), <span class="at">label =</span> <span class="st">"건강 통제 후 격차</span><span class="sc">\n</span><span class="st">(SES는 아직 미통제)"</span>,</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.75</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade,</span>
 <span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.05</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
 <span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"비진학 (D = 0)"</span> <span class="ot">=</span> col_indigo, <span class="st">"대학 진학 (D = 1)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
 <span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"비진학 (D = 0)"</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">"대학 진학 (D = 1)"</span> <span class="ot">=</span> <span class="dv">17</span>)) <span class="sc">+</span></span>
 <span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. 유년기 건강에 따른 교란 구조"</span>,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"유년기 건강에 따른 교란 구조"</span>,</span>
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"진학 집단에서 유년기 건강 지수가 더 높음"</span>,</span>
 <span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"유년기 건강 (표준화 X2)"</span>,</span>
 <span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"수명 (년)"</span></span>
 <span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
 <span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>decomp_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">Part =</span> <span class="fu">factor</span>(</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">"긴 모형 OLS</span><span class="sc">\n</span><span class="st">(+SES, +건강)"</span>, <span class="st">"SES OVB</span><span class="sc">\n</span><span class="st">(γ1·δ1)"</span>, <span class="st">"건강 OVB</span><span class="sc">\n</span><span class="st">(γ2·δ2)"</span>,</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>      <span class="st">"부분 통제</span><span class="sc">\n</span><span class="st">(+SES만)"</span>, <span class="st">"짧은 모형</span><span class="sc">\n</span><span class="st">(통제 없음)"</span>),</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"긴 모형 OLS</span><span class="sc">\n</span><span class="st">(+SES, +건강)"</span>, <span class="st">"SES OVB</span><span class="sc">\n</span><span class="st">(γ1·δ1)"</span>, <span class="st">"건강 OVB</span><span class="sc">\n</span><span class="st">(γ2·δ2)"</span>,</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>               <span class="st">"부분 통제</span><span class="sc">\n</span><span class="st">(+SES만)"</span>, <span class="st">"짧은 모형</span><span class="sc">\n</span><span class="st">(통제 없음)"</span>)</span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  <span class="at">Val =</span> <span class="fu">c</span>(beta_long, ovb_ses, ovb_hlth, <span class="fu">coef</span>(m_partial)[<span class="st">"college"</span>], beta_short),</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="at">Col =</span> <span class="fu">c</span>(col_jade, col_gold, col_gold, col_indigo, col_vermilion)</span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>p_ovb_bar <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(decomp_df, <span class="fu">aes</span>(<span class="at">x =</span> Part, <span class="at">y =</span> Val, <span class="at">fill =</span> Col)) <span class="sc">+</span></span>
-<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">3.0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
-<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.56</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
-<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, Val)), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">1.05</span>,</span>
-<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.0</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
-<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">2.0</span>, <span class="at">y =</span> <span class="fl">4.4</span>, <span class="at">label =</span> <span class="st">"참값 = +3.0년"</span>,</span>
-<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>,</span>
-<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
-<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_identity</span>() <span class="sc">+</span></span>
-<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">8.8</span>)) <span class="sc">+</span></span>
-<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. 정확한 OVB 분해"</span>,</span>
-<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"짧은 모형 = 긴 모형 + SES OVB + 건강 OVB"</span>,</span>
-<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"수명 효과 (년)"</span></span>
-<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
-<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="fl">8.2</span>))</span>
-<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>p_ovb_scatter <span class="sc">+</span> p_ovb_bar <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="fl">1.05</span>, <span class="fl">1.05</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>p_ovb_scatter</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-ovb-anatomy" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-ovb-confounding" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ovb-anatomy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="05_regression_and_ovb_files/figure-html/fig-ovb-anatomy-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="그림&nbsp;5.1: 왼쪽에서 진학자는 평균적으로 유년기 건강이 더 좋다. 오른쪽 황색 두 항의 합은 짧은 모형과 긴 모형의 계수 차이다. 파란 막대는 SES만 통제한 별도 모형이다."><img src="05_regression_and_ovb_files/figure-html/fig-ovb-anatomy-1.png" class="img-fluid figure-img" width="3180"></a>
+<div aria-describedby="fig-ovb-confounding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05_regression_and_ovb_files/figure-html/fig-ovb-confounding-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="그림&nbsp;5.1: 유년기 건강에 따른 대학 진학 집단과 비진학 집단의 수명 분포(N = 2,000명). 진학자는 평균적으로 유년기 건강이 더 좋으며, 두 직선의 간격에는 아직 미통제된 가정 SES의 영향이 남아 있다."><img src="05_regression_and_ovb_files/figure-html/fig-ovb-confounding-1.png" class="img-fluid figure-img" width="2340"></a>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ovb-anatomy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-그림&nbsp;5.1: 왼쪽에서 진학자는 평균적으로 유년기 건강이 더 좋다. 오른쪽 황색 두 항의 합은 짧은 모형과 긴 모형의 계수 차이다. 파란 막대는 SES만 통제한 별도 모형이다.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ovb-confounding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;5.1: 유년기 건강에 따른 대학 진학 집단과 비진학 집단의 수명 분포(N = 2,000명). 진학자는 평균적으로 유년기 건강이 더 좋으며, 두 직선의 간격에는 아직 미통제된 가정 SES의 영향이 남아 있다.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>가정 SES와 유년기 건강에 해당하는 두 항은 각각 1.74년과 2.89년입니다. 두 항을 더하면 짧은 모형과 긴 모형의 계수 차이가 됩니다. 이번에는 두 모형 모두에서 SES를 통제해 봅시다. 건강만 빠뜨렸을 때 진학 계수의 변화는 3.28년입니다. OVB 공식은 같은 표본 안에서 짧은 모형과 긴 모형의 계수 차이를 오차 없이 분해하는 항등식입니다. 반면 긴 모형 자체에도 표본 우연 오차가 조금 남아 있으므로 참효과와의 오차를 잴 때는 설정값 3년과 비교합니다.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>decomp_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Part =</span> <span class="fu">factor</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">"긴 모형 OLS</span><span class="sc">\n</span><span class="st">(+SES, +건강)"</span>, <span class="st">"SES OVB</span><span class="sc">\n</span><span class="st">(γ1·δ1)"</span>, <span class="st">"건강 OVB</span><span class="sc">\n</span><span class="st">(γ2·δ2)"</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      <span class="st">"부분 통제</span><span class="sc">\n</span><span class="st">(+SES만)"</span>, <span class="st">"짧은 모형</span><span class="sc">\n</span><span class="st">(통제 없음)"</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"긴 모형 OLS</span><span class="sc">\n</span><span class="st">(+SES, +건강)"</span>, <span class="st">"SES OVB</span><span class="sc">\n</span><span class="st">(γ1·δ1)"</span>, <span class="st">"건강 OVB</span><span class="sc">\n</span><span class="st">(γ2·δ2)"</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>               <span class="st">"부분 통제</span><span class="sc">\n</span><span class="st">(+SES만)"</span>, <span class="st">"짧은 모형</span><span class="sc">\n</span><span class="st">(통제 없음)"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Val =</span> <span class="fu">c</span>(beta_long, ovb_ses, ovb_hlth, <span class="fu">coef</span>(m_partial)[<span class="st">"college"</span>], beta_short),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Col =</span> <span class="fu">c</span>(col_jade, col_gold, col_gold, col_indigo, col_vermilion)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>p_ovb_bar <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(decomp_df, <span class="fu">aes</span>(<span class="at">x =</span> Part, <span class="at">y =</span> Val, <span class="at">fill =</span> Col)) <span class="sc">+</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">3.0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.56</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, Val)), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.55</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.1</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">2.0</span>, <span class="at">y =</span> <span class="fl">4.4</span>, <span class="at">label =</span> <span class="st">"참값 = +3.0년"</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_identity</span>() <span class="sc">+</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">8.8</span>)) <span class="sc">+</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"정확한 OVB 분해"</span>,</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"짧은 모형 = 긴 모형 + SES OVB + 건강 OVB"</span>,</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"수명 효과 (년)"</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="fl">8.8</span>))</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>p_ovb_bar</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-ovb-anatomy" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ovb-anatomy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05_regression_and_ovb_files/figure-html/fig-ovb-anatomy-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="그림&nbsp;5.2: 정확한 누락변수 편향 분해(N = 2,000명). 두 황색 막대(SES OVB와 건강 OVB)의 합은 짧은 모형과 긴 모형의 계수 차이와 정확히 같으며, 군청색 막대는 SES만 통제한 별도 회귀다."><img src="05_regression_and_ovb_files/figure-html/fig-ovb-anatomy-1.png" class="img-fluid figure-img" width="2400"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ovb-anatomy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;5.2: 정확한 누락변수 편향 분해(N = 2,000명). 두 황색 막대(SES OVB와 건강 OVB)의 합은 짧은 모형과 긴 모형의 계수 차이와 정확히 같으며, 군청색 막대는 SES만 통제한 별도 회귀다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-ovb-anatomy" class="quarto-xref">그림&nbsp;<span>5.2</span></a> 의 두 황색 막대는 가정 SES와 유년기 건강에 해당하는 각각 1.74년과 2.89년이며, 이 둘을 더하면 짧은 모형과 긴 모형의 계수 차이가 됩니다. 이번에는 두 모형 모두에서 SES를 통제해 봅시다. 건강만 빠뜨렸을 때 진학 계수의 변화는 3.28년입니다. OVB 공식은 같은 표본 안에서 짧은 모형과 긴 모형의 계수 차이를 오차 없이 분해하는 항등식입니다. 반면 긴 모형 자체에도 표본 우연 오차가 조금 남아 있으므로 참효과와의 오차를 잴 때는 설정값 3년과 비교합니다.</p>
 </section>
 </section>
 <section id="배경이-같은-두-사람을-어떻게-비교할까-fwl-정리" class="level2" data-number="5.3">
@@ -681,48 +699,48 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">83</span>, <span class="dv">79</span>, <span class="dv">76</span>, <span class="dv">72</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>rd <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(d <span class="sc">~</span> x))</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>ry <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(y <span class="sc">~</span> x))</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all.equal</span>(<span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> x))[<span class="dv">2</span>]), <span class="dv">4</span>),</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all.equal</span>(<span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(ry <span class="sc">~</span> rd))[<span class="dv">2</span>]), <span class="dv">4</span>))</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">OLS =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> x))[<span class="dv">2</span>]), <span class="at">FWL =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(ry <span class="sc">~</span> rd))[<span class="dv">2</span>]))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">83</span>, <span class="dv">79</span>, <span class="dv">76</span>, <span class="dv">72</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>rd <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(d <span class="sc">~</span> x))</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>ry <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(y <span class="sc">~</span> x))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all.equal</span>(<span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> x))[<span class="dv">2</span>]), <span class="dv">4</span>),</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all.equal</span>(<span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(ry <span class="sc">~</span> rd))[<span class="dv">2</span>]), <span class="dv">4</span>))</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">OLS =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> x))[<span class="dv">2</span>]), <span class="at">FWL =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(ry <span class="sc">~</span> rd))[<span class="dv">2</span>]))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>OLS FWL 
   4   4 </code></pre>
 </div>
 </div>
-<p>R로 2,000명 코호트에서 두 추정치가 소수점 끝까지 일치함을 확인하고, 세 단계를 그림으로 확인해 봅시다(<a href="#fig-fwl-visual" class="quarto-xref">그림&nbsp;<span>5.2</span></a>).</p>
+<p>R로 2,000명 코호트에서 두 추정치가 소수점 끝까지 일치함을 확인하고, <a href="#fig-fwl-raw" class="quarto-xref">그림&nbsp;<span>5.3</span></a>, <a href="#fig-fwl-purge" class="quarto-xref">그림&nbsp;<span>5.4</span></a>, <a href="#fig-fwl-visual" class="quarto-xref">그림&nbsp;<span>5.5</span></a> 을 따라 세 단계를 차례로 살펴봅시다.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1단계: 대학 진학(D)에서 SES와 유년기 건강 제거</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>d_tilde <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(college <span class="sc">~</span> ses <span class="sc">+</span> child_health, <span class="at">data =</span> obs_df))</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 2단계: 수명(Y)에서 SES와 유년기 건강 제거</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>y_tilde <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(lifespan <span class="sc">~</span> ses <span class="sc">+</span> child_health, <span class="at">data =</span> obs_df))</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 3단계: 뜻밖의 수명을 뜻밖의 대학 진학에 단순 회귀</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>beta_fwl <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(y_tilde <span class="sc">~</span> d_tilde))[<span class="st">"d_tilde"</span>]</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>fwl_tbl <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  방법 <span class="ot">=</span> <span class="fu">c</span>(</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"다중 OLS: lm(lifespan ~ college + ses + child_health)"</span>,</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"FWL 3단계 잔차 회귀: lm(y_tilde ~ d_tilde)"</span>,</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"두 추정치의 차이"</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  추정치 <span class="ot">=</span> <span class="fu">c</span>(</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.6f"</span>, beta_long),</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.6f"</span>, beta_fwl),</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.2e"</span>, <span class="fu">abs</span>(beta_long <span class="sc">-</span> beta_fwl))</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(fwl_tbl, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>),</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"다중 OLS와 3단계 FWL 잔차 회귀의 정확한 수치 일치 검산."</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1단계: 대학 진학(D)에서 SES와 유년기 건강 제거</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>d_tilde <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(college <span class="sc">~</span> ses <span class="sc">+</span> child_health, <span class="at">data =</span> obs_df))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 2단계: 수명(Y)에서 SES와 유년기 건강 제거</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>y_tilde <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(lifespan <span class="sc">~</span> ses <span class="sc">+</span> child_health, <span class="at">data =</span> obs_df))</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 3단계: 뜻밖의 수명을 뜻밖의 대학 진학에 단순 회귀</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>beta_fwl <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(y_tilde <span class="sc">~</span> d_tilde))[<span class="st">"d_tilde"</span>]</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>fwl_tbl <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  방법 <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"다중 OLS: lm(lifespan ~ college + ses + child_health)"</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"FWL 3단계 잔차 회귀: lm(y_tilde ~ d_tilde)"</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"두 추정치의 차이"</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  추정치 <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.6f"</span>, beta_long),</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.6f"</span>, beta_fwl),</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.2e"</span>, <span class="fu">abs</span>(beta_long <span class="sc">-</span> beta_fwl))</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(fwl_tbl, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>),</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"다중 OLS와 3단계 FWL 잔차 회귀의 정확한 수치 일치 검산."</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -753,69 +771,108 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fwl_df <span class="ot">&lt;-</span> obs_df <span class="sc">|&gt;</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">bg_index =</span> <span class="fu">scale</span>(<span class="fl">3.0</span> <span class="sc">*</span> ses <span class="sc">+</span> <span class="fl">3.5</span> <span class="sc">*</span> child_health)[, <span class="dv">1</span>],</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">d_tilde  =</span> d_tilde,</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y_tilde  =</span> y_tilde</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>p_fwl_a <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(fwl_df, <span class="fu">aes</span>(<span class="at">x =</span> college, <span class="at">y =</span> lifespan, <span class="at">color =</span> bg_index)) <span class="sc">+</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.08</span>, <span class="at">height =</span> <span class="dv">0</span>, <span class="at">alpha =</span> <span class="fl">0.35</span>, <span class="at">size =</span> <span class="fl">1.3</span>) <span class="sc">+</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> col_vermilion, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_gradient2</span>(<span class="at">low =</span> col_indigo, <span class="at">mid =</span> <span class="st">"#D8D0C5"</span>, <span class="at">high =</span> col_gold, <span class="at">midpoint =</span> <span class="dv">0</span>, <span class="at">name =</span> <span class="st">"배경 X"</span>) <span class="sc">+</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"비진학</span><span class="sc">\n</span><span class="st">(0)"</span>, <span class="st">"대학 진학</span><span class="sc">\n</span><span class="st">(1)"</span>)) <span class="sc">+</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.5</span>, <span class="at">y =</span> <span class="dv">57</span>, <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"단순 기울기 = %+.2f년</span><span class="sc">\n</span><span class="st">(교란 포함)"</span>, beta_short),</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion, <span class="at">fill =</span> <span class="st">"white"</span>,</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">52</span>, <span class="dv">106</span>)) <span class="sc">+</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"A. 교란이 섞인 원자료"</span>, <span class="at">subtitle =</span> <span class="st">"배경이 높은 점들이 D = 1에 집중"</span>,</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"대학 진학 (D)"</span>, <span class="at">y =</span> <span class="st">"수명 (Y, 년)"</span>) <span class="sc">+</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>p_fwl_b <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(fwl_df, <span class="fu">aes</span>(<span class="at">x =</span> bg_index, <span class="at">y =</span> lifespan, <span class="at">color =</span> <span class="fu">factor</span>(college), <span class="at">shape =</span> <span class="fu">factor</span>(college))) <span class="sc">+</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> .<span class="dv">19</span>, <span class="at">size =</span> <span class="fl">1.25</span>) <span class="sc">+</span></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">guide =</span> <span class="st">"none"</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"비진학"</span>, <span class="st">"대학 진학"</span>)) <span class="sc">+</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="fu">aes</span>(<span class="at">group =</span> <span class="dv">1</span>, <span class="at">shape =</span> <span class="cn">NULL</span>), <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">1.0</span>) <span class="sc">+</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">guide =</span> <span class="fu">guide_legend</span>(<span class="at">override.aes =</span> <span class="fu">list</span>(<span class="at">shape =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>), <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">2.5</span>)), <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> col_indigo, <span class="st">"1"</span> <span class="ot">=</span> col_vermilion),</span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>                     <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> <span class="st">"비진학"</span>, <span class="st">"1"</span> <span class="ot">=</span> <span class="st">"대학 진학"</span>)) <span class="sc">+</span></span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">2.4</span>, <span class="at">y =</span> <span class="dv">98</span>, <span class="at">label =</span> <span class="st">"1·2단계:</span><span class="sc">\n</span><span class="st">D와 Y에서 X로 예측된</span><span class="sc">\n</span><span class="st">부분을 각각 빼냄"</span>,</span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">fill =</span> <span class="st">"white"</span>,</span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">52</span>, <span class="dv">106</span>)) <span class="sc">+</span></span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"B. 배경 변수(X) 추세 제거"</span>, <span class="at">subtitle =</span> <span class="st">"SES·건강 예측분을 D와 Y에서 차감"</span>,</span>
-<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"SES·유년기 건강 종합 지수 (X)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
-<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>p_fwl_c <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(fwl_df, <span class="fu">aes</span>(<span class="at">x =</span> d_tilde, <span class="at">y =</span> y_tilde)) <span class="sc">+</span></span>
-<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linewidth =</span> .<span class="dv">4</span>, <span class="at">color =</span> <span class="st">"#C7C0B5"</span>) <span class="sc">+</span></span>
-<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linewidth =</span> .<span class="dv">4</span>, <span class="at">color =</span> <span class="st">"#C7C0B5"</span>) <span class="sc">+</span></span>
-<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">size =</span> <span class="fl">1.3</span>, <span class="at">color =</span> col_indigo) <span class="sc">+</span></span>
-<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">1.25</span>) <span class="sc">+</span></span>
-<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.0</span>, <span class="at">y =</span> <span class="sc">-</span><span class="dv">18</span>, <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"FWL 기울기 = %+.2f년</span><span class="sc">\n</span><span class="st">(= 다중 OLS와 일치)"</span>, beta_fwl),</span>
-<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.85</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade, <span class="at">fill =</span> <span class="st">"white"</span>,</span>
-<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
-<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">24</span>, <span class="dv">24</span>)) <span class="sc">+</span></span>
-<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"C. 잔차 간 단순 회귀"</span>, <span class="at">subtitle =</span> <span class="st">"다중회귀와 같은 기울기"</span>,</span>
-<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="fu">expression</span>(<span class="st">"잔차화된 대학 진학 ("</span> <span class="sc">*</span> <span class="fu">tilde</span>(D) <span class="sc">*</span> <span class="st">")"</span>),</span>
-<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="fu">expression</span>(<span class="st">"잔차화된 수명 ("</span> <span class="sc">*</span> <span class="fu">tilde</span>(Y) <span class="sc">*</span> <span class="st">")"</span>)) <span class="sc">+</span></span>
-<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
-<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>p_fwl_a <span class="sc">+</span> p_fwl_b <span class="sc">+</span> p_fwl_c</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fwl_df <span class="ot">&lt;-</span> obs_df <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">bg_index =</span> <span class="fu">scale</span>(<span class="fl">3.0</span> <span class="sc">*</span> ses <span class="sc">+</span> <span class="fl">3.5</span> <span class="sc">*</span> child_health)[, <span class="dv">1</span>],</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">d_tilde  =</span> d_tilde,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y_tilde  =</span> y_tilde</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>p_fwl_a <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(fwl_df, <span class="fu">aes</span>(<span class="at">x =</span> college, <span class="at">y =</span> lifespan, <span class="at">color =</span> bg_index)) <span class="sc">+</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.08</span>, <span class="at">height =</span> <span class="dv">0</span>, <span class="at">alpha =</span> <span class="fl">0.35</span>, <span class="at">size =</span> <span class="fl">1.3</span>) <span class="sc">+</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> col_vermilion, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_gradient2</span>(<span class="at">low =</span> col_indigo, <span class="at">mid =</span> <span class="st">"#D8D0C5"</span>, <span class="at">high =</span> col_gold, <span class="at">midpoint =</span> <span class="dv">0</span>, <span class="at">name =</span> <span class="st">"배경 X"</span>) <span class="sc">+</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"비진학</span><span class="sc">\n</span><span class="st">(0)"</span>, <span class="st">"대학 진학</span><span class="sc">\n</span><span class="st">(1)"</span>)) <span class="sc">+</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.5</span>, <span class="at">y =</span> <span class="dv">57</span>, <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"단순 기울기 = %+.2f년</span><span class="sc">\n</span><span class="st">(교란 포함)"</span>, beta_short),</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.95</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_vermilion, <span class="at">fill =</span> <span class="st">"white"</span>,</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">52</span>, <span class="dv">106</span>)) <span class="sc">+</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"교란이 섞인 원자료"</span>, <span class="at">subtitle =</span> <span class="st">"배경이 높은 점들이 D = 1에 집중"</span>,</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"대학 진학 (D)"</span>, <span class="at">y =</span> <span class="st">"수명 (Y, 년)"</span>) <span class="sc">+</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"right"</span>, <span class="at">legend.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">9</span>, <span class="at">color =</span> col_indigo))</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>p_fwl_a</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-fwl-visual" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-fwl-raw" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-fwl-visual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="05_regression_and_ovb_files/figure-html/fig-fwl-visual-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="그림&nbsp;5.2: 원자료에서 두 잔차를 구하는 과정. 마지막 기울기는 SES와 유년기 건강을 통제한 다중회귀의 진학 계수와 같다."><img src="05_regression_and_ovb_files/figure-html/fig-fwl-visual-1.png" class="img-fluid figure-img" width="3240"></a>
+<div aria-describedby="fig-fwl-raw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05_regression_and_ovb_files/figure-html/fig-fwl-raw-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="그림&nbsp;5.3: 배경 변수를 통제하기 전 원자료의 수명 격차(N = 2,000명). 가정 SES와 유년기 건강이 좋은 사람들이 대학 진학(D = 1) 쪽에 몰려 단순 기울기가 과대추정된다."><img src="05_regression_and_ovb_files/figure-html/fig-fwl-raw-1.png" class="img-fluid figure-img" width="2280"></a>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fwl-visual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-그림&nbsp;5.2: 원자료에서 두 잔차를 구하는 과정. 마지막 기울기는 SES와 유년기 건강을 통제한 다중회귀의 진학 계수와 같다.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fwl-raw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;5.3: 배경 변수를 통제하기 전 원자료의 수명 격차(N = 2,000명). 가정 SES와 유년기 건강이 좋은 사람들이 대학 진학(D = 1) 쪽에 몰려 단순 기울기가 과대추정된다.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
+<p>먼저 <a href="#fig-fwl-raw" class="quarto-xref">그림&nbsp;<span>5.3</span></a> 는 아무것도 조정하지 않은 원자료 비교입니다. 색깔은 가정 SES와 유년기 건강을 합친 배경 지수를 뜻하며, 배경이 좋은 금색 점들이 진학 집단에 몰리고 군청색 점들이 비진학 집단에 몰려 단순 기울기가 +7.52년으로 크게 부풀려집니다.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>p_fwl_b <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(fwl_df, <span class="fu">aes</span>(<span class="at">x =</span> bg_index, <span class="at">y =</span> lifespan, <span class="at">color =</span> <span class="fu">factor</span>(college), <span class="at">shape =</span> <span class="fu">factor</span>(college))) <span class="sc">+</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> .<span class="dv">19</span>, <span class="at">size =</span> <span class="fl">1.25</span>) <span class="sc">+</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">guide =</span> <span class="st">"none"</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"비진학"</span>, <span class="st">"대학 진학"</span>)) <span class="sc">+</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="fu">aes</span>(<span class="at">group =</span> <span class="dv">1</span>, <span class="at">shape =</span> <span class="cn">NULL</span>), <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">1.0</span>) <span class="sc">+</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">guide =</span> <span class="fu">guide_legend</span>(<span class="at">override.aes =</span> <span class="fu">list</span>(<span class="at">shape =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>), <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">2.5</span>)), <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> col_indigo, <span class="st">"1"</span> <span class="ot">=</span> col_vermilion),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>                     <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> <span class="st">"비진학"</span>, <span class="st">"1"</span> <span class="ot">=</span> <span class="st">"대학 진학"</span>)) <span class="sc">+</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">2.4</span>, <span class="at">y =</span> <span class="dv">98</span>, <span class="at">label =</span> <span class="st">"1·2단계:</span><span class="sc">\n</span><span class="st">D와 Y에서 X로 예측된</span><span class="sc">\n</span><span class="st">부분을 각각 빼냄"</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">fill =</span> <span class="st">"white"</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">52</span>, <span class="dv">106</span>)) <span class="sc">+</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"배경 변수(X) 추세 제거"</span>, <span class="at">subtitle =</span> <span class="st">"SES·건강 예측분을 D와 Y에서 차감"</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"SES·유년기 건강 종합 지수 (X)"</span>, <span class="at">y =</span> <span class="st">"수명 (Y, 년)"</span>) <span class="sc">+</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>p_fwl_b</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fwl-purge" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fwl-purge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05_regression_and_ovb_files/figure-html/fig-fwl-purge-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="그림&nbsp;5.4: 대학 진학(D)과 수명(Y) 양쪽에서 가정 SES와 유년기 건강으로 예측되는 배경 추세를 제거하는 단계. 점선은 1·2단계에서 걷어 내는 공통 배경 추세다."><img src="05_regression_and_ovb_files/figure-html/fig-fwl-purge-1.png" class="img-fluid figure-img" width="2340"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fwl-purge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;5.4: 대학 진학(D)과 수명(Y) 양쪽에서 가정 SES와 유년기 건강으로 예측되는 배경 추세를 제거하는 단계. 점선은 1·2단계에서 걷어 내는 공통 배경 추세다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>다음으로 <a href="#fig-fwl-purge" class="quarto-xref">그림&nbsp;<span>5.4</span></a> 처럼 진학과 수명 모두에 깔린 배경 추세를 걷어 냅니다. 가정 SES와 유년기 건강으로 예측되는 몫을 양쪽에서 모두 빼면 배경으로 설명되지 않는 뜻밖의 진학과 뜻밖의 수명만 남습니다.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>p_fwl_c <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(fwl_df, <span class="fu">aes</span>(<span class="at">x =</span> d_tilde, <span class="at">y =</span> y_tilde)) <span class="sc">+</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linewidth =</span> .<span class="dv">4</span>, <span class="at">color =</span> <span class="st">"#C7C0B5"</span>) <span class="sc">+</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linewidth =</span> .<span class="dv">4</span>, <span class="at">color =</span> <span class="st">"#C7C0B5"</span>) <span class="sc">+</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">size =</span> <span class="fl">1.3</span>, <span class="at">color =</span> col_indigo) <span class="sc">+</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> col_jade, <span class="at">linewidth =</span> <span class="fl">1.25</span>) <span class="sc">+</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">0.0</span>, <span class="at">y =</span> <span class="sc">-</span><span class="dv">18</span>, <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"FWL 기울기 = %+.2f년</span><span class="sc">\n</span><span class="st">(= 다중 OLS와 일치)"</span>, beta_fwl),</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">2.95</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> col_jade, <span class="at">fill =</span> <span class="st">"white"</span>,</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">24</span>, <span class="dv">24</span>)) <span class="sc">+</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"잔차 간 단순 회귀"</span>, <span class="at">subtitle =</span> <span class="st">"다중회귀와 같은 기울기"</span>,</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="fu">expression</span>(<span class="st">"잔차화된 대학 진학 ("</span> <span class="sc">*</span> <span class="fu">tilde</span>(D) <span class="sc">*</span> <span class="st">")"</span>),</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="fu">expression</span>(<span class="st">"잔차화된 수명 ("</span> <span class="sc">*</span> <span class="fu">tilde</span>(Y) <span class="sc">*</span> <span class="st">")"</span>)) <span class="sc">+</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>p_fwl_c</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-fwl-visual" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fwl-visual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05_regression_and_ovb_files/figure-html/fig-fwl-visual-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="그림&nbsp;5.5: 잔차화된 수명을 잔차화된 대학 진학에 단순 회귀한 결과. 잔차 직선의 기울기는 SES와 유년기 건강을 통제한 다중회귀의 진학 계수(+2.89년)와 정확히 일치한다."><img src="05_regression_and_ovb_files/figure-html/fig-fwl-visual-1.png" class="img-fluid figure-img" width="2340"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fwl-visual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;5.5: 잔차화된 수명을 잔차화된 대학 진학에 단순 회귀한 결과. 잔차 직선의 기울기는 SES와 유년기 건강을 통제한 다중회귀의 진학 계수(+2.89년)와 정확히 일치한다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>마지막 <a href="#fig-fwl-visual" class="quarto-xref">그림&nbsp;<span>5.5</span></a> 에서 남은 두 잔차를 직선으로 이으면 기울기가 +2.89년이 되어, 가정 SES와 유년기 건강을 통제한 다중회귀 계수와 소수점 끝까지 정확히 일치합니다.</p>
 </section>
 <section id="모든-변수를-다-넣어도-선형-회귀가-틀릴-수-있는-두-가지-함정" class="level2" data-number="5.4">
 <h2 data-number="5.4" class="anchored" data-anchor-id="모든-변수를-다-넣어도-선형-회귀가-틀릴-수-있는-두-가지-함정"><span class="header-section-number">5.4</span> 모든 변수를 다 넣어도 선형 회귀가 틀릴 수 있는 두 가지 함정</h2>
@@ -823,47 +880,47 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 <section id="함정-1-곡선을-직선으로-억지-연결하기-비선형-외삽-위험" class="level3" data-number="5.4.1">
 <h3 data-number="5.4.1" class="anchored" data-anchor-id="함정-1-곡선을-직선으로-억지-연결하기-비선형-외삽-위험"><span class="header-section-number">5.4.1</span> 함정 1: 곡선을 직선으로 억지 연결하기 (비선형 외삽 위험)</h3>
 <p>이번에는 가정 형편 <span class="math inline">\(X\)</span>가 평균보다 낮은 구간에서 수명이 가파르게 늘고, 평균을 넘으면 완만하게 늘어난다고 가정합니다. 형편이 좋은 집단에는 진학자가 많습니다. 이 구간에서 비진학자가 드물다면 비진학 시 수명을 어떻게 예측할 수 있을까요?</p>
-<p>진학 확률은 <span class="math inline">\(P(D=1\mid X)=\operatorname{logit}^{-1}(1.9X)\)</span>, 비진학 시 수명은 <span class="math inline">\(Y(0)=78+X-3.6\max(-X,0)^2+\varepsilon\)</span>로 두고 오차의 표준편차는 4.5년으로 설정합니다. 여기서 <span class="math inline">\(\max(-X, 0)\)</span>은 평균 이상 구간(<span class="math inline">\(X \ge 0\)</span>)에서는 0이 되어 제곱항을 끄고, 평균 이하 구간(<span class="math inline">\(X &lt; 0\)</span>)에서만 작동해 저소득층일수록 수명이 가파르게 꺾이게 만듭니다. 따라서 <span class="math inline">\(X=-1,0,1\)</span>일 때 기대 수명은 각각 <span class="math inline">\(78 - 1 - 3.6 = 73.4\)</span>년, 78년, 79년이며 진학하면 어디서나 3년이 늘어납니다. 그런데 비진학자는 왼쪽 급경사에, 진학자는 오른쪽 완만한 구간에 몰려 있어, 단순 선형 회귀가 양쪽에 똑같은 직선 기울기를 억지로 맞추면 꺾인 곡선의 차이를 진학 효과로 잘못 떠넘겨 누락변수가 없는데도 편향이 생깁니다. 3차 다항식은 곡선을 근사할 수 있지만 실제 식은 0을 경계로 형태가 달라집니다(<a href="#fig-ols-extrapolation" class="quarto-xref">그림&nbsp;<span>5.3</span></a>).</p>
+<p>진학 확률은 <span class="math inline">\(P(D=1\mid X)=\operatorname{logit}^{-1}(1.9X)\)</span>, 비진학 시 수명은 <span class="math inline">\(Y(0)=78+X-3.6\max(-X,0)^2+\varepsilon\)</span>로 두고 오차의 표준편차는 4.5년으로 설정합니다. 여기서 <span class="math inline">\(\max(-X, 0)\)</span>은 평균 이상 구간(<span class="math inline">\(X \ge 0\)</span>)에서는 0이 되어 제곱항을 끄고, 평균 이하 구간(<span class="math inline">\(X &lt; 0\)</span>)에서만 작동해 저소득층일수록 수명이 가파르게 꺾이게 만듭니다. 따라서 <span class="math inline">\(X=-1,0,1\)</span>일 때 기대 수명은 각각 <span class="math inline">\(78 - 1 - 3.6 = 73.4\)</span>년, 78년, 79년이며 진학하면 어디서나 3년이 늘어납니다. 그런데 비진학자는 왼쪽 급경사에, 진학자는 오른쪽 완만한 구간에 몰려 있어, 단순 선형 회귀가 양쪽에 똑같은 직선 기울기를 억지로 맞추면 꺾인 곡선의 차이를 진학 효과로 잘못 떠넘겨 누락변수가 없는데도 편향이 생깁니다. 3차 다항식은 곡선을 근사할 수 있지만 실제 식은 0을 경계로 형태가 달라집니다(<a href="#fig-ols-extrapolation" class="quarto-xref">그림&nbsp;<span>5.6</span></a>, <a href="#fig-ols-extrapolation-mc" class="quarto-xref">그림&nbsp;<span>5.7</span></a>).</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>sim_nonlin_once <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">n =</span> <span class="dv">1500</span>) {</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fl">1.9</span> <span class="sc">*</span> x))</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 수확 체감 수명 곡선: 저소득 구간에서 가파르고 고소득 구간에서 완만함</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  y0 <span class="ot">&lt;-</span> <span class="dv">78</span> <span class="sc">+</span> <span class="fl">1.0</span> <span class="sc">*</span> x <span class="sc">-</span> <span class="fl">3.6</span> <span class="sc">*</span> <span class="fu">pmax</span>(<span class="sc">-</span>x, <span class="dv">0</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">4.5</span>)</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  y  <span class="ot">&lt;-</span> y0 <span class="sc">+</span> <span class="fl">3.0</span> <span class="sc">*</span> d</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">x =</span> x, <span class="at">d =</span> d, <span class="at">y =</span> y)</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>nl_one <span class="ot">&lt;-</span> <span class="fu">sim_nonlin_once</span>(<span class="dv">1500</span>)</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>mc_nl <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, <span class="cf">function</span>(r) {</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  df_r <span class="ot">&lt;-</span> <span class="fu">sim_nonlin_once</span>(<span class="dv">1500</span>)</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    모형 <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"단순 OLS (y ~ d)"</span>, <span class="st">"선형 OLS (y ~ d + x)"</span>, <span class="st">"유연한 3차 다항 OLS (y ~ d + poly(x, 3))"</span>),</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    추정치 <span class="ot">=</span> <span class="fu">c</span>(</span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d, <span class="at">data =</span> df_r))[<span class="st">"d"</span>],</span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>      <span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> x, <span class="at">data =</span> df_r))[<span class="st">"d"</span>],</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>      <span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> <span class="fu">poly</span>(x, <span class="dv">3</span>), <span class="at">data =</span> df_r))[<span class="st">"d"</span>]</span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>}))</span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>nl_summary <span class="ot">&lt;-</span> mc_nl <span class="sc">|&gt;</span></span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(모형) <span class="sc">|&gt;</span></span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    평균 <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(추정치), <span class="dv">2</span>),</span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">SD   =</span> <span class="fu">round</span>(<span class="fu">sd</span>(추정치), <span class="dv">2</span>),</span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    편향 <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(추정치) <span class="sc">-</span> <span class="fl">3.0</span>, <span class="dv">2</span>),</span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(nl_summary, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"회귀 사양"</span>, <span class="st">"평균 추정치 (년)"</span>, <span class="st">"몬테카를로 SD"</span>, <span class="st">"참값(+3.0) 대비 편향"</span>),</span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"누락변수가 없는 비선형 수명 구조에서의 500회 몬테카를로 비교 (참 ATE = +3.00년)."</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>sim_nonlin_once <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">n =</span> <span class="dv">1500</span>) {</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fl">1.9</span> <span class="sc">*</span> x))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 수확 체감 수명 곡선: 저소득 구간에서 가파르고 고소득 구간에서 완만함</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  y0 <span class="ot">&lt;-</span> <span class="dv">78</span> <span class="sc">+</span> <span class="fl">1.0</span> <span class="sc">*</span> x <span class="sc">-</span> <span class="fl">3.6</span> <span class="sc">*</span> <span class="fu">pmax</span>(<span class="sc">-</span>x, <span class="dv">0</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">4.5</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  y  <span class="ot">&lt;-</span> y0 <span class="sc">+</span> <span class="fl">3.0</span> <span class="sc">*</span> d</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">x =</span> x, <span class="at">d =</span> d, <span class="at">y =</span> y)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>nl_one <span class="ot">&lt;-</span> <span class="fu">sim_nonlin_once</span>(<span class="dv">1500</span>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>mc_nl <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, <span class="cf">function</span>(r) {</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  df_r <span class="ot">&lt;-</span> <span class="fu">sim_nonlin_once</span>(<span class="dv">1500</span>)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    모형 <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"단순 OLS (y ~ d)"</span>, <span class="st">"선형 OLS (y ~ d + x)"</span>, <span class="st">"유연한 3차 다항 OLS (y ~ d + poly(x, 3))"</span>),</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    추정치 <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d, <span class="at">data =</span> df_r))[<span class="st">"d"</span>],</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>      <span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> x, <span class="at">data =</span> df_r))[<span class="st">"d"</span>],</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>      <span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> <span class="fu">poly</span>(x, <span class="dv">3</span>), <span class="at">data =</span> df_r))[<span class="st">"d"</span>]</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>nl_summary <span class="ot">&lt;-</span> mc_nl <span class="sc">|&gt;</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(모형) <span class="sc">|&gt;</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    평균 <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(추정치), <span class="dv">2</span>),</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">SD   =</span> <span class="fu">round</span>(<span class="fu">sd</span>(추정치), <span class="dv">2</span>),</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>    편향 <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(추정치) <span class="sc">-</span> <span class="fl">3.0</span>, <span class="dv">2</span>),</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(nl_summary, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"회귀 사양"</span>, <span class="st">"평균 추정치 (년)"</span>, <span class="st">"몬테카를로 SD"</span>, <span class="st">"참값(+3.0) 대비 편향"</span>),</span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"누락변수가 없는 비선형 수명 구조에서의 500회 몬테카를로 비교 (참 ATE = +3.00년)."</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -908,94 +965,112 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fit_lin <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> x, <span class="at">data =</span> nl_one)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>x_seq   <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="fl">2.8</span>, <span class="fl">2.8</span>, <span class="at">length.out =</span> <span class="dv">200</span>)</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>curve_df <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">x =</span> x_seq, <span class="at">d =</span> <span class="dv">0</span>, <span class="at">Group =</span> <span class="st">"비진학 (D = 0)"</span>),</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">x =</span> x_seq, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">Group =</span> <span class="st">"대학 진학 (D = 1)"</span>)</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">true_y =</span> <span class="dv">78</span> <span class="sc">+</span> <span class="fl">1.0</span> <span class="sc">*</span> x <span class="sc">-</span> <span class="fl">3.6</span> <span class="sc">*</span> <span class="fu">pmax</span>(<span class="sc">-</span>x, <span class="dv">0</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fl">3.0</span> <span class="sc">*</span> d,</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">lin_y  =</span> <span class="fu">predict</span>(fit_lin, <span class="at">newdata =</span> <span class="fu">tibble</span>(<span class="at">x =</span> x, <span class="at">d =</span> d))</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>nl_pts <span class="ot">&lt;-</span> nl_one <span class="sc">|&gt;</span></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Group =</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, <span class="st">"대학 진학 (D = 1)"</span>, <span class="st">"비진학 (D = 0)"</span>),</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>                        <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"비진학 (D = 0)"</span>, <span class="st">"대학 진학 (D = 1)"</span>)))</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>p_nl_curve <span class="ot">&lt;-</span> <span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> nl_pts, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> y, <span class="at">color =</span> Group), <span class="at">alpha =</span> <span class="fl">0.14</span>, <span class="at">size =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> curve_df, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> true_y, <span class="at">color =</span> Group), <span class="at">linewidth =</span> <span class="fl">1.15</span>) <span class="sc">+</span></span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> curve_df, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> lin_y, <span class="at">group =</span> Group),</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>            <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">2.6</span>, <span class="at">y =</span> <span class="fl">84.5</span>,</span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"실선 = 참 비선형 곡선</span><span class="sc">\n</span><span class="st">점선 = 선형 OLS 직선 적합"</span>,</span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.8</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>,</span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.1</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"비진학 (D = 0)"</span> <span class="ot">=</span> col_indigo, <span class="st">"대학 진학 (D = 1)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">2.8</span>, <span class="fl">2.8</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">56</span>, <span class="dv">92</span>)) <span class="sc">+</span></span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. 비선형 수명 곡선 vs. 선형 OLS"</span>,</span>
-<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"직선 적합은 SES에 따른 수확 체감을 포착하지 못함"</span>,</span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"가정 SES (표준화 X)"</span>,</span>
-<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"수명 (년)"</span></span>
-<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
-<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>mc_nl_plot <span class="ot">&lt;-</span> mc_nl <span class="sc">|&gt;</span></span>
-<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(모형 <span class="ot">=</span> <span class="fu">factor</span>(모형, <span class="at">levels =</span> <span class="fu">c</span>(</span>
-<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"유연한 3차 다항 OLS (y ~ d + poly(x, 3))"</span>,</span>
-<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">"선형 OLS (y ~ d + x)"</span>,</span>
-<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>    <span class="st">"단순 OLS (y ~ d)"</span></span>
-<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>  )))</span>
-<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>p_nl_mc <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(mc_nl_plot, <span class="fu">aes</span>(<span class="at">x =</span> 추정치, <span class="at">fill =</span> 모형, <span class="at">color =</span> 모형, <span class="at">linetype =</span> 모형)) <span class="sc">+</span></span>
-<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">3.0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">3.0</span>, <span class="at">y =</span> <span class="fl">1.48</span>, <span class="at">label =</span> <span class="st">"참값 = +3.0년"</span>,</span>
-<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.0</span>,</span>
-<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
-<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
-<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>    <span class="st">"유연한 3차 다항 OLS (y ~ d + poly(x, 3))"</span> <span class="ot">=</span> col_jade,</span>
-<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>    <span class="st">"선형 OLS (y ~ d + x)"</span>                      <span class="ot">=</span> col_gold,</span>
-<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>    <span class="st">"단순 OLS (y ~ d)"</span>                          <span class="ot">=</span> col_vermilion</span>
-<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
-<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
-<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>    <span class="st">"유연한 3차 다항 OLS (y ~ d + poly(x, 3))"</span> <span class="ot">=</span> col_jade,</span>
-<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>    <span class="st">"선형 OLS (y ~ d + x)"</span>                      <span class="ot">=</span> col_gold,</span>
-<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>    <span class="st">"단순 OLS (y ~ d)"</span>                          <span class="ot">=</span> col_vermilion</span>
-<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
-<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
-<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a>    <span class="st">"유연한 3차 다항 OLS (y ~ d + poly(x, 3))"</span> <span class="ot">=</span> <span class="st">"solid"</span>,</span>
-<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>    <span class="st">"선형 OLS (y ~ d + x)"</span>                      <span class="ot">=</span> <span class="st">"longdash"</span>,</span>
-<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a>    <span class="st">"단순 OLS (y ~ d)"</span>                          <span class="ot">=</span> <span class="st">"dotted"</span></span>
-<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
-<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">1.65</span>)) <span class="sc">+</span></span>
-<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. 500회 몬테카를로 분포"</span>,</span>
-<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"이 예에서는 3차 다항식을 쓰면 편향이 감소"</span>,</span>
-<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"추정된 수명 효과 (년)"</span>,</span>
-<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"밀도"</span></span>
-<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
-<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">fill =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>), <span class="at">color =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>))</span>
-<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a>p_nl_curve <span class="sc">+</span> p_nl_mc</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fit_lin <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> x, <span class="at">data =</span> nl_one)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>x_seq   <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="fl">2.8</span>, <span class="fl">2.8</span>, <span class="at">length.out =</span> <span class="dv">200</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>curve_df <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">x =</span> x_seq, <span class="at">d =</span> <span class="dv">0</span>, <span class="at">Group =</span> <span class="st">"비진학 (D = 0)"</span>),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">x =</span> x_seq, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">Group =</span> <span class="st">"대학 진학 (D = 1)"</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">true_y =</span> <span class="dv">78</span> <span class="sc">+</span> <span class="fl">1.0</span> <span class="sc">*</span> x <span class="sc">-</span> <span class="fl">3.6</span> <span class="sc">*</span> <span class="fu">pmax</span>(<span class="sc">-</span>x, <span class="dv">0</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fl">3.0</span> <span class="sc">*</span> d,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">lin_y  =</span> <span class="fu">predict</span>(fit_lin, <span class="at">newdata =</span> <span class="fu">tibble</span>(<span class="at">x =</span> x, <span class="at">d =</span> d))</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>nl_pts <span class="ot">&lt;-</span> nl_one <span class="sc">|&gt;</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Group =</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(d <span class="sc">==</span> <span class="dv">1</span>, <span class="st">"대학 진학 (D = 1)"</span>, <span class="st">"비진학 (D = 0)"</span>),</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>                        <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"비진학 (D = 0)"</span>, <span class="st">"대학 진학 (D = 1)"</span>)))</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>p_nl_curve <span class="ot">&lt;-</span> <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> nl_pts, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> y, <span class="at">color =</span> Group), <span class="at">alpha =</span> <span class="fl">0.14</span>, <span class="at">size =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> curve_df, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> true_y, <span class="at">color =</span> Group), <span class="at">linewidth =</span> <span class="fl">1.15</span>) <span class="sc">+</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> curve_df, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> lin_y, <span class="at">group =</span> Group),</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>            <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">2.6</span>, <span class="at">y =</span> <span class="fl">84.5</span>,</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"실선 = 참 비선형 곡선</span><span class="sc">\n</span><span class="st">점선 = 선형 OLS 직선 적합"</span>,</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">2.9</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>,</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">lineheight =</span> <span class="fl">1.1</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"비진학 (D = 0)"</span> <span class="ot">=</span> col_indigo, <span class="st">"대학 진학 (D = 1)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">2.8</span>, <span class="fl">2.8</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">56</span>, <span class="dv">92</span>)) <span class="sc">+</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"비선형 수명 곡선 vs. 선형 OLS"</span>,</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"직선 적합은 SES에 따른 수확 체감을 포착하지 못함"</span>,</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"가정 SES (표준화 X)"</span>,</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"수명 (년)"</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>p_nl_curve</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-ols-extrapolation" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ols-extrapolation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="05_regression_and_ovb_files/figure-html/fig-ols-extrapolation-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="그림&nbsp;5.3: 실선은 설정한 평균 수명 곡선이고 점선은 직선 적합 결과다. 이 예에서는 3차 다항식을 쓰면 평균 오차가 줄어든다."><img src="05_regression_and_ovb_files/figure-html/fig-ols-extrapolation-1.png" class="img-fluid figure-img" width="3180"></a>
+<a href="05_regression_and_ovb_files/figure-html/fig-ols-extrapolation-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="그림&nbsp;5.6: 비선형 수확 체감 수명 곡선(실선)과 직선을 억지로 맞춘 선형 OLS 적합 결과(점선, N = 1,500명). 저소득층 구간의 가파른 하락을 직선이 포착하지 못한다."><img src="05_regression_and_ovb_files/figure-html/fig-ols-extrapolation-1.png" class="img-fluid figure-img" width="2400"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ols-extrapolation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-그림&nbsp;5.3: 실선은 설정한 평균 수명 곡선이고 점선은 직선 적합 결과다. 이 예에서는 3차 다항식을 쓰면 평균 오차가 줄어든다.
+그림&nbsp;5.6: 비선형 수확 체감 수명 곡선(실선)과 직선을 억지로 맞춘 선형 OLS 적합 결과(점선, N = 1,500명). 저소득층 구간의 가파른 하락을 직선이 포착하지 못한다.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>500회 반복했을 때 선형 모형의 평균 추정치는 2.46년입니다. 3차 다항식을 쓰면 2.97년으로 설정한 효과인 3년에 더 가까워집니다.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>mc_nl_plot <span class="ot">&lt;-</span> mc_nl <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(모형 <span class="ot">=</span> <span class="fu">factor</span>(모형, <span class="at">levels =</span> <span class="fu">c</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"유연한 3차 다항 OLS (y ~ d + poly(x, 3))"</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"선형 OLS (y ~ d + x)"</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"단순 OLS (y ~ d)"</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  )))</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>p_nl_mc <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(mc_nl_plot, <span class="fu">aes</span>(<span class="at">x =</span> 추정치, <span class="at">fill =</span> 모형, <span class="at">color =</span> 모형, <span class="at">linetype =</span> 모형)) <span class="sc">+</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">3.0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">3.0</span>, <span class="at">y =</span> <span class="fl">1.48</span>, <span class="at">label =</span> <span class="st">"참값 = +3.0년"</span>,</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.0</span>,</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"유연한 3차 다항 OLS (y ~ d + poly(x, 3))"</span> <span class="ot">=</span> col_jade,</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"선형 OLS (y ~ d + x)"</span>                      <span class="ot">=</span> col_gold,</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"단순 OLS (y ~ d)"</span>                          <span class="ot">=</span> col_vermilion</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"유연한 3차 다항 OLS (y ~ d + poly(x, 3))"</span> <span class="ot">=</span> col_jade,</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"선형 OLS (y ~ d + x)"</span>                      <span class="ot">=</span> col_gold,</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"단순 OLS (y ~ d)"</span>                          <span class="ot">=</span> col_vermilion</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"유연한 3차 다항 OLS (y ~ d + poly(x, 3))"</span> <span class="ot">=</span> <span class="st">"solid"</span>,</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"선형 OLS (y ~ d + x)"</span>                      <span class="ot">=</span> <span class="st">"longdash"</span>,</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"단순 OLS (y ~ d)"</span>                          <span class="ot">=</span> <span class="st">"dotted"</span></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">1.65</span>)) <span class="sc">+</span></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"500회 몬테카를로 분포"</span>,</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"이 예에서는 3차 다항식을 쓰면 편향이 감소"</span>,</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"추정된 수명 효과 (년)"</span>,</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"밀도"</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">fill =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>), <span class="at">color =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>))</span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>p_nl_mc</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-ols-extrapolation-mc" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ols-extrapolation-mc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05_regression_and_ovb_files/figure-html/fig-ols-extrapolation-mc-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="그림&nbsp;5.7: 누락변수가 없는 비선형 수명 구조에서 단순·선형·3차 다항 OLS 사양을 비교한 500회 몬테카를로 추정치 분포(참 ATE = +3.00년)."><img src="05_regression_and_ovb_files/figure-html/fig-ols-extrapolation-mc-1.png" class="img-fluid figure-img" width="2400"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ols-extrapolation-mc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;5.7: 누락변수가 없는 비선형 수명 구조에서 단순·선형·3차 다항 OLS 사양을 비교한 500회 몬테카를로 추정치 분포(참 ATE = +3.00년).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-ols-extrapolation" class="quarto-xref">그림&nbsp;<span>5.6</span></a> 에서 점선 직선은 중간 구간을 과소예측하고 저소득층 구간을 과대예측합니다. 500회 반복(<a href="#fig-ols-extrapolation-mc" class="quarto-xref">그림&nbsp;<span>5.7</span></a>)에서 선형 모형의 평균 추정치는 2.46년인 반면, 3차 다항식은 2.97년으로 설정한 효과 3년에 훨씬 가까워집니다.</p>
 </section>
 <section id="함정-2-계층마다-효과가-다를-때-ols의-숨은-가중치" class="level3" data-number="5.4.2">
 <h3 data-number="5.4.2" class="anchored" data-anchor-id="함정-2-계층마다-효과가-다를-때-ols의-숨은-가중치"><span class="header-section-number">5.4.2</span> 함정 2: 계층마다 효과가 다를 때 OLS의 숨은 가중치</h3>
@@ -1056,57 +1131,57 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 </figure>
 </div>
 <p>인구 비중으로 평균하면 <span class="math inline">\(0.50(5)+0.50(1)=3\)</span>년입니다. 두 계층의 인구 비중이 모두 0.50으로 같아 약분되므로 OLS에서 저소득층 가중치는 <span class="math inline">\(0.1275/(0.1275+0.25)\approx0.338\)</span>(33.8%), 고소득층은 66.2%가 됩니다. 진학 효과가 작은 고소득층에 거의 두 배 비중이 실리므로 공통 회귀계수는 <span class="math inline">\(0.338(5) + 0.662(1) \approx\)</span> <strong>+2.35년</strong>으로 내려갑니다. 이 분산 가중 원리 때문에 집단 크기가 다를 때는 직관과 반대되는 현상도 생깁니다(Słoczyński, 2022). 전체 표본에서 진학자 비중이 작을수록 가산 OLS는 오히려 비진학자 효과(ATU)에, 진학자 비중이 클수록 진학자 효과(ATT)에 더 큰 가중치를 줍니다.</p>
-<p>대학 진학 여부와 계층의 상호작용항을 회귀식에 넣으면 계층별 효과를 따로 추정할 수 있습니다. 이 효과들을 대상 표본의 계층별 비중으로 평균 내는 방법이 회귀 조정(g-computation)입니다. 이번에는 세 계층의 비중을 45%, 35%, 20%로, 효과를 5.5년, 1.5년, 0.5년으로 둡니다. 모집단 ATE는 <span class="math inline">\(0.45(5.5)+0.35(1.5)+0.20(0.5)=3.10\)</span>년입니다(<a href="#fig-ols-weights" class="quarto-xref">그림&nbsp;<span>5.4</span></a>).</p>
+<p>대학 진학 여부와 계층의 상호작용항을 회귀식에 넣으면 계층별 효과를 따로 추정할 수 있습니다. 이 효과들을 대상 표본의 계층별 비중으로 평균 내는 방법이 회귀 조정(g-computation)입니다. 이번에는 세 계층의 비중을 45%, 35%, 20%로, 효과를 5.5년, 1.5년, 0.5년으로 둡니다. 모집단 ATE는 <span class="math inline">\(0.45(5.5)+0.35(1.5)+0.20(0.5)=3.10\)</span>년입니다(<a href="#fig-ols-weights" class="quarto-xref">그림&nbsp;<span>5.8</span></a>, <a href="#fig-ols-weights-estimates" class="quarto-xref">그림&nbsp;<span>5.9</span></a>).</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>n_w <span class="ot">&lt;-</span> <span class="dv">10000</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>het_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">ses_tier =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"저소득층"</span>, <span class="st">"중산층"</span>, <span class="st">"고소득층"</span>), n_w, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.45</span>, <span class="fl">0.35</span>, <span class="fl">0.20</span>)),</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"저소득층"</span>, <span class="st">"중산층"</span>, <span class="st">"고소득층"</span>))</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_col =</span> <span class="fu">case_when</span>(ses_tier <span class="sc">==</span> <span class="st">"저소득층"</span> <span class="sc">~</span> <span class="fl">0.08</span>, ses_tier <span class="sc">==</span> <span class="st">"중산층"</span> <span class="sc">~</span> <span class="fl">0.50</span>, <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fl">0.92</span>),</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">tau   =</span> <span class="fu">case_when</span>(ses_tier <span class="sc">==</span> <span class="st">"저소득층"</span> <span class="sc">~</span> <span class="fl">5.5</span>,  ses_tier <span class="sc">==</span> <span class="st">"중산층"</span> <span class="sc">~</span> <span class="fl">1.5</span>,  <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fl">0.5</span>),</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">base  =</span> <span class="fu">case_when</span>(ses_tier <span class="sc">==</span> <span class="st">"저소득층"</span> <span class="sc">~</span> <span class="fl">73.0</span>, ses_tier <span class="sc">==</span> <span class="st">"중산층"</span> <span class="sc">~</span> <span class="fl">77.0</span>, <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fl">81.0</span>),</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">d     =</span> <span class="fu">rbinom</span>(n_w, <span class="dv">1</span>, p_col),</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">y     =</span> base <span class="sc">+</span> tau <span class="sc">*</span> d <span class="sc">+</span> <span class="fu">rnorm</span>(n_w, <span class="dv">0</span>, <span class="fl">3.5</span>)</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>true_ate_het <span class="ot">&lt;-</span> <span class="fu">mean</span>(het_df<span class="sc">$</span>tau)</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>ols_add_est  <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> ses_tier, <span class="at">data =</span> het_df))[<span class="st">"d"</span>]</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>fit_sat <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">*</span> ses_tier, <span class="at">data =</span> het_df)</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>gcomp_est <span class="ot">&lt;-</span> <span class="fu">mean</span>(</span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">predict</span>(fit_sat, <span class="at">newdata =</span> <span class="fu">mutate</span>(het_df, <span class="at">d =</span> <span class="dv">1</span>)) <span class="sc">-</span></span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">predict</span>(fit_sat, <span class="at">newdata =</span> <span class="fu">mutate</span>(het_df, <span class="at">d =</span> <span class="dv">0</span>))</span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>weight_summary <span class="ot">&lt;-</span> het_df <span class="sc">|&gt;</span></span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(ses_tier) <span class="sc">|&gt;</span></span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop_share =</span> <span class="fu">n</span>() <span class="sc">/</span> n_w,</span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_hat     =</span> <span class="fu">mean</span>(d),</span>
-<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">var_d     =</span> p_hat <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p_hat),</span>
-<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">cate      =</span> <span class="fu">first</span>(tau),</span>
-<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups   =</span> <span class="st">"drop"</span></span>
-<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ols_weight =</span> (pop_share <span class="sc">*</span> var_d) <span class="sc">/</span> <span class="fu">sum</span>(pop_share <span class="sc">*</span> var_d))</span>
-<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
-<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>  weight_summary <span class="sc">|&gt;</span></span>
-<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transmute</span>(</span>
-<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">SES 계층</span><span class="st">`</span>        <span class="ot">=</span> ses_tier,</span>
-<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">표본 비중</span><span class="st">`</span>       <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> pop_share),</span>
-<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">진학률 p(x)</span><span class="st">`</span>     <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.0f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> p_hat),</span>
-<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">참 CATE</span><span class="st">`</span>         <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"+%.1f년"</span>, cate),</span>
-<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">OLS 실질 가중치</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> ols_weight)</span>
-<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
-<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">sprintf</span>(<span class="st">"세 소득 계층의 표본 비중과 OLS 가중치. 모집단 ATE는 +3.10년, 표본의 참 ATE는 %+.2f년입니다."</span>, true_ate_het)</span>
-<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>n_w <span class="ot">&lt;-</span> <span class="dv">10000</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>het_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">ses_tier =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"저소득층"</span>, <span class="st">"중산층"</span>, <span class="st">"고소득층"</span>), n_w, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.45</span>, <span class="fl">0.35</span>, <span class="fl">0.20</span>)),</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>                    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"저소득층"</span>, <span class="st">"중산층"</span>, <span class="st">"고소득층"</span>))</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_col =</span> <span class="fu">case_when</span>(ses_tier <span class="sc">==</span> <span class="st">"저소득층"</span> <span class="sc">~</span> <span class="fl">0.08</span>, ses_tier <span class="sc">==</span> <span class="st">"중산층"</span> <span class="sc">~</span> <span class="fl">0.50</span>, <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fl">0.92</span>),</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">tau   =</span> <span class="fu">case_when</span>(ses_tier <span class="sc">==</span> <span class="st">"저소득층"</span> <span class="sc">~</span> <span class="fl">5.5</span>,  ses_tier <span class="sc">==</span> <span class="st">"중산층"</span> <span class="sc">~</span> <span class="fl">1.5</span>,  <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fl">0.5</span>),</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">base  =</span> <span class="fu">case_when</span>(ses_tier <span class="sc">==</span> <span class="st">"저소득층"</span> <span class="sc">~</span> <span class="fl">73.0</span>, ses_tier <span class="sc">==</span> <span class="st">"중산층"</span> <span class="sc">~</span> <span class="fl">77.0</span>, <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fl">81.0</span>),</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">d     =</span> <span class="fu">rbinom</span>(n_w, <span class="dv">1</span>, p_col),</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">y     =</span> base <span class="sc">+</span> tau <span class="sc">*</span> d <span class="sc">+</span> <span class="fu">rnorm</span>(n_w, <span class="dv">0</span>, <span class="fl">3.5</span>)</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>true_ate_het <span class="ot">&lt;-</span> <span class="fu">mean</span>(het_df<span class="sc">$</span>tau)</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>ols_add_est  <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">+</span> ses_tier, <span class="at">data =</span> het_df))[<span class="st">"d"</span>]</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>fit_sat <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> d <span class="sc">*</span> ses_tier, <span class="at">data =</span> het_df)</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>gcomp_est <span class="ot">&lt;-</span> <span class="fu">mean</span>(</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">predict</span>(fit_sat, <span class="at">newdata =</span> <span class="fu">mutate</span>(het_df, <span class="at">d =</span> <span class="dv">1</span>)) <span class="sc">-</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">predict</span>(fit_sat, <span class="at">newdata =</span> <span class="fu">mutate</span>(het_df, <span class="at">d =</span> <span class="dv">0</span>))</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>weight_summary <span class="ot">&lt;-</span> het_df <span class="sc">|&gt;</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(ses_tier) <span class="sc">|&gt;</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop_share =</span> <span class="fu">n</span>() <span class="sc">/</span> n_w,</span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_hat     =</span> <span class="fu">mean</span>(d),</span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">var_d     =</span> p_hat <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p_hat),</span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">cate      =</span> <span class="fu">first</span>(tau),</span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups   =</span> <span class="st">"drop"</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ols_weight =</span> (pop_share <span class="sc">*</span> var_d) <span class="sc">/</span> <span class="fu">sum</span>(pop_share <span class="sc">*</span> var_d))</span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>  weight_summary <span class="sc">|&gt;</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transmute</span>(</span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">SES 계층</span><span class="st">`</span>        <span class="ot">=</span> ses_tier,</span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">표본 비중</span><span class="st">`</span>       <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> pop_share),</span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">진학률 p(x)</span><span class="st">`</span>     <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.0f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> p_hat),</span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">참 CATE</span><span class="st">`</span>         <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"+%.1f년"</span>, cate),</span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">OLS 실질 가중치</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> ols_weight)</span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">sprintf</span>(<span class="st">"세 소득 계층의 표본 비중과 OLS 가중치. 모집단 ATE는 +3.10년, 표본의 참 ATE는 %+.2f년입니다."</span>, true_ate_het)</span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -1149,64 +1224,82 @@ Y_i &amp;= \alpha_{\text{short}} + \beta_{\text{short}}\,D_i + u_i &amp;&amp; \t
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 각 계층의 두 가중치를 같은 눈금 위에서 비교합니다.</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>w_long <span class="ot">&lt;-</span> weight_summary <span class="sc">|&gt;</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ses_tier =</span> <span class="fu">factor</span>(ses_tier, <span class="at">levels =</span> <span class="fu">rev</span>(<span class="fu">levels</span>(ses_tier)))) <span class="sc">|&gt;</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ses_tier, pop_share, ols_weight) <span class="sc">|&gt;</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>ses_tier, <span class="at">names_to =</span> <span class="st">"type"</span>, <span class="at">values_to =</span> <span class="st">"weight"</span>)</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>p_wt <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(w_long, <span class="fu">aes</span>(weight, ses_tier)) <span class="sc">+</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">group =</span> ses_tier), <span class="at">orientation =</span> <span class="st">"y"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">color =</span> <span class="st">"#BDB5AA"</span>) <span class="sc">+</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">shape =</span> type, <span class="at">fill =</span> type), <span class="at">size =</span> <span class="fl">4.4</span>, <span class="at">stroke =</span> .<span class="dv">55</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.0f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> weight)),</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>            <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>, <span class="at">nudge_y =</span> .<span class="dv">23</span>, <span class="at">size =</span> <span class="fl">3.25</span>, <span class="at">color =</span> <span class="st">"#262422"</span>) <span class="sc">+</span></span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">pop_share =</span> col_indigo, <span class="at">ols_weight =</span> col_gold)) <span class="sc">+</span></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">pop_share =</span> <span class="dv">21</span>, <span class="at">ols_weight =</span> <span class="dv">23</span>)) <span class="sc">+</span></span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="dv">1</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, .<span class="dv">72</span>),</span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>                     <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, .<span class="dv">7</span>, <span class="at">by =</span> .<span class="dv">1</span>)) <span class="sc">+</span></span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"A. 어느 계층의 가중치가 커질까?"</span>,</span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"원은 표본 비중, 마름모는 가산 회귀의 가중치"</span>,</span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"평균에 반영되는 가중치"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>est_comp <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"표본 ATE"</span>, <span class="st">"가산 회귀"</span>, <span class="st">"회귀 조정"</span>),</span>
-<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">est =</span> <span class="fu">c</span>(true_ate_het, ols_add_est, gcomp_est),</span>
-<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">ink =</span> <span class="fu">c</span>(col_indigo, col_vermilion, col_jade)</span>
-<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">method =</span> <span class="fu">factor</span>(method, <span class="at">levels =</span> <span class="fu">rev</span>(method)))</span>
-<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>p_est_het <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(est_comp, <span class="fu">aes</span>(est, method)) <span class="sc">+</span></span>
-<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> true_ate_het, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> .<span class="dv">65</span>) <span class="sc">+</span></span>
-<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">0</span>, <span class="at">xend =</span> est, <span class="at">yend =</span> method, <span class="at">color =</span> ink), <span class="at">linewidth =</span> .<span class="dv">8</span>, <span class="at">alpha =</span> .<span class="dv">55</span>) <span class="sc">+</span></span>
-<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">fill =</span> ink), <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="fl">4.2</span>, <span class="at">stroke =</span> .<span class="dv">55</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
-<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, est)), <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>, <span class="at">nudge_x =</span> .<span class="dv">32</span>,</span>
-<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>            <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.3</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>) <span class="sc">+</span></span>
-<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_identity</span>() <span class="sc">+</span> <span class="fu">scale_color_identity</span>() <span class="sc">+</span></span>
-<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">4</span>), <span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">4</span>) <span class="sc">+</span></span>
-<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"B. 추정치는 얼마나 달라질까?"</span>,</span>
-<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"점선은 표본의 실제 평균처치효과"</span>,</span>
-<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"진학이 수명에 미치는 효과(년)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
-<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span>
-<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>p_wt <span class="sc">+</span> p_est_het <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="fl">1.1</span>, <span class="dv">1</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 각 계층의 두 가중치를 같은 눈금 위에서 비교합니다.</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>w_long <span class="ot">&lt;-</span> weight_summary <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ses_tier =</span> <span class="fu">factor</span>(ses_tier, <span class="at">levels =</span> <span class="fu">rev</span>(<span class="fu">levels</span>(ses_tier)))) <span class="sc">|&gt;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ses_tier, pop_share, ols_weight) <span class="sc">|&gt;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>ses_tier, <span class="at">names_to =</span> <span class="st">"type"</span>, <span class="at">values_to =</span> <span class="st">"weight"</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>p_wt <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(w_long, <span class="fu">aes</span>(weight, ses_tier)) <span class="sc">+</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">group =</span> ses_tier), <span class="at">orientation =</span> <span class="st">"y"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">color =</span> <span class="st">"#BDB5AA"</span>) <span class="sc">+</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">shape =</span> type, <span class="at">fill =</span> type), <span class="at">size =</span> <span class="fl">4.4</span>, <span class="at">stroke =</span> .<span class="dv">55</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.0f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> weight)),</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>            <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>, <span class="at">nudge_y =</span> .<span class="dv">23</span>, <span class="at">size =</span> <span class="fl">3.25</span>, <span class="at">color =</span> <span class="st">"#262422"</span>) <span class="sc">+</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">pop_share =</span> col_indigo, <span class="at">ols_weight =</span> col_gold)) <span class="sc">+</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">pop_share =</span> <span class="dv">21</span>, <span class="at">ols_weight =</span> <span class="dv">23</span>)) <span class="sc">+</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="dv">1</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, .<span class="dv">72</span>),</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>                     <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, .<span class="dv">7</span>, <span class="at">by =</span> .<span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"어느 계층의 가중치가 커질까?"</span>,</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"원은 표본 비중, 마름모는 가산 회귀의 가중치"</span>,</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"평균에 반영되는 가중치"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>p_wt</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-ols-weights" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ols-weights-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="05_regression_and_ovb_files/figure-html/fig-ols-weights-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="그림&nbsp;5.4: 왼쪽에서 원은 표본 비중, 마름모는 가산 회귀의 가중치다. 중산층의 비중이 얼마나 늘어나는지 살펴보자. 오른쪽 점선은 이 표본의 실제 평균처치효과다."><img src="05_regression_and_ovb_files/figure-html/fig-ols-weights-1.png" class="img-fluid figure-img" width="3120"></a>
+<a href="05_regression_and_ovb_files/figure-html/fig-ols-weights-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="그림&nbsp;5.8: 세 소득 계층의 표본 비중(원)과 가산 OLS의 실질 분산 가중치(마름모). 가산 OLS는 진학자와 비진학자가 고루 섞인 중산층 비중을 크게 키우고 저소득층 비중을 줄인다."><img src="05_regression_and_ovb_files/figure-html/fig-ols-weights-1.png" class="img-fluid figure-img" width="2340"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ols-weights-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-그림&nbsp;5.4: 왼쪽에서 원은 표본 비중, 마름모는 가산 회귀의 가중치다. 중산층의 비중이 얼마나 늘어나는지 살펴보자. 오른쪽 점선은 이 표본의 실제 평균처치효과다.
+그림&nbsp;5.8: 세 소득 계층의 표본 비중(원)과 가산 OLS의 실질 분산 가중치(마름모). 가산 OLS는 진학자와 비진학자가 고루 섞인 중산층 비중을 크게 키우고 저소득층 비중을 줄인다.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>실제로 뽑힌 1만 명의 평균 효과는 3.11년입니다. 가산 회귀의 추정치는 2.22년이고 회귀 조정의 추정치는 2.90년입니다. 가중치를 맞춰도 각 계층의 추정치에는 표본 오차가 남습니다.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>est_comp <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"표본 ATE"</span>, <span class="st">"가산 회귀"</span>, <span class="st">"회귀 조정"</span>),</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">est =</span> <span class="fu">c</span>(true_ate_het, ols_add_est, gcomp_est),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">ink =</span> <span class="fu">c</span>(col_indigo, col_vermilion, col_jade)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">method =</span> <span class="fu">factor</span>(method, <span class="at">levels =</span> <span class="fu">rev</span>(method)))</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>p_est_het <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(est_comp, <span class="fu">aes</span>(est, method)) <span class="sc">+</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> true_ate_het, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> .<span class="dv">65</span>) <span class="sc">+</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">0</span>, <span class="at">xend =</span> est, <span class="at">yend =</span> method, <span class="at">color =</span> ink), <span class="at">linewidth =</span> .<span class="dv">8</span>, <span class="at">alpha =</span> .<span class="dv">55</span>) <span class="sc">+</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">fill =</span> ink), <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="fl">4.2</span>, <span class="at">stroke =</span> .<span class="dv">55</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, est)), <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>, <span class="at">nudge_x =</span> .<span class="dv">32</span>,</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>            <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.3</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>) <span class="sc">+</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_identity</span>() <span class="sc">+</span> <span class="fu">scale_color_identity</span>() <span class="sc">+</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">4</span>), <span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"추정치는 얼마나 달라질까?"</span>,</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"점선은 표본의 실제 평균처치효과"</span>,</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"진학이 수명에 미치는 효과(년)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>p_est_het</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-ols-weights-estimates" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ols-weights-estimates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05_regression_and_ovb_files/figure-html/fig-ols-weights-estimates-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="그림&nbsp;5.9: 표본 ATE(점선)와 비교한 가산 OLS 및 회귀 조정(g-computation) 추정치. 효과가 큰 저소득층의 가중치가 낮아지면 가산 OLS는 표본 ATE보다 아래로 치우친다."><img src="05_regression_and_ovb_files/figure-html/fig-ols-weights-estimates-1.png" class="img-fluid figure-img" width="2340"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ols-weights-estimates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;5.9: 표본 ATE(점선)와 비교한 가산 OLS 및 회귀 조정(g-computation) 추정치. 효과가 큰 저소득층의 가중치가 낮아지면 가산 OLS는 표본 ATE보다 아래로 치우친다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-ols-weights" class="quarto-xref">그림&nbsp;<span>5.8</span></a> 에서 저소득층은 표본 비중이 45%이고 대학 진학 효과(+5.5년)가 가장 크지만, 진학률이 약 8%에 불과해 가산 OLS 가중치는 24%에 그칩니다. 반면 진학자와 비진학자가 반반으로 섞인 중산층(+1.5년)의 가중치는 65%로 커집니다. 그 결과 <a href="#fig-ols-weights-estimates" class="quarto-xref">그림&nbsp;<span>5.9</span></a> 처럼 가산 회귀는 +2.22년으로 표본 ATE(+3.11년)보다 낮게 추정되는 반면, 계층별 표본 비중으로 평균 낸 회귀 조정은 +2.90년으로 참값 부근을 회복합니다. 물론 가중치를 맞춰도 각 계층 추정치의 표본 오차는 남습니다.</p>
 </section>
 <section id="실전-참고-회귀-조정의-r과-stata-명령어-대조" class="level3" data-number="5.4.3">
 <h3 data-number="5.4.3" class="anchored" data-anchor-id="실전-참고-회귀-조정의-r과-stata-명령어-대조"><span class="header-section-number">5.4.3</span> 실전 참고: 회귀 조정의 R과 Stata 명령어 대조</h3>

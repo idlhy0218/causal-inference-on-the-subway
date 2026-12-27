@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-f85753f8123cab1db682b0a03b96a341.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -717,6 +717,7 @@ Figure&nbsp;9.2: Mean test scores in 60 districts over eight school years. Shadi
 </div>
 </div>
 </div>
+<p>In <a href="#fig-did-paths" class="quarto-xref">Figure&nbsp;<span>9.2</span></a>, both groups move along roughly parallel paths across the four pre-ban years (<span class="math inline">\(k = -4\)</span> to <span class="math inline">\(-1\)</span>). After adoption, the dotted gold counterfactual carries that shared path forward from the adopting districts’ baseline, while their observed mean rises above it by a widening margin that reaches +4.0 points by year 4 (<span class="math inline">\(k = 3\)</span>). The event study in <a href="#fig-did-event" class="quarto-xref">Figure&nbsp;<span>9.3</span></a> turns each year’s vertical gap relative to <span class="math inline">\(k = -1\)</span> into an explicit estimate with clustered uncertainty.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
@@ -1063,7 +1064,7 @@ Figure&nbsp;9.5: Share of 300 placebo studies that reject a true null in a panel
 </div>
 </div>
 </div>
-<p>With persistent shocks (<span class="math inline">\(\rho=0.8\)</span>), the test assuming independent errors rejects a true null in 22.7% of studies. Clustering by district brings this to 5.7%, closer to the nominal 5%. Chapter 13 considers inference with few independent clusters.</p>
+<p>In Panel A of <a href="#fig-did-placebo" class="quarto-xref">Figure&nbsp;<span>9.5</span></a>, when annual shocks are independent (<span class="math inline">\(\rho = 0\)</span>), both the naive IID test (6.0%) and the district-clustered test (5.3%) stay close to the nominal 5% line. In Panel B, once shocks persist across years (<span class="math inline">\(\rho = 0.8\)</span>), the test assuming independent errors rejects a true null in 22.7% of studies, while clustering by district brings that rate back to 5.7%, close to the 5% target. Chapter 13 considers inference with few independent clusters.</p>
 <section id="applied-reference-r-and-stata-equivalents-for-did-and-event-studies" class="level3" data-number="9.5.1">
 <h3 data-number="9.5.1" class="anchored" data-anchor-id="applied-reference-r-and-stata-equivalents-for-did-and-event-studies"><span class="header-section-number">9.5.1</span> Applied Reference: R and Stata Equivalents for DiD and Event Studies</h3>
 <div id="tbl-r-stata-ch9" class="quarto-float quarto-figure quarto-figure-center anchored">

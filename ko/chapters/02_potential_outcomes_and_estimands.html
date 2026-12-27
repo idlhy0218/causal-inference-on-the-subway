@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-f85753f8123cab1db682b0a03b96a341.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -702,6 +702,7 @@ E[Y_i \mid D_i = 1] - E[Y_i \mid D_i = 0]
 </div>
 </div>
 </div>
+<p><a href="#fig-two-biases-diagram" class="quarto-xref">그림&nbsp;<span>2.2</span></a> 의 패널 A는 두 집단의 튜터링 효과를 똑같이 +8점으로 고정한 채 출발선만 다르게 놓았습니다. 참여 집단은 미관찰 기저 점수 67에서 75로 오르는 반면 미참여 집단은 관찰 기저 점수 85(미관찰 참여 점수 93)에 위치합니다. 이 -18점의 기저 격차 때문에 두 집단 모두 +8점의 효과를 얻었는데도 단순 비교는 75 - 85 = -10점으로 뒤집힙니다. 패널 B는 두 집단의 출발선을 모두 70점으로 똑같이 맞추어 기저 편향을 없앴지만, 효과가 큰 집단(+12점, 70에서 82)이 참여하고 효과가 작은 집단(+4점, 70에서 74)이 미참여합니다. 이때 단순 비교 82 - 70 = +12점은 참여자의 ATT를 그대로 추정하며, 학급 전체 ATE인 +8점(점수 78 수준)보다 +4점 높습니다.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -950,7 +951,7 @@ Y_i(1) &amp;= Y_i(0) + \tau_i &amp;&amp; \text{(참여 시 잠재 점수)}
 </div>
 </div>
 <p>이번에 뽑은 2,000명의 평균 효과는 7.96점입니다. 세 행에 모두 같은 학생이 들어 있습니다. 신청 방식만 바꾸면 어떤 열의 값이 달라지나요?</p>
-<p><a href="#fig-heterogeneity-tutoring" class="quarto-xref">그림&nbsp;<span>2.3</span></a> 은 기초가 부족한 학생들이 더 많이 참여하는 경우(방식 2)의 개별 효과 분포와 사전 준비도별 CATE를 보여 줍니다. 참여자 평균 효과(ATT = +9.74점)가 미참여자(ATU = +6.25점)보다 뚜렷하게 크며, 사전 준비도가 높아질수록 기대 점수 상승폭(CATE)이 오른쪽 아래로 내려갑니다.</p>
+<p><a href="#fig-heterogeneity-tutoring" class="quarto-xref">그림&nbsp;<span>2.3</span></a> 은 기초가 부족한 학생들이 더 많이 참여하는 경우(방식 2)의 개별 효과 분포를 보여 줍니다. 참여자 평균 효과(ATT = +9.74점)가 미참여자(ATU = +6.25점)보다 뚜렷하게 크고, 학급 전체 ATE가 그 사이에 놓입니다. 같은 개별 효과를 사전 준비도에 따라 펼쳐 보면 조건부 평균처치효과(CATE)가 오른쪽 아래로 내려갑니다(<a href="#fig-cate-preparation" class="quarto-xref">그림&nbsp;<span>2.4</span></a>).</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
@@ -962,7 +963,7 @@ Y_i(1) &amp;= Y_i(0) + \tau_i &amp;&amp; \text{(참여 시 잠재 점수)}
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>att_val <span class="ot">&lt;-</span> <span class="fu">mean</span>(st_df<span class="sc">$</span>tau[st_df<span class="sc">$</span>d_struggle <span class="sc">==</span> <span class="dv">1</span>])</span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>atu_val <span class="ot">&lt;-</span> <span class="fu">mean</span>(st_df<span class="sc">$</span>tau[st_df<span class="sc">$</span>d_struggle <span class="sc">==</span> <span class="dv">0</span>])</span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>p_dist <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(st_df, <span class="fu">aes</span>(<span class="at">x =</span> tau, <span class="at">fill =</span> group, <span class="at">color =</span> group, <span class="at">linetype =</span> group)) <span class="sc">+</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(st_df, <span class="fu">aes</span>(<span class="at">x =</span> tau, <span class="at">fill =</span> group, <span class="at">color =</span> group, <span class="at">linetype =</span> group)) <span class="sc">+</span></span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">linewidth =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> atu_val, <span class="at">color =</span> col_indigo,    <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> ate_val, <span class="at">color =</span> col_jade,      <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">0.95</span>) <span class="sc">+</span></span>
@@ -981,47 +982,65 @@ Y_i(1) &amp;= Y_i(0) + \tau_i &amp;&amp; \text{(참여 시 잠재 점수)}
 <span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"미참여 (D = 0)"</span> <span class="ot">=</span> <span class="st">"longdash"</span>, <span class="st">"튜터링 참여 (D = 1)"</span> <span class="ot">=</span> <span class="st">"solid"</span>)) <span class="sc">+</span></span>
 <span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.168</span>)) <span class="sc">+</span></span>
 <span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"A. 개별 점수 상승폭의 분포"</span>,</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"개별 점수 상승폭의 분포"</span>,</span>
 <span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"기초 부족 학생이 더 많이 참여하고 더 크게 오름 (ATT &gt; ATE &gt; ATU)"</span>,</span>
 <span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">expression</span>(<span class="st">"개별 튜터링 효과 "</span> <span class="sc">*</span> tau[i] <span class="sc">*</span> <span class="st">" (시험 점수)"</span>),</span>
 <span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"밀도"</span></span>
 <span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>p_cate <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(st_df, <span class="fu">aes</span>(<span class="at">x =</span> prior_prep, <span class="at">y =</span> tau)) <span class="sc">+</span></span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> group, <span class="at">shape =</span> group), <span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">size =</span> <span class="fl">1.4</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">color =</span> col_jade, <span class="at">fill =</span> col_jade, <span class="at">alpha =</span> <span class="fl">0.18</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
-<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> ate_val, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.70</span>, <span class="at">y =</span> ate_val <span class="sc">+</span> <span class="fl">3.2</span>, <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"전체 ATE = +%0.2f점"</span>, ate_val),</span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">3.0</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">fill =</span> <span class="st">"white"</span>,</span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"미참여 (D = 0)"</span> <span class="ot">=</span> col_indigo, <span class="st">"튜터링 참여 (D = 1)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
-<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"미참여 (D = 0)"</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">"튜터링 참여 (D = 1)"</span> <span class="ot">=</span> <span class="dv">17</span>)) <span class="sc">+</span></span>
-<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"B. 사전 준비도별 조건부 평균처치효과 (CATE)"</span>,</span>
-<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"사전 준비도가 1 표준편차 높을수록 기대 상승폭이 3.5점 감소"</span>,</span>
-<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"사전 학습 준비도 (표준화 Z)"</span>,</span>
-<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="fu">expression</span>(<span class="st">"개별 튜터링 효과 "</span> <span class="sc">*</span> tau[i] <span class="sc">*</span> <span class="st">" (시험 점수)"</span>)</span>
-<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>  theme_book</span>
-<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>(p_dist <span class="sc">+</span> p_cate <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">"collect"</span>)) <span class="sc">&amp;</span></span>
-<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-heterogeneity-tutoring" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-heterogeneity-tutoring-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-heterogeneity-tutoring-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="그림&nbsp;2.3: 통계학 수업 시뮬레이션(N = 2,000명)의 이질적 튜터링 효과. 패널 A는 기초가 부족한 학생이 많이 참여할 때 참여 집단의 개별 상승폭(ATT)이 미참여 집단(ATU)보다 크게 높고 전체 ATE가 그 사이에 놓임을 보여 준다. 패널 B는 사전 준비도별 조건부 평균처치효과(CATE)로, 준비도가 낮을수록 튜터링 효과가 크다."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-heterogeneity-tutoring-1.png" class="img-fluid figure-img" width="3060"></a>
+<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-heterogeneity-tutoring-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="그림&nbsp;2.3: 기초가 부족한 학생이 더 많이 참여할 때 모의 통계학 수업(N = 2,000명)의 개별 튜터링 효과 분포. 참여 집단의 평균 상승폭(ATT)이 미참여 집단(ATU)보다 높고, 학급 전체 ATE가 그 사이에 놓입니다."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-heterogeneity-tutoring-1.png" class="img-fluid figure-img" width="2340"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-heterogeneity-tutoring-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-그림&nbsp;2.3: 통계학 수업 시뮬레이션(N = 2,000명)의 이질적 튜터링 효과. 패널 A는 기초가 부족한 학생이 많이 참여할 때 참여 집단의 개별 상승폭(ATT)이 미참여 집단(ATU)보다 크게 높고 전체 ATE가 그 사이에 놓임을 보여 준다. 패널 B는 사전 준비도별 조건부 평균처치효과(CATE)로, 준비도가 낮을수록 튜터링 효과가 크다.
+그림&nbsp;2.3: 기초가 부족한 학생이 더 많이 참여할 때 모의 통계학 수업(N = 2,000명)의 개별 튜터링 효과 분포. 참여 집단의 평균 상승폭(ATT)이 미참여 집단(ATU)보다 높고, 학급 전체 ATE가 그 사이에 놓입니다.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>세 가지 참여 방식에서 3항 분해식의 각 항목을 나란히 비교하면 차이가 더 또렷합니다(<a href="#fig-three-term-decomp" class="quarto-xref">그림&nbsp;<span>2.4</span></a>).</p>
+<p><a href="#fig-heterogeneity-tutoring" class="quarto-xref">그림&nbsp;<span>2.3</span></a> 의 세 수직선은 참여자 평균(ATT), 전체 평균(ATE), 미참여자 평균(ATU) 사이의 격차를 또렷하게 보여 줍니다. <a href="#fig-cate-preparation" class="quarto-xref">그림&nbsp;<span>2.4</span></a> 은 이 차이가 사전 준비도 수준에 따라 어떻게 달라지는지 추적합니다.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>R 코드 보기</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(st_df, <span class="fu">aes</span>(<span class="at">x =</span> prior_prep, <span class="at">y =</span> tau)) <span class="sc">+</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> group, <span class="at">shape =</span> group), <span class="at">alpha =</span> <span class="fl">0.22</span>, <span class="at">size =</span> <span class="fl">1.5</span>) <span class="sc">+</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">color =</span> col_jade, <span class="at">fill =</span> col_jade, <span class="at">alpha =</span> <span class="fl">0.18</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> ate_val, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">1.70</span>, <span class="at">y =</span> ate_val <span class="sc">+</span> <span class="fl">3.2</span>, <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"전체 ATE = +%0.2f점"</span>, ate_val),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="fl">3.0</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">fill =</span> <span class="st">"white"</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"미참여 (D = 0)"</span> <span class="ot">=</span> col_indigo, <span class="st">"튜터링 참여 (D = 1)"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"미참여 (D = 0)"</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">"튜터링 참여 (D = 1)"</span> <span class="ot">=</span> <span class="dv">17</span>)) <span class="sc">+</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">color =</span> <span class="fu">guide_legend</span>(<span class="at">override.aes =</span> <span class="fu">list</span>(<span class="at">alpha =</span> <span class="fl">0.85</span>, <span class="at">size =</span> <span class="fl">2.6</span>))) <span class="sc">+</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"사전 준비도별 조건부 평균처치효과 (CATE)"</span>,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"사전 준비도가 1 표준편차 높을수록 기대 상승폭이 3.5점 감소"</span>,</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"사전 학습 준비도 (표준화 Z)"</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="fu">expression</span>(<span class="st">"개별 튜터링 효과 "</span> <span class="sc">*</span> tau[i] <span class="sc">*</span> <span class="st">" (시험 점수)"</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-cate-preparation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cate-preparation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-cate-preparation-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="그림&nbsp;2.4: 표준화된 사전 학습 준비도 Z에 따른 튜터링의 조건부 평균처치효과(CATE, N = 2,000명). 사전 준비도가 1 표준편차 높을수록 기대 상승폭이 3.5점 줄어들며, 수평 점선은 학급 전체 ATE를 나타냅니다."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-cate-preparation-1.png" class="img-fluid figure-img" width="2340"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cate-preparation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;2.4: 표준화된 사전 학습 준비도 Z에 따른 튜터링의 조건부 평균처치효과(CATE, N = 2,000명). 사전 준비도가 1 표준편차 높을수록 기대 상승폭이 3.5점 줄어들며, 수평 점선은 학급 전체 ATE를 나타냅니다.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-cate-preparation" class="quarto-xref">그림&nbsp;<span>2.4</span></a> 에서 양록색 추세선은 사전 준비도가 1 표준편차 높아질 때마다 3.5점씩 내려갑니다. 준비도가 낮은 학생이 왼쪽에 주로 모여 있는 만큼, 튜터링의 상승폭도 이들에게서 훨씬 크게 나타납니다.</p>
+<p>세 가지 참여 방식에서 3항 분해식의 각 항목을 나란히 비교하면 차이가 더 또렷합니다(<a href="#fig-three-term-decomp" class="quarto-xref">그림&nbsp;<span>2.5</span></a>).</p>
 <ul>
 <li><strong>무작위 배정.</strong> 관찰한 차이는 7.81점입니다. 한 번의 추첨에서는 우연한 불균형 때문에 학급 ATE와 차이가 날 수 있습니다.</li>
 <li><strong>방식 2 (기초 부족 학생 참여):</strong> 기초가 부족한 학생들은 원래 점수도 낮지만 튜터링 이득은 크기 때문에, 큰 음(-)의 기저 선택편향(-9.52점)과 양(+)의 HTE 편향(+1.78점)이 동시에 작동합니다.</li>
@@ -1030,95 +1049,95 @@ Y_i(1) &amp;= Y_i(0) + \tau_i &amp;&amp; \text{(참여 시 잠재 점수)}
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>decomp_long <span class="ot">&lt;-</span> regime_tbl <span class="sc">|&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(참여방식, <span class="st">`</span><span class="at">참 ATE</span><span class="st">`</span>, <span class="st">`</span><span class="at">기저 편향</span><span class="st">`</span>, <span class="st">`</span><span class="at">HTE 편향</span><span class="st">`</span>, <span class="st">`</span><span class="at">단순 차이</span><span class="st">`</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>참여방식, <span class="at">names_to =</span> <span class="st">"Component"</span>, <span class="at">values_to =</span> <span class="st">"Value"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    참여방식  <span class="ot">=</span> <span class="fu">factor</span>(참여방식, <span class="at">levels =</span> regime_tbl<span class="sc">$</span>참여방식),</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Component =</span> <span class="fu">factor</span>(Component, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"참 ATE"</span>, <span class="st">"기저 편향"</span>, <span class="st">"HTE 편향"</span>, <span class="st">"단순 차이"</span>))</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(decomp_long, <span class="fu">aes</span>(<span class="at">x =</span> Component, <span class="at">y =</span> Value, <span class="at">fill =</span> Component)) <span class="sc">+</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">mean</span>(students2<span class="sc">$</span>tau), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.58</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">ifelse</span>(<span class="fu">abs</span>(Value) <span class="sc">&lt;</span> .<span class="dv">05</span>, <span class="st">"0.0"</span>, <span class="fu">sprintf</span>(<span class="st">"%+.1f"</span>, Value)),</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>                <span class="at">vjust =</span> <span class="fu">ifelse</span>(Value <span class="sc">&gt;=</span> <span class="dv">0</span>, <span class="sc">-</span><span class="fl">0.45</span>, <span class="fl">1.35</span>)),</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.0</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> 참여방식) <span class="sc">+</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"ATE"</span>, <span class="st">"기저</span><span class="sc">\n</span><span class="st">편향"</span>, <span class="st">"HTE</span><span class="sc">\n</span><span class="st">편향"</span>, <span class="st">"단순</span><span class="sc">\n</span><span class="st">차이"</span>)) <span class="sc">+</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"참 ATE"</span>    <span class="ot">=</span> col_jade,</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"기저 편향"</span> <span class="ot">=</span> col_gold,</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"HTE 편향"</span>  <span class="ot">=</span> col_indigo,</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"단순 차이"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">14</span>, <span class="fl">14.5</span>)) <span class="sc">+</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"세 가지 참여 방식별 단순 평균 차이의 3항 분해"</span>,</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">sprintf</span>(<span class="st">"점선은 이번 학급의 평균 효과 %.2f점"</span>, <span class="fu">mean</span>(students2<span class="sc">$</span>tau)),</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"시험 점수"</span></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="fl">8.4</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>decomp_long <span class="ot">&lt;-</span> regime_tbl <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(참여방식, <span class="st">`</span><span class="at">참 ATE</span><span class="st">`</span>, <span class="st">`</span><span class="at">기저 편향</span><span class="st">`</span>, <span class="st">`</span><span class="at">HTE 편향</span><span class="st">`</span>, <span class="st">`</span><span class="at">단순 차이</span><span class="st">`</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>참여방식, <span class="at">names_to =</span> <span class="st">"Component"</span>, <span class="at">values_to =</span> <span class="st">"Value"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    참여방식  <span class="ot">=</span> <span class="fu">factor</span>(참여방식, <span class="at">levels =</span> regime_tbl<span class="sc">$</span>참여방식),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Component =</span> <span class="fu">factor</span>(Component, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"참 ATE"</span>, <span class="st">"기저 편향"</span>, <span class="st">"HTE 편향"</span>, <span class="st">"단순 차이"</span>))</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(decomp_long, <span class="fu">aes</span>(<span class="at">x =</span> Component, <span class="at">y =</span> Value, <span class="at">fill =</span> Component)) <span class="sc">+</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">mean</span>(students2<span class="sc">$</span>tau), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.58</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">ifelse</span>(<span class="fu">abs</span>(Value) <span class="sc">&lt;</span> .<span class="dv">05</span>, <span class="st">"0.0"</span>, <span class="fu">sprintf</span>(<span class="st">"%+.1f"</span>, Value)),</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>                <span class="at">vjust =</span> <span class="fu">ifelse</span>(Value <span class="sc">&gt;=</span> <span class="dv">0</span>, <span class="sc">-</span><span class="fl">0.45</span>, <span class="fl">1.35</span>)),</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.0</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">color =</span> <span class="st">"#262422"</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> 참여방식) <span class="sc">+</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"ATE"</span>, <span class="st">"기저</span><span class="sc">\n</span><span class="st">편향"</span>, <span class="st">"HTE</span><span class="sc">\n</span><span class="st">편향"</span>, <span class="st">"단순</span><span class="sc">\n</span><span class="st">차이"</span>)) <span class="sc">+</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"참 ATE"</span>    <span class="ot">=</span> col_jade,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"기저 편향"</span> <span class="ot">=</span> col_gold,</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"HTE 편향"</span>  <span class="ot">=</span> col_indigo,</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"단순 차이"</span> <span class="ot">=</span> col_vermilion)) <span class="sc">+</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">14</span>, <span class="fl">14.5</span>)) <span class="sc">+</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"세 가지 참여 방식별 단순 평균 차이의 3항 분해"</span>,</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">sprintf</span>(<span class="st">"점선은 이번 학급의 평균 효과 %.2f점"</span>, <span class="fu">mean</span>(students2<span class="sc">$</span>tau)),</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"시험 점수"</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="fl">8.4</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-three-term-decomp" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-three-term-decomp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-three-term-decomp-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="그림&nbsp;2.4: 같은 학생들에게 세 가지 참여 규칙을 적용했다. 기저 편향과 이득에 따른 선택은 서로 반대 방향으로 작용할 수 있다."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-three-term-decomp-1.png" class="img-fluid figure-img" width="3060"></a>
+<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-three-term-decomp-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="그림&nbsp;2.5: 같은 학생 2,000명에게 세 가지 참여 규칙을 적용한 단순 평균 차이의 3항 분해. 각 패널의 네 막대는 참 ATE(양록색), 기저 선택편향(금색), 이득 기반 자기선택으로 생기는 HTE 편향(군청색), 그리고 그 합인 단순 차이(주홍색)를 파란 점선(학급 ATE 기준선)과 함께 보여 주며, 기저 편향과 HTE 편향은 서로 반대 방향으로 작용할 수 있습니다."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-three-term-decomp-1.png" class="img-fluid figure-img" width="3060"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-three-term-decomp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-그림&nbsp;2.4: 같은 학생들에게 세 가지 참여 규칙을 적용했다. 기저 편향과 이득에 따른 선택은 서로 반대 방향으로 작용할 수 있다.
+그림&nbsp;2.5: 같은 학생 2,000명에게 세 가지 참여 규칙을 적용한 단순 평균 차이의 3항 분해. 각 패널의 네 막대는 참 ATE(양록색), 기저 선택편향(금색), 이득 기반 자기선택으로 생기는 HTE 편향(군청색), 그리고 그 합인 단순 차이(주홍색)를 파란 점선(학급 ATE 기준선)과 함께 보여 주며, 기저 편향과 HTE 편향은 서로 반대 방향으로 작용할 수 있습니다.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>같은 수업을 500번 반복(매회 <span class="math inline">\(N = 1{,}000\)</span>명)해 확인해 보면, 이 차이가 한 번의 표본 우연이 아니라 각 참여 구조의 체계적 특성임을 알 수 있습니다(<a href="#fig-mc-ch2" class="quarto-xref">그림&nbsp;<span>2.5</span></a>).</p>
+<p>같은 수업을 500번 반복(매회 <span class="math inline">\(N = 1{,}000\)</span>명)해 확인해 보면, 이 차이가 한 번의 표본 우연이 아니라 각 참여 구조의 체계적 특성임을 알 수 있습니다(<a href="#fig-mc-ch2" class="quarto-xref">그림&nbsp;<span>2.6</span></a>).</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>n_reps <span class="ot">&lt;-</span> <span class="dv">500</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>mc_ch2 <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="fu">seq_len</span>(n_reps), <span class="cf">function</span>(r) {</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  n_sim <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  z   <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_sim)</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  eta <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_sim, <span class="dv">0</span>, <span class="fl">2.5</span>)</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  tau <span class="ot">&lt;-</span> <span class="fl">8.0</span> <span class="sc">-</span> <span class="fl">3.5</span> <span class="sc">*</span> z <span class="sc">+</span> eta</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  y0  <span class="ot">&lt;-</span> <span class="dv">74</span> <span class="sc">+</span> <span class="dv">10</span> <span class="sc">*</span> z <span class="sc">+</span> <span class="fu">rnorm</span>(n_sim, <span class="dv">0</span>, <span class="dv">5</span>)</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  y1  <span class="ot">&lt;-</span> y0 <span class="sc">+</span> tau</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  d1 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fl">0.50</span>)</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">1.5</span> <span class="sc">*</span> z))</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  d3 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fl">0.75</span> <span class="sc">*</span> eta))</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  est1 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d1 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d1 <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d1 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d1 <span class="sc">==</span> <span class="dv">0</span>])</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  est2 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d2 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d2 <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d2 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d2 <span class="sc">==</span> <span class="dv">0</span>])</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  est3 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d3 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d3 <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d3 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d3 <span class="sc">==</span> <span class="dv">0</span>])</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    시나리오 <span class="ot">=</span> <span class="fu">c</span>(</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>      <span class="st">"1. 무작위 배정 (ATE 목표)"</span>,</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>      <span class="st">"2. 기초 부족 학생 참여 (기저 + HTE 편향)"</span>,</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>      <span class="st">"3. 학습 궁합 기반 참여 (ATT로 수렴)"</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    추정치 <span class="ot">=</span> <span class="fu">c</span>(est1, est2, est3)</span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>}))</span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>mc_ch2_tbl <span class="ot">&lt;-</span> mc_ch2 <span class="sc">|&gt;</span></span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(시나리오) <span class="sc">|&gt;</span></span>
-<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>    평균_추정치 <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(추정치), <span class="dv">2</span>),</span>
-<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>    표준편차    <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sd</span>(추정치), <span class="dv">2</span>),</span>
-<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    ATE_차이    <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(추정치) <span class="sc">-</span> <span class="fl">8.0</span>, <span class="dv">2</span>),</span>
-<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
-<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(mc_ch2_tbl, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
-<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"시나리오"</span>, <span class="st">"평균 추정치"</span>, <span class="st">"표준편차"</span>, <span class="st">"참 ATE(+8.0)와의 차이"</span>),</span>
-<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"참여 방식별 500회 몬테카를로 비교 (모집단 ATE = +8.00점)."</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>n_reps <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>mc_ch2 <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="fu">seq_len</span>(n_reps), <span class="cf">function</span>(r) {</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  n_sim <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  z   <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_sim)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  eta <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_sim, <span class="dv">0</span>, <span class="fl">2.5</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  tau <span class="ot">&lt;-</span> <span class="fl">8.0</span> <span class="sc">-</span> <span class="fl">3.5</span> <span class="sc">*</span> z <span class="sc">+</span> eta</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  y0  <span class="ot">&lt;-</span> <span class="dv">74</span> <span class="sc">+</span> <span class="dv">10</span> <span class="sc">*</span> z <span class="sc">+</span> <span class="fu">rnorm</span>(n_sim, <span class="dv">0</span>, <span class="dv">5</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  y1  <span class="ot">&lt;-</span> y0 <span class="sc">+</span> tau</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  d1 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fl">0.50</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">1.5</span> <span class="sc">*</span> z))</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  d3 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fl">0.75</span> <span class="sc">*</span> eta))</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  est1 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d1 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d1 <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d1 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d1 <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  est2 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d2 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d2 <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d2 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d2 <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>  est3 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d3 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d3 <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(<span class="fu">ifelse</span>(d3 <span class="sc">==</span> <span class="dv">1</span>, y1, y0)[d3 <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    시나리오 <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>      <span class="st">"1. 무작위 배정 (ATE 목표)"</span>,</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>      <span class="st">"2. 기초 부족 학생 참여 (기저 + HTE 편향)"</span>,</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>      <span class="st">"3. 학습 궁합 기반 참여 (ATT로 수렴)"</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    추정치 <span class="ot">=</span> <span class="fu">c</span>(est1, est2, est3)</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>mc_ch2_tbl <span class="ot">&lt;-</span> mc_ch2 <span class="sc">|&gt;</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(시나리오) <span class="sc">|&gt;</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    평균_추정치 <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(추정치), <span class="dv">2</span>),</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    표준편차    <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sd</span>(추정치), <span class="dv">2</span>),</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>    ATE_차이    <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(추정치) <span class="sc">-</span> <span class="fl">8.0</span>, <span class="dv">2</span>),</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(mc_ch2_tbl, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"시나리오"</span>, <span class="st">"평균 추정치"</span>, <span class="st">"표준편차"</span>, <span class="st">"참 ATE(+8.0)와의 차이"</span>),</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"참여 방식별 500회 몬테카를로 비교 (모집단 ATE = +8.00점)."</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -1163,58 +1182,59 @@ Y_i(1) &amp;= Y_i(0) + \tau_i &amp;&amp; \text{(참여 시 잠재 점수)}
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>mc_ch2 <span class="ot">&lt;-</span> mc_ch2 <span class="sc">|&gt;</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(시나리오 <span class="ot">=</span> <span class="fu">factor</span>(시나리오, <span class="at">levels =</span> <span class="fu">c</span>(</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. 무작위 배정 (ATE 목표)"</span>,</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. 학습 궁합 기반 참여 (ATT로 수렴)"</span>,</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. 기초 부족 학생 참여 (기저 + HTE 편향)"</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  )))</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mc_ch2, <span class="fu">aes</span>(<span class="at">x =</span> 추정치, <span class="at">fill =</span> 시나리오, <span class="at">color =</span> 시나리오, <span class="at">linetype =</span> 시나리오)) <span class="sc">+</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">8.0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.95</span>) <span class="sc">+</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">8.0</span>, <span class="at">y =</span> <span class="fl">0.73</span>, <span class="at">label =</span> <span class="st">"참 ATE = +8.0점"</span>,</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.2</span>,</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. 무작위 배정 (ATE 목표)"</span>              <span class="ot">=</span> col_jade,</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. 학습 궁합 기반 참여 (ATT로 수렴)"</span>     <span class="ot">=</span> col_gold,</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. 기초 부족 학생 참여 (기저 + HTE 편향)"</span> <span class="ot">=</span> col_vermilion</span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. 무작위 배정 (ATE 목표)"</span>              <span class="ot">=</span> col_jade,</span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. 학습 궁합 기반 참여 (ATT로 수렴)"</span>     <span class="ot">=</span> col_gold,</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. 기초 부족 학생 참여 (기저 + HTE 편향)"</span> <span class="ot">=</span> col_vermilion</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. 무작위 배정 (ATE 목표)"</span>              <span class="ot">=</span> <span class="st">"solid"</span>,</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. 학습 궁합 기반 참여 (ATT로 수렴)"</span>     <span class="ot">=</span> <span class="st">"longdash"</span>,</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. 기초 부족 학생 참여 (기저 + HTE 편향)"</span> <span class="ot">=</span> <span class="st">"dotted"</span></span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.82</span>)) <span class="sc">+</span></span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"참여 구조에 따라 달라지는 단순 추정치 분포 (500회 시뮬레이션)"</span>,</span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"파란 점선은 모집단 ATE (+8.0점)"</span>,</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"단순 평균 차이 추정치 (시험 점수)"</span>,</span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"밀도"</span></span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">fill =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>), <span class="at">color =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>mc_ch2 <span class="ot">&lt;-</span> mc_ch2 <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(시나리오 <span class="ot">=</span> <span class="fu">factor</span>(시나리오, <span class="at">levels =</span> <span class="fu">c</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. 무작위 배정 (ATE 목표)"</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. 학습 궁합 기반 참여 (ATT로 수렴)"</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. 기초 부족 학생 참여 (기저 + HTE 편향)"</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  )))</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mc_ch2, <span class="fu">aes</span>(<span class="at">x =</span> 추정치, <span class="at">fill =</span> 시나리오, <span class="at">color =</span> 시나리오, <span class="at">linetype =</span> 시나리오)) <span class="sc">+</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.20</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> <span class="st">"#5C5752"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">8.0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> col_indigo, <span class="at">linewidth =</span> <span class="fl">0.95</span>) <span class="sc">+</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> <span class="fl">8.0</span>, <span class="at">y =</span> <span class="fl">0.73</span>, <span class="at">label =</span> <span class="st">"참 ATE = +8.0점"</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> col_indigo, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.2</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>           <span class="at">linewidth =</span> <span class="fl">0.14</span>, <span class="at">family =</span> <span class="st">"Malgun Gothic"</span>) <span class="sc">+</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. 무작위 배정 (ATE 목표)"</span>              <span class="ot">=</span> col_jade,</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. 학습 궁합 기반 참여 (ATT로 수렴)"</span>     <span class="ot">=</span> col_gold,</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. 기초 부족 학생 참여 (기저 + HTE 편향)"</span> <span class="ot">=</span> col_vermilion</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. 무작위 배정 (ATE 목표)"</span>              <span class="ot">=</span> col_jade,</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. 학습 궁합 기반 참여 (ATT로 수렴)"</span>     <span class="ot">=</span> col_gold,</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. 기초 부족 학생 참여 (기저 + HTE 편향)"</span> <span class="ot">=</span> col_vermilion</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. 무작위 배정 (ATE 목표)"</span>              <span class="ot">=</span> <span class="st">"solid"</span>,</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. 학습 궁합 기반 참여 (ATT로 수렴)"</span>     <span class="ot">=</span> <span class="st">"longdash"</span>,</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. 기초 부족 학생 참여 (기저 + HTE 편향)"</span> <span class="ot">=</span> <span class="st">"dotted"</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.82</span>)) <span class="sc">+</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"참여 구조에 따라 달라지는 단순 추정치 분포 (500회 시뮬레이션)"</span>,</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"파란 점선은 모집단 ATE (+8.0점)"</span>,</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"단순 평균 차이 추정치 (시험 점수)"</span>,</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"밀도"</span></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>  theme_book <span class="sc">+</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">fill =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>), <span class="at">color =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-mc-ch2" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mc-ch2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-mc-ch2-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="그림&nbsp;2.5: 1,000명씩 500개 학급을 그렸다. 무작위 배정에서는 평균 차이가 모집단 ATE 주위에 모이고 학습 궁합과 사전 준비도에 따른 선택은 분포를 서로 반대 방향으로 옮긴다."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-mc-ch2-1.png" class="img-fluid figure-img" width="2760"></a>
+<a href="02_potential_outcomes_and_estimands_files/figure-html/fig-mc-ch2-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="그림&nbsp;2.6: 1,000명씩 500개 학급을 그렸다. 무작위 배정에서는 평균 차이가 모집단 ATE 주위에 모이고 학습 궁합과 사전 준비도에 따른 선택은 분포를 서로 반대 방향으로 옮긴다."><img src="02_potential_outcomes_and_estimands_files/figure-html/fig-mc-ch2-1.png" class="img-fluid figure-img" width="2760"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mc-ch2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-그림&nbsp;2.5: 1,000명씩 500개 학급을 그렸다. 무작위 배정에서는 평균 차이가 모집단 ATE 주위에 모이고 학습 궁합과 사전 준비도에 따른 선택은 분포를 서로 반대 방향으로 옮긴다.
+그림&nbsp;2.6: 1,000명씩 500개 학급을 그렸다. 무작위 배정에서는 평균 차이가 모집단 ATE 주위에 모이고 학습 궁합과 사전 준비도에 따른 선택은 분포를 서로 반대 방향으로 옮긴다.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
+<p><a href="#fig-mc-ch2" class="quarto-xref">그림&nbsp;<span>2.6</span></a> 의 세 분포를 모집단 ATE(+8.0점) 기준 점선과 비교해 봅시다. 무작위 배정(양록색 실선)은 평균 +8.00점(참 ATE와의 차이 -0.00점)으로 기준선 한가운데에 모입니다. 학습 궁합 기반 참여(금색 파선)는 기저 편향이 평균적으로 0인데도 ATE 대신 ATT를 겨냥해 기준선 오른쪽인 +9.48점(차이 +1.48점)에 자리 잡습니다. 기초 부족 학생 참여(주홍색 점선)는 큰 음의 기저 편향이 양의 HTE 편향을 압도해 분포 전체가 0 아래인 -0.74점 부근으로 크게 밀려납니다.</p>
 </section>
 <section id="y_i1과-y_i0-뒤에-숨은-두-가지-전제-sutva" class="level2" data-number="2.4">
 <h2 data-number="2.4" class="anchored" data-anchor-id="y_i1과-y_i0-뒤에-숨은-두-가지-전제-sutva"><span class="header-section-number">2.4</span> <span class="math inline">\(Y_i(1)\)</span>과 <span class="math inline">\(Y_i(0)\)</span> 뒤에 숨은 두 가지 전제: SUTVA</h2>

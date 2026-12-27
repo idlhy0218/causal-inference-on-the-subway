@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-a16285551da4751db1ffb3eff10c82c0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-bbe410e62f802ad24c49616f600d2525.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-f85753f8123cab1db682b0a03b96a341.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -719,6 +719,7 @@ Y_{it}(1) &amp;= Y_{it}(0) + \tau_t, \qquad (\tau_0, \tau_1, \tau_2, \tau_3) = (
 </div>
 </div>
 </div>
+<p><a href="#fig-did-paths" class="quarto-xref">그림&nbsp;<span>9.2</span></a> 에서 두 집단은 도입 전 4년(<span class="math inline">\(k = -4 \sim -1\)</span>) 동안 비슷한 기울기로 함께 움직입니다. 정책 도입 이후에는 금색 점선이 도입 교육구의 미처치 반사실을 이어 가는 동안, 실제 평균 점수는 그 위로 점점 더 크게 벌어져 시행 4년 차(<span class="math inline">\(k = 3\)</span>)에 +4.0점 차이에 이릅니다. 아래 <a href="#fig-did-event" class="quarto-xref">그림&nbsp;<span>9.3</span></a> 의 사건연구는 기준 연도(<span class="math inline">\(k = -1\)</span>) 대비 해마다 벌어진 이 세로 격차를 군집 신뢰구간과 함께 보여 줍니다.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R 코드 보기</summary>
@@ -1066,7 +1067,7 @@ Y_{it}(1) &amp;= Y_{it}(0) + \tau_t, \qquad (\tau_0, \tau_1, \tau_2, \tau_3) = (
 </div>
 </div>
 </div>
-<p>충격이 지속될 때(<span class="math inline">\(\rho=0.8\)</span>) 오차가 독립이라고 가정한 검정의 위양성 비율은 22.7%입니다. 교육구별로 군집화하면 5.7%로 명목 유의수준 5%에 가까워집니다. 독립적인 군집이 적을 때의 추론 방법은 13장에서 다룹니다.</p>
+<p><a href="#fig-did-placebo" class="quarto-xref">그림&nbsp;<span>9.5</span></a> 패널 A처럼 연도별 충격이 서로 독립이면(<span class="math inline">\(\rho = 0\)</span>), 단순 IID 검정(6.0%)과 교육구별 군집 검정(5.3%) 모두 명목 유의수준 5% 근처를 유지합니다. 반면 패널 B처럼 충격이 지속될 때(<span class="math inline">\(\rho = 0.8\)</span>)는 오차가 독립이라고 가정한 검정의 위양성 비율이 22.7%까지 치솟고, 교육구별로 군집화해야 5.7%로 명목 유의수준 5%에 가까워집니다. 독립적인 군집이 적을 때의 추론 방법은 13장에서 다룹니다.</p>
 <section id="실전-참고-이중차분법사건연구의-r과-stata-명령어-대조" class="level3" data-number="9.5.1">
 <h3 data-number="9.5.1" class="anchored" data-anchor-id="실전-참고-이중차분법사건연구의-r과-stata-명령어-대조"><span class="header-section-number">9.5.1</span> 실전 참고: 이중차분법·사건연구의 R과 Stata 명령어 대조</h3>
 <div id="tbl-r-stata-ch9" class="quarto-float quarto-figure quarto-figure-center anchored">
